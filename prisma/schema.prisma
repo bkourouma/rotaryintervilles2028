@@ -260,4 +260,713 @@ model CompteComite {
   derniereConnexionLe DateTime?
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
+  // Habilitation budgétaire, distincte du rôle et des commissions.
+  tresorerie          Boolean    @default(false)
+  // Préférence du compte : `false` coupe tous les rappels par e-mail.
+  rappelsCourriel     Boolean    @default(true)
+
+  appartenances           AppartenanceCommission[]
+  activitesResponsable    Activite[]               @relation("ActiviteResponsable")
+  activitesCreees         Activite[]               @relation("ActiviteAuteur")
+  participations          ParticipantActivite[]
+  sousTachesFaites        SousTache[]
+  changements             HistoriqueActivite[]
+  jalonsCrees             Jalon[]
+  commentaires            CommentaireActivite[]    @relation("CommentaireAuteur")
+  commentairesSupprimes   CommentaireActivite[]    @relation("CommentaireSupprimePar")
+  mentions                MentionCommentaire[]
+  comptesRendusCrees      CompteRendu[]            @relation("CompteRenduAuteur")
+  comptesRendusValides    CompteRendu[]            @relation("CompteRenduValidePar")
+  presences               PresentCompteRendu[]
+  actionsDecidees         ActionDecidee[]
+  piecesJointes           PieceJointe[]            @relation("PieceJointeAuteur")
+  piecesJointesSupprimees PieceJointe[]            @relation("PieceJointeSupprimeePar")
+  lignesBudgetCreees      LigneBudget[]
+  depensesSaisies         Depense[]                @relation("DepenseSaisiePar")
+  depensesModifiees       Depense[]                @relation("DepenseModifieePar")
+  depensesValidees        Depense[]                @relation("DepenseValideePar")
+  depensesPayees          Depense[]                @relation("DepensePayeePar")
+  depensesAnnulees        Depense[]                @relation("DepenseAnnuleePar")
+  approbationsDonnees     ApprobationDepense[]     @relation("ApprobationDonnee")
+  approbationsAnnulees    ApprobationDepense[]     @relation("ApprobationAnnulee")
+  reglagesBudgetModifies  ReglageBudget[]
+  notifications           Notification[]
+  envoisRappels           EnvoiRappel[]
+
+  dossiersDocuments  DossierDocument[]
+  documents          Document[]        @relation("DocumentAuteur")
+  documentsSupprimes Document[]        @relation("DocumentSupprimePar")
+  accesDocuments     AccesDocument[]
+  versionsDocuments  VersionDocument[]
+  liensDocuments     LienDocument[]
+  journalDocuments   JournalDocument[]
+}
+
+// --- Gestion de projet du comité ---
+// Les valeurs des enums sont reprises dans `src/server/projet/constantes.ts`.
+//
+// `commission` porte un identifiant de `src/server/projet/referentiel.ts`.
+// Un jour du calendrier (échéance, date de réunion ou de dépense) est un texte
+// « AAAA-MM-JJ », sans heure ni fuseau : il se trie et se compare tel quel.
+// Les montants sont des entiers en FCFA.
+//
+// Suppressions : un compte et une activité ne sont jamais supprimés (Restrict) ;
+// seuls disparaissent avec leur parent les éléments qui n'ont pas de sens sans lui.
+
+enum RoleCommission {
+  RESPONSABLE
+  MEMBRE
+}
+
+enum PrioriteActivite {
+  BASSE
+  NORMALE
+  HAUTE
+  CRITIQUE
+}
+
+enum StatutActivite {
+  A_FAIRE
+  EN_COURS
+  BLOQUEE
+  TERMINEE
+  ANNULEE
+}
+
+enum StatutJalon {
+  A_VENIR
+  ATTEINT
+  ANNULE
+}
+
+enum PrecisionEcheance {
+  JOUR
+  MOIS
+  SANS_DATE
+}
+
+enum StatutCompteRendu {
+  BROUILLON
+  VALIDE
+}
+
+enum StatutDepense {
+  ENGAGEE
+  PAYEE
+}
+
+enum TypeNotification {
+  ACTIVITE_ATTRIBUEE
+  ECHEANCE_PROCHE
+  ACTIVITE_EN_RETARD
+  MENTION
+  DECISION_REUNION
+  DEPENSE_A_VALIDER
+}
+
+enum TypeRappel {
+  ACTIVITE_ATTRIBUEE
+  ECHEANCE_SEPT_JOURS
+  ECHEANCE_DEMAIN
+  RECAPITULATIF_RETARDS
+}
+
+enum StatutEnvoi {
+  RESERVE
+  ENVOYE
+  ECHEC
+}
+
+model AppartenanceCommission {
+  compteId   String
+  compte     CompteComite   @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  commission String
+  role       RoleCommission @default(MEMBRE)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@id([compteId, commission])
+  @@index([commission])
+}
+
+model Activite {
+  id            String           @id @default(cuid())
+  titre         String
+  description   String?
+  commission    String
+  // Absent : activité pas encore attribuée.
+  responsableId String?
+  responsable   CompteComite?    @relation("ActiviteResponsable", fields: [responsableId], references: [id], onDelete: Restrict)
+  auteurId      String
+  auteur        CompteComite     @relation("ActiviteAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  priorite      PrioriteActivite @default(NORMALE)
+  statut        StatutActivite   @default(A_FAIRE)
+  // Obligatoire quand `statut` vaut BLOQUEE, absent sinon (garanti par le code).
+  motifBlocage  String?
+  // Pourcentage, de 0 à 100.
+  avancement    Int              @default(0)
+  // Jours « AAAA-MM-JJ ».
+  dateDebut     String?
+  echeance      String?
+  jalonId       String?
+  jalon         Jalon?           @relation(fields: [jalonId], references: [id], onDelete: SetNull)
+  // Passage à TERMINEE ou ANNULEE ; effacé si l'activité est rouverte.
+  clotureeLe    DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  participants  ParticipantActivite[]
+  sousTaches    SousTache[]
+  etiquettes    EtiquetteActivite[]
+  historique    HistoriqueActivite[]
+  commentaires  CommentaireActivite[]
+  piecesJointes PieceJointe[]
+  notifications Notification[]
+  envoisRappels EnvoiRappel[]
+  // Action de réunion dont l'activité est issue ; elle donne le compte rendu lié.
+  actionDecidee ActionDecidee?
+  documentsLies LienDocument[]
+
+  @@index([commission, statut])
+  @@index([responsableId])
+  @@index([statut, echeance])
+  @@index([jalonId])
+}
+
+model ParticipantActivite {
+  activiteId String
+  activite   Activite     @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  compteId   String
+  compte     CompteComite @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  createdAt  DateTime     @default(now())
+
+  @@id([activiteId, compteId])
+  @@index([compteId])
+}
+
+model SousTache {
+  id         String        @id @default(cuid())
+  activiteId String
+  activite   Activite      @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  libelle    String
+  ordre      Int
+  faite      Boolean       @default(false)
+  faiteLe    DateTime?
+  faiteParId String?
+  faitePar   CompteComite? @relation(fields: [faiteParId], references: [id], onDelete: Restrict)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([activiteId, ordre])
+}
+
+model EtiquetteActivite {
+  activiteId String
+  activite   Activite @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  // Libellé sans casse ni accents (`cleEtiquette`) : sert au filtre et à l'unicité.
+  cle        String
+  libelle    String
+
+  @@id([activiteId, cle])
+  @@index([cle])
+}
+
+// Une ligne par champ modifié. Restrict : l'historique n'est jamais perdu.
+model HistoriqueActivite {
+  id         String       @id @default(cuid())
+  activiteId String
+  activite   Activite     @relation(fields: [activiteId], references: [id], onDelete: Restrict)
+  auteurId   String
+  auteur     CompteComite @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  // Valeur de `CHAMPS_HISTORIQUE`.
+  champ      String
+  // Texte brut ; identifiants pour les comptes et le jalon, séparés par des virgules.
+  avant      String?
+  apres      String?
+  createdAt  DateTime     @default(now())
+
+  @@index([activiteId, createdAt])
+}
+
+model Jalon {
+  id          String            @id @default(cuid())
+  titre       String
+  description String?
+  // Absente : jalon transversal.
+  commission  String?
+  statut      StatutJalon       @default(A_VENIR)
+  precision   PrecisionEcheance
+  // JOUR : « AAAA-MM-JJ » ; MOIS : « AAAA-MM » (aucun quantième inventé) ;
+  // SANS_DATE : absente. À lire avec `src/server/projet/dates.ts`.
+  echeance    String?
+  // SANS_DATE seulement : libellé de la période (ex. « J+15 »).
+  periode     String?
+  // Clé stable d'un jalon repris de la feuille de route : une seconde
+  // initialisation ne le recrée pas. Absente pour un jalon créé par le comité.
+  origine     String?           @unique
+  // Absent : jalon créé par un script.
+  auteurId    String?
+  auteur      CompteComite?     @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  atteintLe   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  activites   Activite[]
+
+  @@index([commission])
+  @@index([statut, echeance])
+}
+
+// Suppression réversible : `supprimeLe` masque le commentaire, le texte reste en base.
+model CommentaireActivite {
+  id            String        @id @default(cuid())
+  activiteId    String
+  activite      Activite      @relation(fields: [activiteId], references: [id], onDelete: Restrict)
+  auteurId      String
+  auteur        CompteComite  @relation("CommentaireAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  texte         String
+  createdAt     DateTime      @default(now())
+  modifieLe     DateTime?
+  supprimeLe    DateTime?
+  supprimeParId String?
+  supprimePar   CompteComite? @relation("CommentaireSupprimePar", fields: [supprimeParId], references: [id], onDelete: Restrict)
+
+  mentions      MentionCommentaire[]
+  notifications Notification[]
+
+  @@index([activiteId, createdAt])
+}
+
+model MentionCommentaire {
+  commentaireId String
+  commentaire   CommentaireActivite @relation(fields: [commentaireId], references: [id], onDelete: Cascade)
+  compteId      String
+  compte        CompteComite        @relation(fields: [compteId], references: [id], onDelete: Restrict)
+
+  @@id([commentaireId, compteId])
+  @@index([compteId])
+}
+
+model CompteRendu {
+  id          String            @id @default(cuid())
+  titre       String
+  // Jour de la réunion, « AAAA-MM-JJ ».
+  date        String
+  // Absente : réunion plénière.
+  commission  String?
+  lieu        String?
+  lienVisio   String?
+  ordreDuJour String?
+  statut      StatutCompteRendu @default(BROUILLON)
+  auteurId    String
+  auteur      CompteComite      @relation("CompteRenduAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  valideLe    DateTime?
+  valideParId String?
+  validePar   CompteComite?     @relation("CompteRenduValidePar", fields: [valideParId], references: [id], onDelete: Restrict)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  presents      PresentCompteRendu[]
+  decisions     DecisionReunion[]
+  actions       ActionDecidee[]
+  piecesJointes PieceJointe[]
+  notifications Notification[]
+  documentsLies LienDocument[]
+
+  @@index([commission, date])
+  @@index([date])
+}
+
+// Un présent est un compte OU un invité en texte libre (garanti par le code).
+model PresentCompteRendu {
+  id            String        @id @default(cuid())
+  compteRenduId String
+  compteRendu   CompteRendu   @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  compteId      String?
+  compte        CompteComite? @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  nomInvite     String?
+
+  @@unique([compteRenduId, compteId])
+  @@index([compteId])
+}
+
+model DecisionReunion {
+  id            String      @id @default(cuid())
+  compteRenduId String
+  compteRendu   CompteRendu @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  texte         String
+  ordre         Int
+
+  @@index([compteRenduId, ordre])
+}
+
+model ActionDecidee {
+  id            String        @id @default(cuid())
+  compteRenduId String
+  compteRendu   CompteRendu   @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  libelle       String
+  ordre         Int
+  // Proposées pour l'activité à créer ; pour une plénière, la commission est
+  // demandée au plus tard à la conversion.
+  commission    String?
+  responsableId String?
+  responsable   CompteComite? @relation(fields: [responsableId], references: [id], onDelete: Restrict)
+  echeance      String?
+  // Renseignée à la conversion. Unique : une action donne au plus une activité.
+  activiteId    String?       @unique
+  activite      Activite?     @relation(fields: [activiteId], references: [id], onDelete: Restrict)
+
+  @@index([compteRenduId, ordre])
+  @@index([responsableId])
+}
+
+// Rattachée à exactement UN parent : activité, compte rendu ou dépense (garanti par
+// le code ; `parentDePiece` refuse tout accès sinon). Suppression réversible :
+// `supprimeeLe` masque la pièce, le fichier reste sur le disque.
+model PieceJointe {
+  id             String        @id @default(cuid())
+  activiteId     String?
+  activite       Activite?     @relation(fields: [activiteId], references: [id], onDelete: Restrict)
+  compteRenduId  String?
+  compteRendu    CompteRendu?  @relation(fields: [compteRenduId], references: [id], onDelete: Restrict)
+  depenseId      String?
+  depense        Depense?      @relation(fields: [depenseId], references: [id], onDelete: Restrict)
+  // Nom aléatoire dans STORAGE_DIR : ne jamais le renvoyer au navigateur.
+  nomStockage    String        @unique
+  // Nom donné par l'utilisateur : pour l'affichage, jamais pour un chemin.
+  nomOrigine     String
+  typeMime       String
+  tailleOctets   Int
+  auteurId       String
+  auteur         CompteComite  @relation("PieceJointeAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now())
+  supprimeeLe    DateTime?
+  supprimeeParId String?
+  supprimeePar   CompteComite? @relation("PieceJointeSupprimeePar", fields: [supprimeeParId], references: [id], onDelete: Restrict)
+
+  @@index([activiteId])
+  @@index([compteRenduId])
+  @@index([depenseId])
+}
+
+// Données confidentielles : aucune valeur n'est fournie par le code.
+model LigneBudget {
+  id               String       @id @default(cuid())
+  commission       String
+  libelle          String
+  montantPrevuFcfa Int
+  auteurId         String
+  auteur           CompteComite @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  depenses         Depense[]
+
+  // Un second import du même fichier ne double pas le budget.
+  @@unique([commission, libelle])
+}
+
+// Verrouillée dès sa validation (`valideeParId`) : seule la mise en PAYEE reste possible.
+model Depense {
+  id            String        @id @default(cuid())
+  ligneId       String
+  ligne         LigneBudget   @relation(fields: [ligneId], references: [id], onDelete: Restrict)
+  libelle       String
+  montantFcfa   Int
+  // Jour de la dépense, « AAAA-MM-JJ ».
+  date          String
+  beneficiaire  String?
+  statut        StatutDepense @default(ENGAGEE)
+  saisieParId   String
+  saisiePar     CompteComite  @relation("DepenseSaisiePar", fields: [saisieParId], references: [id], onDelete: Restrict)
+  // Dernier compte à l'avoir modifiée, justificatifs compris : il ne peut pas la valider.
+  modifieeParId String?
+  modifieePar   CompteComite? @relation("DepenseModifieePar", fields: [modifieeParId], references: [id], onDelete: Restrict)
+  // Renseignés par la DERNIÈRE approbation exigée : absents, la dépense n'est pas validée.
+  valideeLe     DateTime?
+  valideeParId  String?
+  valideePar    CompteComite? @relation("DepenseValideePar", fields: [valideeParId], references: [id], onDelete: Restrict)
+  payeeLe       DateTime?
+  payeeParId    String?
+  payeePar      CompteComite? @relation("DepensePayeePar", fields: [payeeParId], references: [id], onDelete: Restrict)
+  // Annulation par un administrateur, définitive : la dépense reste lisible mais ne
+  // compte plus dans aucun total. Les trois champs sont renseignés ensemble.
+  annuleeLe       DateTime?
+  annuleeParId    String?
+  annuleePar      CompteComite? @relation("DepenseAnnuleePar", fields: [annuleeParId], references: [id], onDelete: Restrict)
+  motifAnnulation String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  piecesJointes PieceJointe[]
+  notifications Notification[]
+  documentsLies LienDocument[]
+  approbations  ApprobationDepense[]
+
+  @@index([ligneId])
+  @@index([statut])
+}
+
+// Historique des approbations d'une dépense : une ligne ne se supprime jamais. Elle est
+// annulée quand la dépense ou ses justificatifs changent avant la validation.
+model ApprobationDepense {
+  id            String        @id @default(cuid())
+  depenseId     String
+  depense       Depense       @relation(fields: [depenseId], references: [id], onDelete: Restrict)
+  approbateurId String
+  approbateur   CompteComite  @relation("ApprobationDonnee", fields: [approbateurId], references: [id], onDelete: Restrict)
+  createdAt     DateTime      @default(now())
+  annuleeLe     DateTime?
+  annuleeParId  String?
+  annuleePar    CompteComite? @relation("ApprobationAnnulee", fields: [annuleeParId], references: [id], onDelete: Restrict)
+
+  @@index([depenseId])
+}
+
+// Une seule ligne, d'identifiant « budget ».
+model ReglageBudget {
+  id                          String       @id @default("budget")
+  // Au-delà de ce montant, une seconde approbation est exigée. Absent : une seule suffit.
+  seuilSecondeApprobationFcfa Int?
+  modifieParId                String
+  modifiePar                  CompteComite @relation(fields: [modifieParId], references: [id], onDelete: Restrict)
+  updatedAt                   DateTime     @updatedAt
+}
+
+// Écrite par `src/server/projet/notifier.ts`. Jamais de montant dans `texte`.
+model Notification {
+  id            String               @id @default(cuid())
+  compteId      String
+  compte        CompteComite         @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  type          TypeNotification
+  texte         String
+  // Objet concerné, pour le lien à afficher.
+  activiteId    String?
+  activite      Activite?            @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  commentaireId String?
+  commentaire   CommentaireActivite? @relation(fields: [commentaireId], references: [id], onDelete: Cascade)
+  compteRenduId String?
+  compteRendu   CompteRendu?         @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  depenseId     String?
+  depense       Depense?             @relation(fields: [depenseId], references: [id], onDelete: Cascade)
+  // Clé d'un événement à n'annoncer qu'une fois, même après lecture.
+  cle           String?
+  // Absente : non lue.
+  lueLe         DateTime?
+  createdAt     DateTime             @default(now())
+
+  @@unique([compteId, cle])
+  @@index([compteId, lueLe, createdAt])
+  @@index([activiteId])
+  @@index([commentaireId])
+  @@index([compteRenduId])
+  @@index([depenseId])
+}
+
+// Journal des rappels par e-mail. La ligne est créée (RESERVE) AVANT l'envoi : la clé
+// unique garantit qu'un rappel ne part jamais deux fois. Seul un ECHEC peut être retenté.
+model EnvoiRappel {
+  id         String       @id @default(cuid())
+  // Ex. « ECHEANCE_DEMAIN:<activité>:<échéance>:<compte> ».
+  cle        String       @unique
+  type       TypeRappel
+  compteId   String
+  compte     CompteComite @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  activiteId String?
+  activite   Activite?    @relation(fields: [activiteId], references: [id], onDelete: Restrict)
+  statut     StatutEnvoi  @default(RESERVE)
+  tentatives Int          @default(1)
+  // Classe de l'erreur seulement : le message d'un transport peut citer une adresse.
+  erreur     String?
+  envoyeLe   DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([compteId])
+  @@index([activiteId])
+  @@index([statut])
+}
+
+// --- Bibliothèque de documents du comité ---
+// Documents strictement privés. Les valeurs des enums sont reprises dans
+// `src/server/documents/constantes.ts` ; les droits, dans `src/server/documents/droits.ts`.
+
+enum StatutDocument {
+  BROUILLON
+  VALIDE
+  ARCHIVE
+}
+
+enum VisibiliteDocument {
+  COMITE
+  COMMISSION
+  RESTREINT
+}
+
+enum EvenementDocument {
+  DEPOT
+  MODIFICATION
+  NOUVELLE_VERSION
+  RESTAURATION_VERSION
+  TELECHARGEMENT
+  DEPLACEMENT
+  STATUT
+  VISIBILITE
+  LIEN
+  SUPPRESSION
+  RESTAURATION
+  PURGE
+}
+
+// `commission` désigne l'espace : absente pour l'espace commun. Un sous-dossier est
+// toujours dans l'espace de son parent, et deux dossiers frères n'ont pas le même nom
+// (garanti par le code). Restrict : un dossier qui a des sous-dossiers ne se supprime pas.
+model DossierDocument {
+  id           String            @id @default(cuid())
+  nom          String
+  commission   String?
+  parentId     String?
+  parent       DossierDocument?  @relation("SousDossiers", fields: [parentId], references: [id], onDelete: Restrict)
+  auteurId     String
+  auteur       CompteComite      @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  sousDossiers DossierDocument[] @relation("SousDossiers")
+  documents    Document[]
+
+  @@index([commission, parentId])
+  @@index([parentId])
+}
+
+model Document {
+  id            String             @id @default(cuid())
+  titre         String
+  description   String?
+  // Espace du document, égal à celui de son dossier (garanti par le code).
+  commission    String?
+  // Absent : à la racine de l'espace. SetNull : un document en corbeille dont le dossier
+  // a disparu revient à la racine.
+  dossierId     String?
+  dossier       DossierDocument?   @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  auteurId      String
+  auteur        CompteComite       @relation("DocumentAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  statut        StatutDocument     @default(BROUILLON)
+  visibilite    VisibiliteDocument
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  // Renseignée : le document est dans la corbeille.
+  supprimeLe    DateTime?
+  supprimeParId String?
+  supprimePar   CompteComite?      @relation("DocumentSupprimePar", fields: [supprimeParId], references: [id], onDelete: Restrict)
+
+  acces      AccesDocument[]
+  etiquettes EtiquetteDocument[]
+  versions   VersionDocument[]
+  liens      LienDocument[]
+
+  @@index([commission, dossierId])
+  @@index([dossierId])
+  @@index([auteurId])
+  @@index([supprimeLe])
+  @@index([updatedAt])
+}
+
+// Comptes nommément autorisés à voir un document RESTREINT.
+model AccesDocument {
+  documentId String
+  document   Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  compteId   String
+  compte     CompteComite @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  createdAt  DateTime     @default(now())
+
+  @@id([documentId, compteId])
+  @@index([compteId])
+}
+
+model EtiquetteDocument {
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  // Libellé sans casse ni accents (`cleEtiquette`).
+  cle        String
+  libelle    String
+
+  @@id([documentId, cle])
+  @@index([cle])
+}
+
+// Fichier présent sur le disque. Restaurer une ancienne version crée une version qui
+// désigne le même fichier : rien n'est copié. Il ne sert qu'aux versions d'UN document.
+model FichierDocument {
+  id           String            @id @default(cuid())
+  // Nom aléatoire dans STORAGE_DIR : ne jamais le renvoyer au navigateur.
+  nomStockage  String            @unique
+  // Nom donné par l'utilisateur, assaini : pour l'affichage et le téléchargement.
+  nomOrigine   String
+  typeMime     String
+  tailleOctets Int
+  // SHA-256 du contenu, en hexadécimal.
+  empreinte    String
+  createdAt    DateTime          @default(now())
+  versions     VersionDocument[]
+
+  @@index([empreinte])
+}
+
+// La version courante est celle du plus grand numéro. Restrict : seule la purge les
+// supprime, dans l'ordre versions, fichiers, document, puis fichiers du disque.
+model VersionDocument {
+  id          String          @id @default(cuid())
+  documentId  String
+  document    Document        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  numero      Int
+  fichierId   String
+  fichier     FichierDocument @relation(fields: [fichierId], references: [id], onDelete: Restrict)
+  note        String?
+  // Numéro de la version reprise, si celle-ci vient d'une restauration.
+  restaureeDe Int?
+  auteurId    String
+  auteur      CompteComite    @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now())
+
+  @@unique([documentId, numero])
+  @@index([fichierId])
+}
+
+// Lien vers exactement UNE activité, UN compte rendu ou UNE dépense (garanti par le
+// code). Le lien n'ouvre aucun droit : l'accès passe toujours par ceux du document.
+model LienDocument {
+  id            String       @id @default(cuid())
+  documentId    String
+  document      Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  activiteId    String?
+  activite      Activite?    @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  compteRenduId String?
+  compteRendu   CompteRendu? @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  depenseId     String?
+  depense       Depense?     @relation(fields: [depenseId], references: [id], onDelete: Cascade)
+  auteurId      String
+  auteur        CompteComite @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt     DateTime     @default(now())
+
+  @@unique([documentId, activiteId])
+  @@unique([documentId, compteRenduId])
+  @@unique([documentId, depenseId])
+  @@index([activiteId])
+  @@index([compteRenduId])
+  @@index([depenseId])
+}
+
+// Sans relation vers `Document`, et avec son titre du moment : le journal survit à la purge.
+model JournalDocument {
+  id         String            @id @default(cuid())
+  documentId String
+  titre      String
+  // Espace du document au moment de l'événement ; absente pour l'espace commun.
+  commission String?
+  evenement  EvenementDocument
+  details    String?
+  acteurId   String
+  acteur     CompteComite      @relation(fields: [acteurId], references: [id], onDelete: Restrict)
+  createdAt  DateTime          @default(now())
+
+  @@index([documentId, createdAt])
+  @@index([createdAt])
 }
