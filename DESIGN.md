@@ -417,3 +417,22 @@ import { Coque } from "@/components/site/Coque";
 - Après une Server Action, React 19 réinitialise le formulaire : repasser les valeurs saisies en `defaultValue`.
 - Pour les cases à cocher, `requis` n’affiche que la marque « obligatoire » ; la validation « au moins une » est faite côté serveur.
 - Après un envoi, donner le focus au `Bandeau` pour qu’il soit annoncé. Il n’est pas focusable seul : passer `tabIndex={-1}` et une `ref`.
+
+## Version outil (espace du comité)
+
+L’espace `/admin` garde les jetons, la police et les capsules du site, au service d’un travail répété : retrouver, comparer, décider. Ni rivage entre les sections, ni titre géant, ni illustration hors des états vides.
+
+- **Échelle dense.** `Outil.module.css` redéfinit les mêmes jetons sur la racine, en valeurs fixes : texte 1.0625rem, titres de 1.375rem à 2.75rem, marge de 1 à 2.5rem. Jamais sous 1rem ; chiffres tabulaires partout.
+- **Tailles et rayons propres aux modules.** En plus des jetons : 1rem (mentions, compteurs, onglets), 1.125rem (liens de menu, texte dense), 1.25rem (marque, identifiants), 1.75rem (grands nombres) et 2.75rem (le plus grand titre ou montant) ; rayons 1.0625rem et 1.5rem à côté de `ligne`, `tuile` et `capsule`. Ne pas en ajouter d’autre sans la noter ici.
+- **Statuts à pictogramme.** Une `Marque` associe un signe, un libellé et un aplat ; la couleur ne dit rien seule. Dans la fiche d’un paiement à vérifier, le jaune est réservé à « Valider » : le verdict prend la terre, le bleu ou le corail.
+- **Navigation.** Barre latérale en terre dès 64rem ; en dessous, bandeau court et barre basse à trois onglets, plus un panneau « Plus » en `details`. La page courante porte la capsule jaune, le compteur est en encre. Les entrées sont rangées par groupe (Inscriptions, Organisation, Finances, Communication, Comité) ; un groupe vide ne s’affiche pas. Dans la barre latérale, seul le menu défile : la marque, le compte et la déconnexion restent en place. Le panneau « Plus » défile en entier.
+- **Liste dense en fiches.** Un tableau au large, une fiche par ligne sur téléphone, avec un contour encre de `--trait` et le rayon `ligne`. Un paiement à vérifier tient en une bande : qui, montant, référence, moyen et date, commandes à droite. Les montants attendu, demandé et reçu ne se détaillent que s’ils diffèrent.
+- **Confirmation en deux temps.** Une capsule ouvre un panneau `details` sur place, qui dit la conséquence puis porte le bouton de confirmation : terre pour avancer, corail pour refuser, annuler ou désactiver. Ni fenêtre modale, ni JavaScript nécessaire. La commande qui ouvre est jaune pour l’action attendue, lilas pour les autres.
+- **Pas d’ombre, un seul aplat fort par écran.** L’aplat signale l’essentiel : la file à traiter sur le tableau de bord, l’état de l’inscription en tête de sa fiche. Le reste est en crème, séparé par l’espace ou par un contour.
+
+### Ajouter une entrée de menu et une page
+
+1. **La page**, sous `src/app/admin/(espace)/<rubrique>/page.tsx` : la coque vient du layout. Première instruction, `await exigerCompte()`, avant toute lecture : le layout ne protège rien à lui seul. Pour une page réservée, rendre `ReserveAdministrateurs` avant de lire quoi que ce soit.
+2. **L’en-tête** : `EnTetePage` porte le seul `<h1>` de la page.
+3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Un nouveau compteur s’ajoute à `CleCompteur` et reçoit son nombre dans `Coque`, lu par le layout. La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
+4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et finit par `conclure`.
