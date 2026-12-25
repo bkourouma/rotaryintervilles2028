@@ -1,0 +1,84 @@
+@layer base, ui;
+
+@layer ui {
+  .lobe {
+    position: relative;
+  }
+
+  /* Pleine largeur : le rivage recouvre le bas de la section précédente,
+     qui lui réserve cette hauteur dans sa marge intérieure basse. */
+  .pleine {
+    padding: var(--espace-5) var(--marge) calc(var(--rive) + var(--espace-7));
+  }
+  .pleine > .trace {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: var(--rive);
+  }
+
+  /* Presqu’îles et île : le tracé suit la taille du contenu. */
+  .gauche,
+  .droite,
+  .ile {
+    isolation: isolate;
+  }
+  .gauche > .trace,
+  .droite > .trace,
+  .ile > .trace {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .gauche {
+    width: min(94%, 60rem);
+    padding: 4.5rem 13% 4.5rem var(--marge);
+  }
+  .droite {
+    width: min(94%, 60rem);
+    margin-left: auto;
+    padding: 4.5rem var(--marge) 4.5rem 13%;
+  }
+  .ile {
+    padding: 13% 14%;
+  }
+
+  .court {
+    display: block;
+  }
+  .long {
+    display: none;
+  }
+
+  .fondTerre {
+    background: var(--terre);
+  }
+  .fondEau {
+    background: var(--eau);
+  }
+  .fondJaune {
+    background: var(--jaune);
+  }
+  .fondLilas {
+    background: var(--lilas);
+  }
+  .fondBlanc {
+    background: var(--blanc);
+  }
+
+  @media (min-width: 48rem) {
+    .gauche,
+    .droite {
+      padding-block: 6rem;
+    }
+    .court {
+      display: none;
+    }
+    .long {
+      display: block;
+    }
+  }
+}

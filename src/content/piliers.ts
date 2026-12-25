@@ -2,6 +2,8 @@ export interface Pilier {
   numero: number;
   titre: string;
   description: string;
+  /** Texte court, quand le détail est déjà dit ailleurs sur la page. */
+  resumeCourt?: string;
 }
 
 export const piliers: Pilier[] = [
@@ -16,6 +18,8 @@ export const piliers: Pilier[] = [
     titre: "Agroforesterie & action climatique",
     description:
       "Le jeudi, visite d’une parcelle de cacao en agroforesterie et plantation d’arbres d’ombrage par les clubs (250 arbres).",
+    // La sortie agroforesterie est décrite dans la section « Cinq jours » de l’accueil.
+    resumeCourt: "Des arbres d’ombrage plantés par les clubs, le jeudi.",
   },
   {
     numero: 3,

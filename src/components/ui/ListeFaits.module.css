@@ -1,0 +1,29 @@
+@layer base, ui;
+
+@layer ui {
+  .liste {
+    display: grid;
+    gap: var(--espace-5);
+  }
+  .terme {
+    font-size: var(--texte-s);
+    line-height: var(--interligne-serre);
+  }
+  .fait {
+    margin: 0;
+    font-size: var(--texte-l);
+    line-height: var(--interligne-serre);
+  }
+  .grand .fait {
+    font-size: var(--titre-s);
+    line-height: var(--interligne-titre);
+    letter-spacing: var(--approche-titre);
+  }
+
+  @media (min-width: 37.5rem) {
+    .liste {
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: var(--espace-6);
+    }
+  }
+}

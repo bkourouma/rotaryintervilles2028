@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T18:41:43.153Z",
+  "title": "Design System: 45e Intervilles Rotary, Daloa 2028",
+  "extensions": {
+    "colorMeta": {
+      "terre": {
+        "role": "primary",
+        "displayName": "Terre vert pomme",
+        "canonical": "#8ed462",
+        "tonalRamp": [
+          "oklch(15% 0.164 134.8)",
+          "oklch(26% 0.164 134.8)",
+          "oklch(38% 0.164 134.8)",
+          "oklch(49% 0.164 134.8)",
+          "oklch(61% 0.164 134.8)",
+          "oklch(72% 0.164 134.8)",
+          "oklch(84% 0.164 134.8)",
+          "oklch(95% 0.164 134.8)"
+        ]
+      },
+      "eau": {
+        "role": "neutral",
+        "displayName": "Eau crème",
+        "canonical": "#f5f1e4",
+        "tonalRamp": [
+          "oklch(15% 0.018 92.7)",
+          "oklch(26% 0.018 92.7)",
+          "oklch(38% 0.018 92.7)",
+          "oklch(49% 0.018 92.7)",
+          "oklch(61% 0.018 92.7)",
+          "oklch(72% 0.018 92.7)",
+          "oklch(84% 0.018 92.7)",
+          "oklch(95% 0.018 92.7)"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#2c2e2a",
+        "tonalRamp": [
+          "oklch(15% 0.008 128.7)",
+          "oklch(26% 0.008 128.7)",
+          "oklch(38% 0.008 128.7)",
+          "oklch(49% 0.008 128.7)",
+          "oklch(61% 0.008 128.7)",
+          "oklch(72% 0.008 128.7)",
+          "oklch(84% 0.008 128.7)",
+          "oklch(95% 0.008 128.7)"
+        ]
+      },
+      "jaune": {
+        "role": "secondary",
+        "displayName": "Jaune capsule",
+        "canonical": "#f5e211",
+        "tonalRamp": [
+          "oklch(15% 0.187 103.2)",
+          "oklch(26% 0.187 103.2)",
+          "oklch(38% 0.187 103.2)",
+          "oklch(49% 0.187 103.2)",
+          "oklch(61% 0.187 103.2)",
+          "oklch(72% 0.187 103.2)",
+          "oklch(84% 0.187 103.2)",
+          "oklch(95% 0.187 103.2)"
+        ]
+      },
+      "corail": {
+        "role": "tertiary",
+        "displayName": "Corail",
+        "canonical": "#ff705d",
+        "tonalRamp": [
+          "oklch(15% 0.178 29.8)",
+          "oklch(26% 0.178 29.8)",
+          "oklch(38% 0.178 29.8)",
+          "oklch(49% 0.178 29.8)",
+          "oklch(61% 0.178 29.8)",
+          "oklch(72% 0.178 29.8)",
+          "oklch(84% 0.178 29.8)",
+          "oklch(95% 0.178 29.8)"
+        ]
+      },
+      "bleu": {
+        "role": "tertiary",
+        "displayName": "Bleu",
+        "canonical": "#2ba0ff",
+        "tonalRamp": [
+          "oklch(15% 0.171 248.6)",
+          "oklch(26% 0.171 248.6)",
+          "oklch(38% 0.171 248.6)",
+          "oklch(49% 0.171 248.6)",
+          "oklch(61% 0.171 248.6)",
+          "oklch(72% 0.171 248.6)",
+          "oklch(84% 0.171 248.6)",
+          "oklch(95% 0.171 248.6)"
+        ]
+      },
+      "lilas": {
+        "role": "tertiary",
+        "displayName": "Lilas",
+        "canonical": "#ebc1ff",
+        "tonalRamp": [
+          "oklch(15% 0.095 314.7)",
+          "oklch(26% 0.095 314.7)",
+          "oklch(38% 0.095 314.7)",
+          "oklch(49% 0.095 314.7)",
+          "oklch(61% 0.095 314.7)",
+          "oklch(72% 0.095 314.7)",
+          "oklch(84% 0.095 314.7)",
+          "oklch(95% 0.095 314.7)"
+        ]
+      },
+      "blanc": {
+        "role": "neutral",
+        "displayName": "Blanc (lobe de l'emblème)",
+        "canonical": "#ffffff"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Très grands titres."
+      },
+      "headline": {
+        "displayName": "Titre de section",
+        "purpose": "h1 et h2."
+      },
+      "headline-m": {
+        "displayName": "Sous-titre fort",
+        "purpose": "h3 en taille m."
+      },
+      "title": {
+        "displayName": "Titre",
+        "purpose": "h3, h4, libellés de tuile."
+      },
+      "body-l": {
+        "displayName": "Chapeau",
+        "purpose": "Résumés et chapeaux."
+      },
+      "body": {
+        "displayName": "Texte courant",
+        "purpose": "Corps de page."
+      },
+      "label": {
+        "displayName": "Libellé",
+        "purpose": "Aides, messages, tableaux."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "courbe-pose",
+        "value": "0.4s cubic-bezier(0.34, 1.4, 0.64, 1)",
+        "purpose": "Pastilles et libellés, léger dépassement."
+      },
+      {
+        "name": "courbe-sortie",
+        "value": "0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Changements de fond et d'opacité."
+      },
+      {
+        "name": "rivage-ressort",
+        "value": "raideur 260, amortissement 19",
+        "purpose": "Rivages redessinés au défilement."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablette",
+        "value": "37.5rem"
+      },
+      {
+        "name": "presquiles-longues",
+        "value": "48rem"
+      },
+      {
+        "name": "grand-ecran",
+        "value": "64rem"
+      },
+      {
+        "name": "navigation",
+        "value": "80rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Capsule",
+      "kind": "button",
+      "refersTo": "capsule",
+      "description": "Commande par défaut, pastille qui passe à l'avant.",
+      "html": "<button class=\"ds-cap\"><span class=\"ds-l\">Voir le programme</span><span class=\"ds-p\" aria-hidden=\"true\"><svg viewBox=\"0 0 18 18\"><path d=\"M3 9h12M10 4l5 5-5 5\"/></svg></span></button>",
+      "css": ".ds-cap{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);position:relative;display:inline-flex;align-items:center;min-height:2.75rem;padding:0 3rem 0 1rem;border:0;border-radius:999px;background:var(--jaune,#f5e211);font-size:1.375rem;line-height:1;letter-spacing:-0.03em;cursor:pointer}.ds-cap .ds-l{transition:transform 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-cap .ds-p{position:absolute;right:.375rem;top:50%;width:2rem;height:2rem;margin-top:-1rem;border-radius:50%;background:var(--encre,#2c2e2a);color:var(--eau,#f5f1e4);display:grid;place-items:center;transition:right 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-cap svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ds-cap:hover .ds-p,.ds-cap:focus-visible .ds-p{right:calc(100% - 2.375rem)}.ds-cap:hover .ds-l,.ds-cap:focus-visible .ds-l{transform:translateX(2rem)}.ds-cap:focus-visible{outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Capsule S'inscrire",
+      "kind": "button",
+      "refersTo": "capsule-large",
+      "description": "Appel principal en grande taille.",
+      "html": "<button class=\"ds-cta\"><span class=\"ds-l\">S’inscrire</span><span class=\"ds-p\" aria-hidden=\"true\"><svg viewBox=\"0 0 18 18\"><path d=\"M3 9h12M10 4l5 5-5 5\"/></svg></span></button>",
+      "css": ".ds-cta{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);position:relative;display:inline-flex;align-items:center;min-height:4rem;padding:0 3rem 0 1rem;border:0;border-radius:999px;background:var(--corail,#ff705d);font-size:1.8125rem;line-height:1;letter-spacing:-0.03em;cursor:pointer}.ds-cta .ds-l{transition:transform 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-cta .ds-p{position:absolute;right:.375rem;top:50%;width:2rem;height:2rem;margin-top:-1rem;border-radius:50%;background:var(--encre,#2c2e2a);color:var(--eau,#f5f1e4);display:grid;place-items:center;transition:right 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-cta svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ds-cta:hover .ds-p,.ds-cta:focus-visible .ds-p{right:calc(100% - 2.375rem)}.ds-cta:hover .ds-l,.ds-cta:focus-visible .ds-l{transform:translateX(2rem)}.ds-cta:focus-visible{outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "champ",
+      "description": "Champ sur une ligne avec libellé.",
+      "html": "<label class=\"ds-champ\">Nom du club<input class=\"ds-input\" type=\"text\"></label>",
+      "css": ".ds-champ{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);display:grid;gap:.5rem;font-size:1.25rem}.ds-input{width:100%;min-height:3.25rem;padding:0 1.25rem;border:3px solid var(--encre,#2c2e2a);border-radius:999px;background:var(--eau,#f5f1e4);font:inherit;color:inherit}.ds-input:focus-visible{outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Choix en capsule",
+      "kind": "chip",
+      "refersTo": "choix-capsule",
+      "description": "Choix court ; coché, fond jaune et pastille à gauche.",
+      "html": "<label class=\"ds-choix\"><input type=\"checkbox\"><span class=\"ds-t\">Dîner Gala</span><span class=\"ds-p\" aria-hidden=\"true\"></span></label>",
+      "css": ".ds-choix{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);position:relative;display:inline-flex;align-items:center;min-height:3rem;padding:.5rem 3rem .5rem 1.125rem;border:3px solid var(--encre,#2c2e2a);border-radius:1.5rem;background:var(--eau,#f5f1e4);font-size:1.25rem;cursor:pointer}.ds-choix input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;z-index:1;cursor:pointer}.ds-choix .ds-p{position:absolute;right:.3125rem;top:50%;width:2rem;height:2rem;margin-top:-1rem;border-radius:50%;background:var(--encre,#2c2e2a);transform:scale(.45);transition:right 0.4s cubic-bezier(0.34,1.4,0.64,1),transform 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-choix .ds-t{transition:transform 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-choix:has(:checked){background:var(--jaune,#f5e211)}.ds-choix:has(:checked) .ds-p{right:calc(100% - 2.3125rem);transform:none}.ds-choix:has(:checked) .ds-t{transform:translateX(1.8rem)}.ds-choix:has(:focus-visible){outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Choix en tuile",
+      "kind": "card",
+      "refersTo": "choix-tuile",
+      "description": "Formule à choisir.",
+      "html": "<label class=\"ds-tuile\"><input type=\"radio\" name=\"f\"><span class=\"ds-n\">Inscription simple</span><span class=\"ds-m\">25 000 FCFA</span></label>",
+      "css": ".ds-tuile{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.25rem 1.5rem;border:3px solid var(--encre,#2c2e2a);border-radius:2rem;background:var(--eau,#f5f1e4);cursor:pointer}.ds-tuile input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}.ds-n{font-size:1.75rem;line-height:.95;letter-spacing:-.06em}.ds-m{font-size:1.375rem;font-variant-numeric:tabular-nums}.ds-tuile:has(:checked){background:var(--jaune,#f5e211)}.ds-tuile:has(:focus-visible){outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Étiquette",
+      "kind": "chip",
+      "refersTo": "etiquette",
+      "description": "Repère court non cliquable.",
+      "html": "<span class=\"ds-etiq\">Mercredi</span>",
+      "css": ".ds-etiq{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);display:inline-block;padding:.3125rem .8125rem .375rem;border-radius:999px;background:var(--bleu,#2ba0ff);font-size:1.0625rem;line-height:1.1}"
+    },
+    {
+      "name": "Menu mobile (déclencheur)",
+      "kind": "nav",
+      "refersTo": "capsule",
+      "description": "Capsule bleue à point qui ouvre le menu.",
+      "html": "<button class=\"ds-menu\" aria-expanded=\"false\"><span>Menu</span><i aria-hidden=\"true\"></i></button>",
+      "css": ".ds-menu{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);position:relative;display:inline-flex;align-items:center;min-height:2.75rem;padding:0 2.125rem 0 1rem;border:0;border-radius:999px;background:var(--bleu,#2ba0ff);font-size:1.375rem;cursor:pointer}.ds-menu i{position:absolute;right:.875rem;top:50%;width:.75rem;height:.75rem;margin-top:-.375rem;border-radius:50%;background:var(--encre,#2c2e2a);transition:right 0.4s cubic-bezier(0.34,1.4,0.64,1)}.ds-menu:hover i{right:calc(100% - 1.625rem)}.ds-menu:focus-visible{outline:3px solid var(--encre,#2c2e2a);outline-offset:3px}"
+    },
+    {
+      "name": "Bandeau d'information",
+      "kind": "custom",
+      "refersTo": "bandeau",
+      "description": "Message de page.",
+      "html": "<div class=\"ds-bandeau\" role=\"status\">Le programme détaillé est à venir.</div>",
+      "css": ".ds-bandeau{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);padding:1rem;border:3px solid var(--encre,#2c2e2a);border-radius:2rem;background:var(--lilas,#ebc1ff);font-size:1.0625rem}"
+    },
+    {
+      "name": "Presqu'île de jour",
+      "kind": "custom",
+      "description": "Aplat à rivage accroché à un bord, un jour par presqu'île.",
+      "html": "<div class=\"ds-jour\"><h3>Samedi</h3><p>Ouverture, panels, Bogats Beach</p></div>",
+      "css": ".ds-jour{font-family:var(--police,'Special Gothic','Arial Narrow',sans-serif);font-weight:600;font-stretch:88%;color:var(--encre,#2c2e2a);display:grid;grid-template-columns:54% 1fr;align-items:center;min-height:9.75rem;background:var(--eau,#f5f1e4);position:relative}.ds-jour h3{align-self:stretch;display:grid;align-items:center;margin:0;padding-left:1rem;border-radius:0 50% 46% 0/0 58% 42% 0;background:var(--corail,#ff705d);font-size:2.75rem;font-weight:600;letter-spacing:-.06em}.ds-jour p{margin:0;padding:0 1rem;font-size:1.375rem;line-height:1.09}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le plan-guide de Daloa",
+    "overview": "Tout est en aplat : ni grain, ni dégradé, ni ombre. Une seule grotesque, à une seule graisse et une seule chasse, porte tous les niveaux ; la hiérarchie vient de la taille. Les titres sont très grands et très serrés, le texte courant reste gros et lisible sur téléphone. Les illustrations sont des aplats dessinés pour le site (antilope, cabosse, rocher, singe, arbre), dans les couleurs du plan.\n\nLe refus de départ reste valable : la photo de gala assombrie sous un titre en capitales, suivie d'icônes cerclées et d'une frise à pastilles.",
+    "keyCharacteristics": [
+      "Aplats francs, sans profondeur simulée.",
+      "Rivages courbes à la place des filets et des cartes entre sections.",
+      "Special Gothic 600, chasse 88 %, partout.",
+      "Capsules à pastille ronde qui traverse le libellé à l'activation.",
+      "Conçu pour le téléphone d'abord, puis redessiné (et non étiré) pour tablette et ordinateur."
+    ],
+    "rules": [
+      {
+        "name": "La règle du libellé court",
+        "body": "Corail et bleu portent des étiquettes, des libellés de commande et des messages brefs, jamais un paragraphe. La seule exception en aplat large est la paire de presqu'îles Samedi (corail) et Dimanche (bleu), qui ne porte qu'un nom de jour ; le résumé est écrit en face, sur la crème.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de l'encre unique",
+        "body": "Le texte est en encre sur tous les aplats. Le crème n'apparaît en texte que sur fond encre (pastilles, lien d'évitement, repères d'étapes faites).",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de l'emblème intact",
+        "body": "L'emblème officiel et le cartouche Rotary gardent leurs couleurs. L'emblème, fourni sur fond blanc, est posé sur une île remplie de blanc plutôt que retouché.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle d'une seule graisse",
+        "body": "Tout est en 600, sans synthèse de gras ni d'italique. `b`, `strong`, `em`, `dt` et `th` héritent ; on hiérarchise par la taille et l'aplat.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle des titres serrés",
+        "body": "Titres en interlignage 0,95, approche -0,06em, espacement des mots compensé (0,07em), lignes équilibrées, en casse normale.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle de l'aplat",
+        "body": "Si deux surfaces doivent se distinguer, on change de couleur ou on dessine un rivage. Quand un bandeau risque de se confondre avec son fond, un contour encre de `0.1875rem` garde sa forme.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** séparer les sections par un rivage et un changement d'aplat.",
+      "**Do** utiliser la capsule pour toute commande, avec sa pastille et ses 44 px minimum.",
+      "**Do** écrire en encre, en Special Gothic 600, et hiérarchiser par la taille.",
+      "**Do** concevoir chaque écran pour le téléphone d'abord, et redessiner la composition pour les grands formats.",
+      "**Do** garder une seule durée de mouvement (0,4 s) et respecter la demande de mouvement réduit."
+    ],
+    "donts": [
+      "**Don't** ajouter d'ombre, de dégradé, de grain ni de flou.",
+      "**Don't** poser des filets ou des cartes pour séparer des sections.",
+      "**Don't** mettre un paragraphe sur corail ou bleu.",
+      "**Don't** teinter l'emblème officiel ni modifier le cartouche.",
+      "**Don't** introduire une seconde police, une autre graisse ou des titres en capitales."
+    ]
+  }
+}

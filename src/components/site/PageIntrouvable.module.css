@@ -1,0 +1,9 @@
+.perdu {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-5);
+}
+.antilope {
+  width: min(62%, 20rem);
+  margin-bottom: calc(var(--espace-5) * -1);
+}

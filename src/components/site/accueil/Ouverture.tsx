@@ -1,0 +1,68 @@
+import { Capsule } from "@/components/ui/Capsule";
+import { Rivage } from "@/components/ui/Rivage";
+import { typographier } from "@/components/ui/Texte.typo";
+import { evenement } from "@/content/evenement";
+import { hotelOfficiel } from "@/content/hebergement";
+import { sites } from "@/content/programme";
+
+import { Antilope } from "../Illustrations";
+import { Appel } from "./Appel";
+import styles from "./Ouverture.module.css";
+
+const lieu = (nom: string) => sites.find((site) => site.nom === nom)?.nom ?? nom;
+
+// Lignes du titre ; « Intervilles » passe à la ligne sur téléphone seulement.
+const lignes = evenement.nom
+  .split(/ (?=des |de )/)
+  .map((ligne) => ligne.split(/ (?=Intervilles)/));
+
+export function Ouverture() {
+  return (
+    <section className={styles.scene} aria-labelledby="titre-accueil">
+      <Rivage forme="daloaMobile" etire className={`${styles.plan} ${styles.planMobile}`} />
+      <Rivage forme="daloaTablette" className={`${styles.plan} ${styles.planTablette}`} />
+      <Rivage forme="daloaBureau" className={`${styles.plan} ${styles.planBureau}`} />
+      <Antilope className={styles.antilope} />
+
+      <h1 id="titre-accueil" className={styles.titre} aria-label={evenement.nom}>
+        {lignes.map(([debut, suite]) => (
+          <span key={debut} className={styles.ligne}>
+            {typographier(debut)}{" "}
+            {suite ? <span className={`${styles.ligne} ${styles.ligneCourte}`}>{suite}</span> : null}
+          </span>
+        ))}
+      </h1>
+      <p className={styles.quand}>
+        <span>
+          {evenement.ville} · {evenement.periode}
+        </span>
+        <span>du mercredi au dimanche</span>
+      </p>
+      <p className={styles.signature}>
+        <span>L’or brun, </span>
+        <span>au cœur de la </span>
+        <span>cité des antilopes</span>
+      </p>
+
+      <ul role="list" className={styles.lieux} aria-label="Lieux des Intervilles">
+        <li className={styles.hotel}>
+          <Capsule href="/hebergement" icone="repere" className={styles.lieu}>
+            {hotelOfficiel.nom}
+          </Capsule>
+        </li>
+        <li className={styles.plage}>
+          <Capsule href="#samedi" icone="repere" className={styles.lieu}>
+            {lieu("Bogats Beach")}
+          </Capsule>
+        </li>
+        <li className={styles.village}>
+          <Capsule href="/programme" icone="repere" className={styles.lieu}>
+            {lieu("Village des Intervilles")}
+          </Capsule>
+        </li>
+      </ul>
+
+      <Appel className={styles.actions} />
+    </section>
+  );
+}

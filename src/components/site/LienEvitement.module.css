@@ -1,0 +1,19 @@
+.lien {
+  position: fixed;
+  z-index: 10;
+  top: var(--espace-3);
+  left: var(--marge);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0 var(--espace-5);
+  border-radius: var(--rayon-capsule);
+  background: var(--encre);
+  color: var(--eau);
+  text-decoration: none;
+  transform: translateY(-300%);
+}
+.lien:focus {
+  outline: var(--trait) solid var(--jaune);
+  transform: none;
+}

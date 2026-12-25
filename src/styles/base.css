@@ -1,32 +1,170 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Ordre des couches : base, puis composants partagés (ui). Les styles d’une page ou d’un
+   composant qui les emploie restent hors couche et l’emportent toujours, quel que soit
+   l’ordre de chargement des feuilles. */
+@layer base, ui;
+
+/* Repli calé sur la chasse de la police du projet : le texte ne saute pas à son arrivée. */
+@font-face {
+  font-family: "Repli Intervilles";
+  src:
+    local("Arial Bold"),
+    local("Arial-BoldMT"),
+    local("Roboto Bold"),
+    local("Roboto-Bold");
+  size-adjust: 81%;
 }
 
-* {
-  margin: 0;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-body {
-  background: var(--color-background);
-  color: var(--color-text);
-  font-family: var(--font-base);
-  line-height: var(--line-height-base);
-}
+  * {
+    margin: 0;
+  }
 
-img,
-picture,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-}
+  html {
+    background: var(--eau);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: var(--espace-6);
+    accent-color: var(--encre);
+    scrollbar-color: var(--encre) var(--eau);
+  }
 
-input,
-button,
-textarea,
-select {
-  font: inherit;
+  /* Boîte de dialogue ouverte : la page derrière ne défile pas et garde sa largeur. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--eau);
+    color: var(--encre);
+    caret-color: var(--encre);
+    font-family: var(--police);
+    font-size: var(--texte-m);
+    font-weight: var(--graisse);
+    font-stretch: var(--chasse);
+    font-synthesis: none;
+    line-height: var(--interligne-texte);
+    letter-spacing: var(--approche-texte);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-size: var(--titre-s);
+    font-weight: inherit;
+    line-height: var(--interligne-titre);
+    letter-spacing: var(--approche-titre);
+    word-spacing: var(--mots-titre);
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-size: var(--titre-l);
+  }
+
+  b,
+  strong,
+  em,
+  dt,
+  th {
+    font: inherit;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* Exposants (45e) sans effet sur l’interligne. */
+  sup {
+    font-size: 0.56em;
+    line-height: 0;
+    vertical-align: 0.62em;
+  }
+
+  :where(ul[role="list"], ol[role="list"]) {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: var(--trait);
+    text-underline-offset: 0.18em;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    font-stretch: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  ::selection {
+    background: var(--encre);
+    color: var(--jaune);
+  }
+
+  /* Un seul style de focus pour tout le site. */
+  :focus-visible {
+    outline: var(--trait) solid var(--encre);
+    outline-offset: 0.1875rem;
+  }
+
+  [id] {
+    scroll-margin-top: var(--espace-6);
+  }
+
+  .lecteur-seul {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
 }

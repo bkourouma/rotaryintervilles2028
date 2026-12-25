@@ -27,3 +27,11 @@ Site construit avec Next.js, Prisma (SQLite) et Vitest.
 | `npm run db:generate` | Régénérer le client Prisma |
 
 Après une modification de `prisma/schema.prisma`, lancer `npm run db:migrate` puis `npm run db:generate`.
+
+## Adresse publique
+
+`SITE_URL` est l’adresse publique du site (par exemple `https://exemple.org`, sans barre finale). Elle sert aux métadonnées, dont l’adresse de l’image de partage. À définir dans l’environnement au déploiement ; elle est lue à la compilation des pages statiques.
+
+## Sources de marque
+
+Les visuels originaux fournis (cartouche, affiches) sont dans `assets/sources-marque/` et ne sont pas servis par le site. `public/brand/` ne contient que les versions `.webp` allégées et leur fichier `.json` de provenance.

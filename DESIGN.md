@@ -1,0 +1,419 @@
+---
+name: "45e Intervilles Rotary, Daloa 2028"
+description: "Un plan-guide en aplats : terre, eau, rivages vivants et capsules à pastille."
+colors:
+  terre: "#8ed462"
+  eau: "#f5f1e4"
+  encre: "#2c2e2a"
+  jaune: "#f5e211"
+  corail: "#ff705d"
+  bleu: "#2ba0ff"
+  lilas: "#ebc1ff"
+  blanc: "#ffffff"
+typography:
+  display:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.75rem, 15.1vw, 5rem)"
+    fontWeight: 600
+    lineHeight: 0.95
+    letterSpacing: "-0.06em"
+    fontVariation: "'wdth' 88"
+  headline:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.25rem, 12.3vw, 3.5rem)"
+    fontWeight: 600
+    lineHeight: 0.95
+    letterSpacing: "-0.06em"
+    fontVariation: "'wdth' 88"
+  headline-m:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(2rem, 1.55rem + 2.4vw, 4.25rem)"
+    fontWeight: 600
+    lineHeight: 0.95
+    letterSpacing: "-0.06em"
+    fontVariation: "'wdth' 88"
+  title:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(1.75rem, 1.5rem + 1.1vw, 2.75rem)"
+    fontWeight: 600
+    lineHeight: 0.95
+    letterSpacing: "-0.06em"
+    fontVariation: "'wdth' 88"
+  body-l:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(1.375rem, 1.25rem + 0.55vw, 1.875rem)"
+    fontWeight: 600
+    lineHeight: 1.24
+    letterSpacing: "-0.025em"
+    fontVariation: "'wdth' 88"
+  body:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "clamp(1.25rem, 1.17rem + 0.35vw, 1.5rem)"
+    fontWeight: 600
+    lineHeight: 1.24
+    letterSpacing: "-0.025em"
+    fontVariation: "'wdth' 88"
+  label:
+    fontFamily: "Special Gothic, Repli Intervilles, Arial Narrow, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 600
+    lineHeight: 1.09
+    letterSpacing: "-0.025em"
+    fontVariation: "'wdth' 88"
+rounded:
+  capsule: "999px"
+  tuile: "2rem"
+  ligne: "1.25rem"
+spacing:
+  "1": "0.25rem"
+  "2": "0.5rem"
+  "3": "0.75rem"
+  "4": "1rem"
+  "5": "1.5rem"
+  "6": "2rem"
+  "7": "3rem"
+  "8": "4.5rem"
+  "9": "7rem"
+  marge: "max(1rem, 4.6vw)"
+  section: "clamp(3.5rem, 2.6rem + 5vw, 9rem)"
+  rive: "clamp(5.75rem, 17vw, 18rem)"
+components:
+  capsule:
+    backgroundColor: "{colors.jaune}"
+    textColor: "{colors.encre}"
+    typography: "{typography.body-l}"
+    rounded: "{rounded.capsule}"
+    height: "2.75rem"
+  capsule-large:
+    backgroundColor: "{colors.corail}"
+    textColor: "{colors.encre}"
+    rounded: "{rounded.capsule}"
+    height: "4rem"
+  champ:
+    backgroundColor: "{colors.eau}"
+    textColor: "{colors.encre}"
+    typography: "{typography.body}"
+    rounded: "{rounded.capsule}"
+    padding: "0 1.25rem"
+    height: "3.25rem"
+  choix-capsule:
+    backgroundColor: "{colors.eau}"
+    textColor: "{colors.encre}"
+    rounded: "1.5rem"
+    height: "3rem"
+  choix-capsule-coche:
+    backgroundColor: "{colors.jaune}"
+  choix-tuile:
+    backgroundColor: "{colors.eau}"
+    textColor: "{colors.encre}"
+    rounded: "{rounded.tuile}"
+    padding: "1rem 1.25rem 1.5rem"
+  choix-tuile-cochee:
+    backgroundColor: "{colors.jaune}"
+  etiquette:
+    backgroundColor: "{colors.bleu}"
+    textColor: "{colors.encre}"
+    rounded: "{rounded.capsule}"
+    padding: "0.3125rem 0.8125rem 0.375rem"
+  bandeau:
+    backgroundColor: "{colors.lilas}"
+    textColor: "{colors.encre}"
+    rounded: "{rounded.tuile}"
+    padding: "1rem"
+---
+
+# Design System: 45e Intervilles Rotary, Daloa 2028
+
+## Overview
+
+**Creative North Star: « Le plan-guide de Daloa »**
+
+Le site se lit comme un plan de parc ou de jardin. La page est une eau crème sur laquelle la terre vert pomme dessine des lobes, des presqu'îles et des îles. Les lieux et les jours sont posés sur ce plan, et les commandes sont des capsules épinglées sur la rive. Le rivage, un tracé SVG que le défilement redessine, fait à lui seul les séparations.
+
+Tout est en aplat : ni grain, ni dégradé, ni ombre. Une seule grotesque, à une seule graisse et une seule chasse, porte tous les niveaux ; la hiérarchie vient de la taille. Les titres sont très grands et très serrés, le texte courant reste gros et lisible sur téléphone. Les illustrations sont des aplats dessinés pour le site (antilope, cabosse, rocher, singe, arbre), dans les couleurs du plan.
+
+Le refus de départ reste valable : la photo de gala assombrie sous un titre en capitales, suivie d'icônes cerclées et d'une frise à pastilles.
+
+**Key Characteristics:**
+- Aplats francs, sans profondeur simulée.
+- Rivages courbes à la place des filets et des cartes entre sections.
+- Special Gothic 600, chasse 88 %, partout.
+- Capsules à pastille ronde qui traverse le libellé à l'activation.
+- Conçu pour le téléphone d'abord, puis redessiné (et non étiré) pour tablette et ordinateur.
+
+## Colors
+
+Une palette de carte illustrée : deux fonds (terre et eau), une encre, et des aplats vifs qui signalent.
+
+### Primary
+- **Terre vert pomme** (`terre`) : la couleur des lobes et presqu'îles, du pied de page, et de la confirmation de succès.
+- **Eau crème** (`eau`) : le fond de page, les baies et lagunes ouvertes dans la terre, le fond au repos des champs et des choix.
+- **Encre** (`encre`) : tout le texte, les contours, les pastilles, le focus, la sélection de texte.
+
+### Secondary
+- **Jaune capsule** (`jaune`) : la couleur par défaut des commandes, l'état coché ou courant, la section partenaires, le menu mobile, une des presqu'îles.
+
+### Tertiary
+- **Lilas** (`lilas`) : commande secondaire (inscrire un club), presqu'îles, bandeau d'information, une ligne de tableau sur deux.
+- **Corail** (`corail`) : la commande « S'inscrire », les étiquettes, la marque « obligatoire », le message d'erreur d'un champ, et l'aplat de la presqu'île du Samedi.
+- **Bleu** (`bleu`) : les étiquettes, le bouton « Menu » du téléphone, et l'aplat de la presqu'île du Dimanche.
+
+### Réservé
+- **Blanc** (`blanc`, jeton `--blanc`) : réservé au lobe qui porte l'emblème officiel, fourni sur fond blanc.
+
+### Named Rules
+**La règle du libellé court.** Corail et bleu portent des étiquettes, des libellés de commande et des messages brefs, jamais un paragraphe. La seule exception en aplat large est la paire de presqu'îles Samedi (corail) et Dimanche (bleu), qui ne porte qu'un nom de jour ; le résumé est écrit en face, sur la crème.
+
+**La règle de l'encre unique.** Le texte est en encre sur tous les aplats. Le crème n'apparaît en texte que sur fond encre (pastilles, lien d'évitement, repères d'étapes faites).
+
+**La règle de l'emblème intact.** L'emblème officiel et le cartouche Rotary gardent leurs couleurs. L'emblème, fourni sur fond blanc, est posé sur une île remplie de blanc plutôt que retouché.
+
+## Typography
+
+**Display Font:** Special Gothic (repli « Repli Intervilles » calé sur sa chasse, puis Arial Narrow)
+**Body Font:** la même
+**Label/Mono Font:** la même ; chiffres tabulaires pour les tarifs et les tableaux.
+**Fichiers :** servis depuis `src/app/fonts/` (`next/font/local`, licence `OFL.txt`), sans appel réseau à la compilation.
+
+**Character:** une grotesque ronde et condensée, grasse sans être lourde, qui parle comme une signalétique de parc.
+
+### Hierarchy
+- **Display** (`display`) : le titre du thème sur grand écran et les très grands titres. À partir de 37,5rem : `clamp(5rem, 10.4vw, 17rem)`.
+- **Headline** (`headline`, `headline-m`) : titres de section (h1, h2) et sous-titres forts (h3 en taille m). `headline` passe à `clamp(3.5rem, 1.1rem + 7.4vw, 12rem)` à partir de 37,5rem.
+- **Title** (`title`) : h3 et h4, libellés de tuile.
+- **Body** (`body-l`, `body`) : chapeaux, résumés, texte courant. Mesure limitée à 34em.
+- **Label** (`label`) : aides, messages, détails, tableaux.
+
+Le premier écran, le plan « À découvrir » et les grands chiffres dimensionnent le texte en unités de plan ou en `vw`, hors de cette échelle : c'est réservé aux compositions dessinées.
+
+### Named Rules
+**La règle d'une seule graisse.** Tout est en 600, sans synthèse de gras ni d'italique. `b`, `strong`, `em`, `dt` et `th` héritent ; on hiérarchise par la taille et l'aplat.
+
+**La règle des titres serrés.** Titres en interlignage 0,95, approche -0,06em, espacement des mots compensé (0,07em), lignes équilibrées, en casse normale.
+
+## Layout
+
+Le mobile (360 à 390 px) est la base. Le texte se tient à `marge` du bord ; les aplats, eux, sortent du cadre.
+
+La page est une suite de lobes. Une terre « pleine » recouvre le bas de la section précédente avec son rivage, qui lui réserve la hauteur `rive`. Les presqu'îles s'accrochent à un bord (largeur au plus 94 %, plafonnée à 60rem) et alternent gauche et droite. Les îles sont des aplats fermés. Les grilles restent asymétriques : colonnes en 3fr/2fr ou 5fr/7fr, piliers décalés en hauteur, capsules de formules de largeurs décroissantes.
+
+Deux compositions (premier écran, plan « À découvrir ») sont dessinées dans une unité de plan `--u` égale à la largeur d'écran divisée par 390, 768 ou 1440, avec un tracé propre à chaque format. Les seuils observés sont 37,5rem (tablette), 48rem (presqu'îles longues), 64rem (grand écran) et 80rem (navigation en ligne à la place du menu).
+
+Sur un téléphone peu haut (barres du navigateur comprises), le premier écran se resserre selon la hauteur visible (`--manque`, calculé avec `svh`, dans `accueil/Ouverture.module.css`) : titre, textes, antilope et capsules de lieux remontent, la capsule « S'inscrire » garde sa taille.
+
+## Elevation & Depth
+
+Aucune ombre, aucun flou, aucun dégradé. La profondeur vient de la superposition des aplats : terre sur eau, baie d'eau dans la terre, capsule sur le rivage. Le menu mobile est une nappe jaune qui descend du haut de l'écran, bordée par son propre rivage, sans voile assombrissant derrière.
+
+### Named Rules
+**La règle de l'aplat.** Si deux surfaces doivent se distinguer, on change de couleur ou on dessine un rivage. Quand un bandeau risque de se confondre avec son fond, un contour encre de `0.1875rem` garde sa forme.
+
+## Shapes
+
+Le vocabulaire est la courbe organique pour les surfaces et le rond pour les commandes. Capsules, champs et étiquettes sont entièrement arrondis (`capsule`) ; tuiles, zones de texte et bandeaux prennent `tuile` ; les lignes de tableau, `ligne`. Les pastilles et repères sont des cercles d'encre. Les contours, quand ils existent (commandes de formulaire, bandeaux, repères d'étapes), font `0.1875rem` en encre ; en pointillé, ils signalent l'état désactivé. Les pictogrammes sont des SVG au trait (2,4) à bouts ronds, placés dans une pastille.
+
+Les rivages sont des tracés à deux états de même structure. Un moteur unique les mène de l'un à l'autre au défilement, par un ressort amorti avec un léger dépassement. Mouvement réduit demandé : rivages fixes et aucune transition.
+
+## Components
+
+### Buttons
+La capsule est la seule commande du site, en lien ou en bouton.
+- **Shape:** entièrement ronde, au moins `2.75rem` de haut ; grande taille `4rem`, petite taille en 1.25rem de corps.
+- **Primary:** jaune, texte encre, pastille d'encre à flèche à l'extrémité droite.
+- **Hover / Focus:** la pastille passe à l'avant et le libellé glisse à sa place (0,4 s, `cubic-bezier(0.34, 1.4, 0.64, 1)`). Même état pour actif, page courante, pressé ou déplié. Focus : contour encre.
+- **Variantes:** corail pour « S'inscrire », lilas pour le club, bleu pour « Menu » ; pastille réduite à un point pour les libellés longs ; icônes flèche, retour, repère, croix, coche.
+- **Disabled:** fond crème, contour pointillé, pastille immobile.
+
+### Chips (étiquettes)
+- **Style:** petite capsule pleine non cliquable, sans pastille ni contour. Bleu par défaut, corail pour les jours et les alertes courtes.
+
+### Cards / Containers
+Le site n'emploie pas de cartes entre ses contenus : le conteneur est le lobe (pleine, gauche, droite, île) en terre, eau, jaune ou lilas.
+
+### Inputs / Fields
+- **Style:** libellé au-dessus, contour encre `0.1875rem`, fond crème, forme capsule, `3.25rem` de haut. La zone de texte passe au rayon `tuile` ; la liste déroulante porte une pastille à chevron.
+- **Choix:** capsules (choix courts) et tuiles (formules, tarifs). Au repos un point d'encre à droite ; coché, fond jaune et pastille pleine cochée qui passe à gauche. Le contrôle natif couvre toute la surface.
+- **Error / Disabled:** erreur en aplat corail avec pictogramme rond, marque « obligatoire » en étiquette corail ; désactivé en contour pointillé.
+
+### Navigation
+En-tête de `4.5rem` (`5.25rem` dès 37,5rem) : cartouche à gauche, « Menu » à droite. À partir de 80rem, liens en ligne ; la page courante reçoit un point d'encre devant elle, le survol un soulignement. Le menu mobile est une boîte de dialogue native ; menu ouvert, le fond ne défile pas. Sans JavaScript, « Menu » est un lien vers la navigation du pied de page. Le lien d'évitement apparaît en capsule encre au focus.
+
+### Messages et suivi
+- **Bandeau:** information lilas, succès terre, erreur crème avec l'étiquette corail « Erreur » ; contour encre, pictogramme en pastille.
+- **Étapes:** repères ronds numérotés ; faite en encre avec coche, courante étirée en capsule jaune. Les noms ne s'affichent qu'à partir de 64rem.
+- **Tableau:** sur téléphone, une fiche par ligne ; dès 40rem de conteneur, des bandes à bouts ronds alternant crème et lilas, sans filet.
+
+### Rivage et presqu'îles (signature)
+Une presqu'île par jour, alternée gauche et droite : jaune, terre, lilas, corail, bleu. Le nom du jour est posé sur l'aplat, le résumé en face sur l'eau. En pied de page, la signature « L'or brun, au cœur de la cité des antilopes » suit le tracé du rivage.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** séparer les sections par un rivage et un changement d'aplat.
+- **Do** utiliser la capsule pour toute commande, avec sa pastille et ses 44 px minimum.
+- **Do** écrire en encre, en Special Gothic 600, et hiérarchiser par la taille.
+- **Do** concevoir chaque écran pour le téléphone d'abord, et redessiner la composition pour les grands formats.
+- **Do** garder une seule durée de mouvement (0,4 s) et respecter la demande de mouvement réduit.
+
+### Don't:
+- **Don't** ajouter d'ombre, de dégradé, de grain ni de flou.
+- **Don't** poser des filets ou des cartes pour séparer des sections.
+- **Don't** mettre un paragraphe sur corail ou bleu.
+- **Don't** teinter l'emblème officiel ni modifier le cartouche.
+- **Don't** introduire une seconde police, une autre graisse ou des titres en capitales.
+
+## Utiliser les composants
+
+Chaque composant de `src/components/ui/` s’importe depuis son fichier : `import { Nom } from "@/components/ui/Nom";`. La coque commune vient de `src/components/site/Coque`. Les textes des exemples sont fictifs.
+
+### Capsule
+Commande du site : un lien si `href` est donné, un bouton sinon. `couleur` (jaune, corail, bleu, lilas, terre, eau), `taille` (s, m, l), `icone` (fleche, retour, repere, croix, coche, point), `actif`.
+```tsx
+import { Capsule } from "@/components/ui/Capsule";
+
+<Capsule href="/programme" couleur="jaune" taille="l">Voir le programme</Capsule>
+<Capsule couleur="lilas" icone="point" actif>Option choisie</Capsule>
+```
+
+### Titre
+Titre de section ou de sous-titre : `niveau` (1 à 4) fixe la balise h1 à h4, `taille` (s, m, l, xl) fixe la taille affichée.
+```tsx
+import { Titre } from "@/components/ui/Titre";
+
+<Titre niveau={2}>Exemple de section</Titre>
+<Titre niveau={3} taille="m">Sous-titre d’exemple</Titre>
+```
+
+### Texte
+Paragraphe : `taille` (s, m, l), `serre` pour deux ou trois lignes, `as` pour changer la balise (p par défaut).
+```tsx
+import { Texte } from "@/components/ui/Texte";
+
+<Texte taille="l">Texte d’exemple, court et lisible.</Texte>
+<Texte as="span" serre>Deux lignes au plus.</Texte>
+```
+
+### Etiquette
+Repère court, non cliquable. `couleur` : bleu (défaut), corail, jaune, lilas, terre ou eau.
+```tsx
+import { Etiquette } from "@/components/ui/Etiquette";
+
+<Etiquette couleur="corail">Exemple</Etiquette>
+```
+
+### Lobe
+Section du plan, un aplat bordé de son rivage. `forme` (pleine par défaut, gauche, droite, ile), `couleur` (terre, eau, jaune, lilas), `rive` (A, B ou C), `riveMiroir`.
+```tsx
+import { Lobe } from "@/components/ui/Lobe";
+
+<Lobe couleur="jaune" rive="B" riveMiroir>Contenu d’exemple.</Lobe>
+<Lobe forme="gauche" couleur="lilas">Presqu’île d’exemple.</Lobe>
+```
+
+### Rivage
+Le tracé seul, un aplat SVG dont le défilement redessine la forme. `forme` est une clé de `formes` dans `Rivage.formes.ts` (bordA, bordB, bordC, ileA, ileB…) ; `couleur`, `etire`, `miroir`, `signature` (`{ texte, corps, debut }`). Composant client.
+```tsx
+import { Rivage } from "@/components/ui/Rivage";
+
+<Rivage forme="bordC" couleur="lilas" etire />
+```
+
+### ListeFaits
+Paires terme et valeur (lieu, tarif, contact). `faits` est un tableau de `{ terme, fait }`, `terme` servant de clé ; `taille` vaut normal (défaut) ou grand.
+```tsx
+import { ListeFaits } from "@/components/ui/ListeFaits";
+
+<ListeFaits faits={[{ terme: "Lieu", fait: "Salle d’exemple" }, { terme: "Tarif", fait: "25 000 FCFA" }]} taille="grand" />
+```
+
+### Champ
+Champ sur une ligne : libellé au-dessus, aide et erreur reliées au contrôle. `label` est obligatoire ; les attributs natifs (`name`, `type`, `required`, `defaultValue`…) vont à l’input.
+```tsx
+import { Champ } from "@/components/ui/Champ";
+
+<Champ label="Adresse d’exemple" name="adresse" type="email" required aide="Une seule adresse." />
+<Champ label="Téléphone d’exemple" name="telephone" erreur="Numéro incomplet." />
+```
+
+### ZoneTexte
+Champ sur plusieurs lignes, aux mêmes props que `Champ`. `rows` vaut 5 par défaut.
+```tsx
+import { ZoneTexte } from "@/components/ui/ZoneTexte";
+
+<ZoneTexte label="Message d’exemple" name="message" rows={4} aide="Quelques phrases." />
+```
+
+### ListeDeroulante
+Liste déroulante avec pastille à chevron. `options` (`valeur`, `libelle`, `disabled`) ou des `<option>` en enfants ; `invite` vaut « Choisissez » par défaut, `null` retire la ligne vide.
+```tsx
+import { ListeDeroulante } from "@/components/ui/ListeDeroulante";
+
+<ListeDeroulante label="Ville d’exemple" name="ville" invite={null} options={[{ valeur: "a", libelle: "Ville A" }, { valeur: "b", libelle: "Ville B", disabled: true }]} />
+```
+
+### ChoixCapsules
+Choix court en capsules, radio par défaut ou `type="checkbox"`. `options` (`valeur`, `libelle`, `disabled`, `required`), `defaultValue`, `requis` (affiche la marque obligatoire), `empile` (une capsule par ligne).
+```tsx
+import { ChoixCapsules } from "@/components/ui/ChoixCapsules";
+
+<ChoixCapsules legende="Choix d’exemple" name="choix" requis options={[{ valeur: "a", libelle: "Option A" }, { valeur: "b", libelle: "Option B" }]} />
+<ChoixCapsules legende="Thèmes d’exemple" name="themes" type="checkbox" defaultValue={["a"]} options={[{ valeur: "a", libelle: "Thème A" }, { valeur: "b", libelle: "Thème B" }]} />
+```
+
+### ChoixTuiles
+Choix unique en grandes tuiles, pour les formules. `options` (`valeur`, `libelle`, `tarif`, `detail`, `disabled`), `defaultValue` (une seule valeur), `requis`.
+```tsx
+import { ChoixTuiles } from "@/components/ui/ChoixTuiles";
+
+<ChoixTuiles legende="Formule d’exemple" name="formule" defaultValue="a" requis options={[{ valeur: "a", libelle: "Formule A", tarif: "70 000 FCFA", detail: "Détail d’exemple." }, { valeur: "b", libelle: "Formule B", tarif: "40 000 FCFA" }]} />
+```
+
+### MessageChamp
+Aide ou erreur d’un champ. `type` vaut aide (défaut) ou erreur ; l’erreur porte une icône et un préfixe lu seulement par les lecteurs d’écran.
+```tsx
+import { MessageChamp } from "@/components/ui/MessageChamp";
+
+<MessageChamp>Indication d’exemple.</MessageChamp>
+<MessageChamp type="erreur">Erreur d’exemple.</MessageChamp>
+```
+
+### Etapes
+Fil des étapes d’un parcours. `etapes` (les noms), `courante` (rang à partir de 1). Les noms ne s’affichent qu’à partir de 64rem.
+```tsx
+import { Etapes } from "@/components/ui/Etapes";
+
+<Etapes etapes={["Identité", "Formule", "Paiement"]} courante={2} />
+```
+
+### Bandeau
+Message de page. `type` vaut information (défaut), succes ou erreur ; `titre`, `libelleType`. L’erreur est annoncée aussitôt (role alert), les autres poliment (role status). Les attributs de `div` (`ref`, `tabIndex`) sont transmis.
+```tsx
+import { Bandeau } from "@/components/ui/Bandeau";
+
+<Bandeau type="succes" titre="Message reçu">Merci, nous revenons vers vous.</Bandeau>
+<Bandeau type="erreur" titre="Envoi impossible">Réessayez dans un instant.</Bandeau>
+```
+
+### Tableau
+Tableau de données. `legende` est obligatoire (`legendeMasquee` la cache visuellement), `colonnes` (`cle`, `titre`, `nombre`), `lignes` (`cle`, `cellules`). La première colonne sert d’en-tête de ligne ; sur téléphone, une fiche par ligne.
+```tsx
+import { Tableau } from "@/components/ui/Tableau";
+
+<Tableau legende="Grille d’exemple" colonnes={[{ cle: "nom", titre: "Nom" }, { cle: "prix", titre: "Prix", nombre: true }]} lignes={[{ cle: "a", cellules: { nom: "Formule A", prix: "25 000 FCFA" } }]} />
+```
+
+### Coque
+Coque commune du site : lien d’évitement, en-tête, contenu principal (`main`), pied de page. Le layout `(site)` la pose déjà : elle ne sert que pour une page hors de ce groupe.
+```tsx
+import { Coque } from "@/components/site/Coque";
+
+<Coque><p>Contenu de la page.</p></Coque>
+```
+
+### Règles pour les pages suivantes
+- La section qui précède un `Lobe` de forme `pleine` réserve `--rive` en bas, par exemple `padding-bottom: calc(var(--rive) + var(--espace-6))` comme `CinqJours`.
+- Une page finit en crème (`eau`) avant le pied de page : l’accueil se termine par `Bienvenue`, en `Lobe couleur="eau"`.
+- Les modules CSS de `src/components/ui/` s’écrivent dans `@layer ui`, après `@layer base, ui;`.
+- Après une Server Action, React 19 réinitialise le formulaire : repasser les valeurs saisies en `defaultValue`.
+- Pour les cases à cocher, `requis` n’affiche que la marque « obligatoire » ; la validation « au moins une » est faite côté serveur.
+- Après un envoi, donner le focus au `Bandeau` pour qu’il soit annoncé. Il n’est pas focusable seul : passer `tabIndex={-1}` et une `ref`.

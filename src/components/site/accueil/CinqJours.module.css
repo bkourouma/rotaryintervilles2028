@@ -1,0 +1,122 @@
+.jours {
+  padding-top: var(--espace-4);
+  padding-bottom: calc(var(--rive) + var(--espace-6));
+}
+.titre {
+  padding-inline: var(--marge);
+}
+
+.semaine {
+  padding-top: 0.875rem;
+}
+.jour {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  align-items: center;
+  min-height: 9.75rem;
+}
+.droite {
+  grid-template-columns: 1fr 48%;
+}
+
+.lobe {
+  position: absolute;
+  top: -0.75rem;
+  left: 0;
+  width: 54%;
+  height: calc(100% + 1.5rem);
+}
+.droite .lobe {
+  right: 0;
+  left: auto;
+}
+.long {
+  display: none;
+}
+
+.nom {
+  position: relative;
+  padding-left: var(--marge);
+  font-size: clamp(2.25rem, 12.3vw, 5rem);
+}
+.droite .nom {
+  grid-column: 2;
+  grid-row: 1;
+  padding-left: 0.6rem;
+}
+.resume {
+  position: relative;
+  padding: 0 var(--marge) 0 0.875rem;
+  line-height: var(--interligne-serre);
+}
+.droite .resume {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 0.5rem 0 var(--marge);
+}
+
+.suite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-4) var(--espace-5);
+  padding: var(--espace-7) var(--marge) 0;
+}
+
+@media (min-width: 37.5rem) {
+  .jours {
+    padding-top: var(--espace-6);
+  }
+  .semaine {
+    padding-top: 4rem;
+  }
+  .jour {
+    min-height: clamp(13rem, 19vw, 28rem);
+  }
+  .droite .lobe {
+    width: 48%;
+  }
+  .droite .nom {
+    padding-left: 9%;
+  }
+  .resume {
+    padding-left: 5%;
+    font-size: var(--titre-s);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .droite .resume {
+    padding-right: 4%;
+    text-align: right;
+  }
+  .court {
+    display: none;
+  }
+  .long {
+    display: block;
+  }
+  .lobe {
+    top: -1.25rem;
+    height: calc(100% + 2.5rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .jour {
+    grid-template-columns: var(--part) 1fr;
+  }
+  .droite {
+    grid-template-columns: 1fr var(--part);
+  }
+  .lobe,
+  .droite .lobe {
+    width: var(--part);
+  }
+  .nom {
+    font-size: calc(var(--titre-l) * 1.12);
+  }
+  .droite .nom {
+    padding-left: 14%;
+  }
+}

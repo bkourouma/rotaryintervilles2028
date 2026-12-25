@@ -1,0 +1,22 @@
+@layer base, ui;
+
+@layer ui {
+  .titre {
+    font-weight: inherit;
+    line-height: var(--interligne-titre);
+    letter-spacing: var(--approche-titre);
+    text-wrap: balance;
+  }
+  .s {
+    font-size: var(--titre-s);
+  }
+  .m {
+    font-size: var(--titre-m);
+  }
+  .l {
+    font-size: var(--titre-l);
+  }
+  .xl {
+    font-size: var(--titre-xl);
+  }
+}

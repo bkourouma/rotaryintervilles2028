@@ -10,6 +10,8 @@ export interface Moment {
 export interface JourProgramme {
   code: CodeJour;
   jour: string;
+  /** Résumé court du jour, tiré du programme. */
+  resume: string;
   journee: Moment;
   soiree: Moment | null;
 }
@@ -23,6 +25,7 @@ export const programme: JourProgramme[] = [
   {
     code: "mercredi",
     jour: "Mercredi",
+    resume: "Grande Caravane et dépistage",
     journee: {
       activites: [
         "Grande Caravane Rotary en ville (fanfare, camion podium, sensibilisation)",
@@ -36,6 +39,7 @@ export const programme: JourProgramme[] = [
   {
     code: "jeudi",
     jour: "Jeudi",
+    resume: "Accueil, agroforesterie, cocktail de bienvenue",
     journee: {
       activites: [
         "Arrivée des délégations et remise des kits (sac, t-shirt, livret)",
@@ -52,6 +56,7 @@ export const programme: JourProgramme[] = [
   {
     code: "vendredi",
     jour: "Vendredi",
+    resume: "Formations et Dîner Gala",
     journee: {
       activites: [
         "Sessions de formation et de renforcement des capacités des clubs",
@@ -70,6 +75,7 @@ export const programme: JourProgramme[] = [
   {
     code: "samedi",
     jour: "Samedi",
+    resume: "Ouverture, panels, Bogats Beach",
     journee: {
       activites: [
         "Matin : cérémonie d’ouverture et panels (immigration clandestine, néphrotoxicité et pesticides, cause animale)",
@@ -85,6 +91,7 @@ export const programme: JourProgramme[] = [
   {
     code: "dimanche",
     jour: "Dimanche",
+    resume: "Départ des délégations",
     journee: {
       activites: ["Départ des délégations"],
       lieux: [],
