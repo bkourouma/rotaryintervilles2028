@@ -2,9 +2,17 @@ import { aVenir, type Renseignement } from "./commun";
 
 export type CodeJour = "mercredi" | "jeudi" | "vendredi" | "samedi" | "dimanche";
 
+/** Une activité du programme : la seule saisie de ses faits, telle qu’elle s’affiche. */
+export interface Etape {
+  titre: string;
+  detail?: string;
+  /** Moment dans la journée, quand le programme le précise. */
+  moment?: string;
+  lieu?: string;
+}
+
 export interface Moment {
-  activites: string[];
-  lieux: string[];
+  etapes: Etape[];
 }
 
 export interface JourProgramme {
@@ -12,6 +20,8 @@ export interface JourProgramme {
   jour: string;
   /** Résumé court du jour, tiré du programme. */
   resume: string;
+  /** Le même résumé, sur une ligne de téléphone. */
+  enBref: string;
   journee: Moment;
   soiree: Moment | null;
 }
@@ -26,13 +36,19 @@ export const programme: JourProgramme[] = [
     code: "mercredi",
     jour: "Mercredi",
     resume: "Grande Caravane et dépistage",
+    enBref: "Grande Caravane et dépistage",
     journee: {
-      activites: [
-        "Grande Caravane Rotary en ville (fanfare, camion podium, sensibilisation)",
-        "Campagne de dépistage et de sensibilisation sur les maladies rénales",
-        "Troupes culturelles",
+      etapes: [
+        {
+          titre: "Grande Caravane Rotary",
+          detail: "En ville : fanfare, camion podium, sensibilisation.",
+        },
+        {
+          titre: "Campagne de dépistage",
+          detail: "Dépistage et sensibilisation sur les maladies rénales, après la Grande Caravane.",
+        },
+        { titre: "Troupes culturelles" },
       ],
-      lieux: ["En ville"],
     },
     soiree: null,
   },
@@ -40,50 +56,72 @@ export const programme: JourProgramme[] = [
     code: "jeudi",
     jour: "Jeudi",
     resume: "Accueil, agroforesterie, cocktail de bienvenue",
+    enBref: "Accueil, agroforesterie, cocktail",
     journee: {
-      activites: [
-        "Arrivée des délégations et remise des kits (sac, t-shirt, livret)",
-        "Visite aux autorités",
-        "Sortie agroforesterie (environ 2 h : parcelle de cacao, 250 arbres d’ombrage plantés)",
+      etapes: [
+        {
+          titre: "Arrivée des délégations",
+          detail: "Remise des kits : sac, t-shirt, livret.",
+        },
+        { titre: "Visite aux autorités" },
+        {
+          titre: "Sortie agroforesterie",
+          detail: "Environ 2 h dans une parcelle de cacao : 250 arbres d’ombrage plantés.",
+        },
       ],
-      lieux: [],
     },
     soiree: {
-      activites: ["Cocktail de bienvenue : accueil des délégations, prestations du terroir"],
-      lieux: [],
+      etapes: [
+        {
+          titre: "Cocktail de bienvenue",
+          detail: "Accueil des délégations, prestations du terroir.",
+        },
+      ],
     },
   },
   {
     code: "vendredi",
     jour: "Vendredi",
     resume: "Formations et Dîner Gala",
+    enBref: "Formations et Dîner Gala",
     journee: {
-      activites: [
-        "Sessions de formation et de renforcement des capacités des clubs",
-        "Déjeuner des formations",
+      etapes: [
+        {
+          titre: "Sessions de formation",
+          detail: "Formation et renforcement des capacités des clubs.",
+          lieu: "Hôtel La Grâce, salles Chêne, Sycomore, Cyprès, Espérance et Palmier",
+        },
+        { titre: "Déjeuner des formations" },
       ],
-      lieux: ["Hôtel La Grâce (salles Chêne, Sycomore, Cyprès, Espérance, Palmier)"],
     },
     soiree: {
-      activites: [
-        "Dîner Gala avec un artiste invité",
-        "Distinctions et trophées",
+      etapes: [
+        {
+          titre: "Dîner Gala",
+          detail: "Avec un artiste invité. Distinctions et trophées.",
+          lieu: "Hôtel La Grâce, salle Panoramique",
+        },
       ],
-      lieux: ["Hôtel La Grâce, salle Panoramique"],
     },
   },
   {
     code: "samedi",
     jour: "Samedi",
     resume: "Ouverture, panels, Bogats Beach",
+    enBref: "Ouverture, panels, Bogats Beach",
     journee: {
-      activites: [
-        "Matin : cérémonie d’ouverture et panels (immigration clandestine, néphrotoxicité et pesticides, cause animale)",
-        "Après-midi : sortie détente, repas champêtre, festival de grillades, expositions-ventes",
-      ],
-      lieux: [
-        "Salle de plénière de 400 places (lieu à confirmer : mairie ou Université Jean Lorougnon Guédé)",
-        "Bogats Beach",
+      etapes: [
+        {
+          moment: "Matin",
+          titre: "Cérémonie d’ouverture et panels",
+          detail: "Immigration clandestine, néphrotoxicité et pesticides, cause animale.",
+          lieu: "Salle de plénière de 400 places",
+        },
+        {
+          moment: "Après-midi",
+          titre: "Sortie détente à Bogats Beach",
+          detail: "Repas champêtre, festival de grillades, expositions-ventes.",
+        },
       ],
     },
     soiree: null,
@@ -92,9 +130,9 @@ export const programme: JourProgramme[] = [
     code: "dimanche",
     jour: "Dimanche",
     resume: "Départ des délégations",
+    enBref: "Départ des délégations",
     journee: {
-      activites: ["Départ des délégations"],
-      lieux: [],
+      etapes: [{ titre: "Départ des délégations" }],
     },
     soiree: null,
   },

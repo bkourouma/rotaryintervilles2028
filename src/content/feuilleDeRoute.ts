@@ -3,6 +3,8 @@ import { aVenir, type Renseignement } from "./commun";
 export interface Etape {
   periode: string;
   titre: string;
+  /** Lieu de l’étape, quand il reste à communiquer. */
+  lieu?: Renseignement;
 }
 
 // Feuille de route publique.
@@ -16,9 +18,7 @@ export const feuilleDeRoute: Etape[] = [
     periode: "février 2027",
     titre: "Lancement officiel, conférence de presse et campagne de sponsoring",
   },
-  { periode: "novembre 2027", titre: "Étape pré-Intervilles" },
+  { periode: "novembre 2027", titre: "Étape pré-Intervilles", lieu: aVenir() },
   { periode: "février 2028", titre: "Intervilles de Daloa" },
   { periode: "J+15", titre: "Bilan certifié" },
 ];
-
-export const lieuEtapePreIntervilles: Renseignement = aVenir();
