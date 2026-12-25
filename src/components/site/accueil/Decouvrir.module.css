@@ -1,0 +1,329 @@
+.decouvrir {
+  display: grid;
+}
+
+/* Le plan : une lagune entre par la droite, les lieux longent sa rive. Comme au premier
+   écran, tout s’y place dans l’unité du plan (--u) ; aucun texte ne peut donc se chevaucher. */
+.plan {
+  --u: calc(100vw / 390);
+
+  position: relative;
+  height: calc(1030 * var(--u));
+  margin: var(--espace-5) calc(var(--marge) * -1) 0;
+}
+.lagune {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.laguneTablette,
+.laguneBureau {
+  display: none;
+}
+.elephant {
+  position: absolute;
+  top: calc(390 * var(--u));
+  left: calc(182 * var(--u));
+  width: calc(204 * var(--u));
+}
+
+/* --x et --y : le repère sur la rive ; --l : la largeur du texte. */
+.lieu {
+  --repere: 32;
+  --vide: 9;
+  --bloc: calc(var(--l) + var(--repere) + var(--vide));
+
+  position: absolute;
+  top: calc((var(--y) - var(--repere) / 2) * var(--u));
+  left: calc((var(--x) - var(--repere) / 2) * var(--u));
+  display: grid;
+  align-content: start;
+  grid-template-columns: calc(var(--repere) * var(--u)) 1fr;
+  column-gap: calc(var(--vide) * var(--u));
+  width: calc(var(--bloc) * var(--u));
+}
+.repere {
+  display: grid;
+  place-items: center;
+  grid-row: 1;
+  width: calc(var(--repere) * var(--u));
+  height: calc(var(--repere) * var(--u));
+  border-radius: 50%;
+  background: var(--encre);
+}
+.repere svg {
+  width: 56%;
+  fill: none;
+  stroke: var(--eau);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.nom {
+  grid-row: 1 / span 2;
+  padding-top: calc(2 * var(--u));
+  font-size: calc(28 * var(--u));
+}
+.description {
+  grid-column: 2;
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(20 * var(--u));
+  text-wrap: balance;
+}
+.lieu:nth-child(1) {
+  --x: 247;
+  --y: 56;
+  --l: 200;
+}
+.lieu:nth-child(2) {
+  --x: 67;
+  --y: 178;
+  --l: 290;
+}
+.lieu:nth-child(3) {
+  --x: 84;
+  --y: 260;
+  --l: 262;
+}
+.lieu:nth-child(4) {
+  --x: 192;
+  --y: 370;
+  --l: 160;
+}
+.lieu:nth-child(5) {
+  --x: 352;
+  --y: 560;
+  --l: 308;
+}
+.lieu:nth-child(6) {
+  --x: 76;
+  --y: 690;
+  --l: 250;
+}
+.lieu:nth-child(7) {
+  --x: 96;
+  --y: 796;
+  --l: 262;
+}
+.lieu:nth-child(8) {
+  --x: 290;
+  --y: 930;
+  --l: 262;
+}
+
+/* Côté terre : le texte est à gauche du repère. */
+@media (max-width: 63.99rem) {
+  .lieu:nth-child(1),
+  .lieu:nth-child(4),
+  .lieu:nth-child(5),
+  .lieu:nth-child(8) {
+    left: calc((var(--x) + var(--repere) / 2 - var(--bloc)) * var(--u));
+    grid-template-columns: 1fr calc(var(--repere) * var(--u));
+    text-align: right;
+  }
+  .lieu:nth-child(1) .repere,
+  .lieu:nth-child(4) .repere,
+  .lieu:nth-child(5) .repere,
+  .lieu:nth-child(8) .repere {
+    grid-column: 2;
+  }
+  .lieu:nth-child(1) :is(.nom, .description),
+  .lieu:nth-child(4) :is(.nom, .description),
+  .lieu:nth-child(5) :is(.nom, .description),
+  .lieu:nth-child(8) :is(.nom, .description) {
+    grid-column: 1;
+  }
+}
+
+/* Au-delà de huit lieux, le plan se répète sous le premier, sans remonter sur lui.
+   La double classe l’emporte sur la marge de .plan à toutes les largeurs. */
+.plan.planSuivant {
+  margin-top: 0;
+}
+
+/* Le singe est assis sur la capsule. */
+.suite {
+  position: relative;
+  justify-self: start;
+  padding-top: 7.25rem;
+}
+.singe {
+  position: absolute;
+  right: -1.9rem;
+  bottom: -1.05rem;
+  width: 8.25rem;
+  pointer-events: none;
+}
+
+@media (min-width: 37.5rem) {
+  .plan {
+    --u: calc(100vw / 768);
+
+    height: calc(1050 * var(--u));
+    margin-top: 0;
+  }
+  .laguneMobile {
+    display: none;
+  }
+  .laguneTablette {
+    display: block;
+  }
+  .elephant {
+    top: calc(334 * var(--u));
+    left: calc(382 * var(--u));
+    width: calc(344 * var(--u));
+  }
+  .lieu {
+    --repere: 36;
+    --vide: 11;
+  }
+  .nom {
+    font-size: calc(34 * var(--u));
+  }
+  .description {
+    font-size: calc(21 * var(--u));
+  }
+  .lieu:nth-child(1) {
+    --x: 400;
+    --y: 56;
+    --l: 345;
+  }
+  .lieu:nth-child(2) {
+    --x: 212;
+    --y: 170;
+    --l: 340;
+  }
+  .lieu:nth-child(3) {
+    --x: 236;
+    --y: 264;
+    --l: 380;
+  }
+  .lieu:nth-child(4) {
+    --x: 352;
+    --y: 374;
+    --l: 240;
+  }
+  .lieu:nth-child(5) {
+    --x: 696;
+    --y: 610;
+    --l: 400;
+  }
+  .lieu:nth-child(6) {
+    --x: 300;
+    --y: 748;
+    --l: 400;
+  }
+  .lieu:nth-child(7) {
+    --x: 330;
+    --y: 846;
+    --l: 390;
+  }
+  .lieu:nth-child(8) {
+    --x: 560;
+    --y: 960;
+    --l: 450;
+  }
+}
+
+@media (min-width: 64rem) {
+  .titre {
+    max-width: 6em;
+  }
+  .plan {
+    --u: calc(100vw / 1440);
+
+    height: calc(1030 * var(--u));
+    margin-top: calc(-250 * var(--u));
+  }
+  .laguneTablette {
+    display: none;
+  }
+  .laguneBureau {
+    display: block;
+  }
+  .elephant {
+    top: calc(316 * var(--u));
+    left: calc(962 * var(--u));
+    width: calc(428 * var(--u));
+  }
+  .lieu {
+    --repere: 42;
+    --vide: 13;
+  }
+  .nom {
+    font-size: calc(39 * var(--u));
+  }
+  .description {
+    font-size: calc(23 * var(--u));
+  }
+  .lieu:nth-child(1) {
+    --x: 812;
+    --y: 84;
+    --l: 400;
+  }
+  .lieu:nth-child(2) {
+    --x: 1050;
+    --y: 238;
+    --l: 250;
+  }
+  .lieu:nth-child(3) {
+    --x: 496;
+    --y: 410;
+    --l: 350;
+  }
+  .lieu:nth-child(4) {
+    --x: 936;
+    --y: 430;
+    --l: 230;
+  }
+  .lieu:nth-child(5) {
+    --x: 542;
+    --y: 548;
+    --l: 400;
+  }
+  .lieu:nth-child(6) {
+    --x: 888;
+    --y: 722;
+    --l: 410;
+  }
+  .lieu:nth-child(7) {
+    --x: 900;
+    --y: 808;
+    --l: 370;
+  }
+  .lieu:nth-child(8) {
+    --x: 940;
+    --y: 890;
+    --l: 360;
+  }
+  .lieu:nth-child(2),
+  .lieu:nth-child(3),
+  .lieu:nth-child(4),
+  .lieu:nth-child(5),
+  .lieu:nth-child(7) {
+    left: calc((var(--x) + var(--repere) / 2 - var(--bloc)) * var(--u));
+    grid-template-columns: 1fr calc(var(--repere) * var(--u));
+    text-align: right;
+  }
+  .lieu:nth-child(2) .repere,
+  .lieu:nth-child(3) .repere,
+  .lieu:nth-child(4) .repere,
+  .lieu:nth-child(5) .repere,
+  .lieu:nth-child(7) .repere {
+    grid-column: 2;
+  }
+  .lieu:nth-child(2) :is(.nom, .description),
+  .lieu:nth-child(3) :is(.nom, .description),
+  .lieu:nth-child(4) :is(.nom, .description),
+  .lieu:nth-child(5) :is(.nom, .description),
+  .lieu:nth-child(7) :is(.nom, .description) {
+    grid-column: 1;
+  }
+
+  /* La capsule tient dans la terre laissée libre, sous la baie de gauche. */
+  .suite {
+    align-self: start;
+    margin-top: calc(-230 * 100vw / 1440);
+  }
+}

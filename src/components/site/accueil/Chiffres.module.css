@@ -1,0 +1,71 @@
+/* Le bas de la section est recouvert par le rivage suivant, où les commandes sont épinglées. */
+.chiffres.chiffres {
+  padding-bottom: calc(var(--rive) * 0.42);
+}
+.liste {
+  display: grid;
+}
+.chiffre {
+  display: grid;
+  gap: 0.5rem;
+  line-height: 1;
+}
+.valeur {
+  font-size: 33vw;
+  line-height: 0.76;
+  letter-spacing: var(--approche-titre);
+}
+.libelle {
+  font-size: var(--texte-l);
+}
+.chiffre:nth-child(2) {
+  justify-self: end;
+  width: 66%;
+  margin: 1.25rem calc(var(--marge) * -0.4) 0 0;
+}
+.lac {
+  display: grid;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem 2.25rem 26%;
+}
+.chiffre:nth-child(n + 2) .valeur {
+  font-size: 24.6vw;
+}
+.chiffre:nth-child(3) {
+  margin-top: -1rem;
+}
+
+.actions {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--espace-7);
+}
+
+@media (min-width: 37.5rem) {
+  .liste {
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    gap: 0 4%;
+  }
+  .valeur {
+    font-size: 27vw;
+  }
+  .chiffre:nth-child(n + 2) .valeur {
+    font-size: 13vw;
+  }
+  .chiffre:nth-child(2) {
+    align-self: start;
+    justify-self: center;
+    width: 100%;
+    margin: 0;
+  }
+  .lac {
+    padding: 20% 8% 18% 19%;
+  }
+  .chiffre:nth-child(3) {
+    margin: 0;
+  }
+  .actions {
+    margin-top: var(--espace-8);
+  }
+}

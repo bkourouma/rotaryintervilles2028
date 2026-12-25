@@ -1,0 +1,78 @@
+.entete {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  height: var(--hauteur-entete);
+  padding-inline: var(--marge);
+}
+
+.cartouche {
+  flex: 0 1 15.25rem;
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+.cartouche img {
+  width: 100%;
+}
+
+.principal {
+  display: none;
+}
+
+@media (min-width: 37.5rem) {
+  .cartouche {
+    flex-basis: 19rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .cartouche {
+    flex: 0 0 18rem;
+  }
+  .principal {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.7vw, 2rem);
+  }
+  .liens {
+    display: flex;
+    gap: clamp(0.875rem, 1.7vw, 2rem);
+  }
+  .liens a {
+    display: flex;
+    align-items: center;
+    min-height: var(--cible);
+    font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+  .liens a::before {
+    width: 0;
+    height: 0.75rem;
+    margin-right: 0;
+    border-radius: 50%;
+    background: var(--encre);
+    content: "";
+    transform: scale(0);
+    transition:
+      width var(--duree) var(--courbe-pose),
+      margin-right var(--duree) var(--courbe-pose),
+      transform var(--duree) var(--courbe-pose);
+  }
+  .liens a[aria-current="page"]::before {
+    width: 0.75rem;
+    margin-right: 0.4375rem;
+    transform: none;
+  }
+}
+
+@media (min-width: 80rem) and (hover: hover) {
+  .liens a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--trait);
+  }
+}

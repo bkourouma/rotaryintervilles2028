@@ -1,0 +1,83 @@
+.appel {
+  --u: calc(100vw / 390);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.appel .inscrire {
+  --bout: calc(44 * var(--u));
+  --bord: calc(10 * var(--u));
+  --depart: calc(20 * var(--u));
+  --suite: calc(11 * var(--u));
+
+  min-height: calc(64 * var(--u));
+  font-size: calc(29 * var(--u));
+}
+.appel .club {
+  --bout: 0.625rem;
+  --bord: 0.75rem;
+  --depart: 0.875rem;
+  --suite: 0.4375rem;
+
+  min-height: max(var(--cible), calc(52 * var(--u)));
+  font-size: calc(19 * var(--u));
+}
+
+/* Très petits téléphones : « Inscrire mon club » passe juste dessous. */
+@media (max-width: 22.375rem) {
+  .appel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .appel .inscrire {
+    min-height: 3.5rem;
+  }
+  .appel .club {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 37.5rem) {
+  .appel {
+    --u: calc(100vw / 768);
+
+    justify-content: flex-start;
+    gap: calc(14 * var(--u));
+  }
+  .appel .inscrire {
+    --bout: calc(54 * var(--u));
+    --bord: calc(12 * var(--u));
+    --depart: calc(24 * var(--u));
+    --suite: calc(13 * var(--u));
+
+    min-height: calc(78 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+  .appel .club {
+    min-height: max(var(--cible), calc(60 * var(--u)));
+    font-size: max(1.0625rem, calc(22 * var(--u)));
+  }
+}
+
+@media (min-width: 64rem) {
+  .appel {
+    --u: calc(100vw / 1440);
+
+    gap: calc(18 * var(--u));
+  }
+  .appel .inscrire {
+    --bout: calc(62 * var(--u));
+    --bord: calc(13 * var(--u));
+    --depart: calc(30 * var(--u));
+    --suite: calc(16 * var(--u));
+
+    min-height: max(3.5rem, calc(88 * var(--u)));
+    font-size: calc(42 * var(--u));
+  }
+  .appel .club {
+    min-height: max(var(--cible), calc(66 * var(--u)));
+    font-size: max(1.125rem, calc(26 * var(--u)));
+  }
+}
