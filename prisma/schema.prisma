@@ -37,3 +37,227 @@ model PartnerRequest {
   message       String
   createdAt     DateTime      @default(now())
 }
+
+// --- Inscriptions et paiements ---
+// Les valeurs des enums sont reprises dans `src/server/validation/constantes.ts`.
+
+enum TypeDossier {
+  INDIVIDUELLE
+  GROUPE
+}
+
+enum StatutDossier {
+  EN_ATTENTE_PAIEMENT
+  PAIEMENT_A_VERIFIER
+  PAYE
+  ANNULE
+}
+
+enum StatutPaiement {
+  INITIE
+  A_VERIFIER
+  CONFIRME
+  ECHOUE
+  ANNULE
+}
+
+enum Qualite {
+  ROTARIEN
+  ROTARACTIEN
+  CONJOINT
+  INVITE
+}
+
+enum CodeFormule {
+  PACK_GALA
+  PACK_DEJEUNERS
+  SIMPLE
+  ROTARACT
+}
+
+enum TailleTshirt {
+  XS
+  S
+  M
+  L
+  XL
+  XXL
+  XXXL
+}
+
+enum JourArrivee {
+  MERCREDI
+  JEUDI
+  VENDREDI
+  SAMEDI
+}
+
+enum ModeTransport {
+  VOITURE_PERSONNELLE
+  CAR_DE_CLUB
+  TRANSPORT_EN_COMMUN
+  AUTRE
+}
+
+enum Hebergement {
+  HOTEL_LA_GRACE
+  AUTRE_HOTEL
+  CHEZ_DES_PROCHES
+  NON_DECIDE
+}
+
+enum MoyenPaiement {
+  ORANGE_MONEY
+  MTN
+  MOOV
+  WAVE
+  CARTE
+  VIREMENT
+}
+
+enum Prestataire {
+  SIMULATION
+  DECLARE
+  CINETPAY
+}
+
+model DossierInscription {
+  id               String        @id @default(cuid())
+  reference        String        @unique
+  type             TypeDossier
+  payeurNom        String
+  payeurPrenoms    String
+  payeurEmail      String
+  payeurTelephone  String
+  montantTotalFcfa Int
+  statut           StatutDossier @default(EN_ATTENTE_PAIEMENT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  payeLe           DateTime?
+  annuleLe         DateTime?
+  participants     Participant[]
+  paiements        Paiement[]
+
+  @@index([statut])
+  @@index([payeurEmail])
+}
+
+model Participant {
+  id                       String             @id @default(cuid())
+  dossierId                String
+  dossier                  DossierInscription @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  nom                      String
+  prenoms                  String
+  email                    String
+  telephone                String
+  qualite                  Qualite
+  club                     String
+  fonctionClub             String?
+  formule                  CodeFormule
+  tarifFcfa                Int
+  tailleTshirt             TailleTshirt
+  restrictionsAlimentaires String?
+  jourArrivee              JourArrivee
+  modeTransport            ModeTransport
+  hebergement              Hebergement
+  besoinNavette            Boolean            @default(false)
+  sortieAgroforesterie     Boolean            @default(false)
+  apresMidiBogats          Boolean            @default(false)
+
+  @@index([dossierId])
+}
+
+model InscriptionClub {
+  id               String        @id @default(cuid())
+  reference        String        @unique
+  nomClub          String
+  ville            String
+  contactNom       String
+  contactPrenoms   String
+  contactFonction  String
+  contactEmail     String
+  contactTelephone String
+  nombreDelegues   Int?
+  montantFcfa      Int
+  statut           StatutDossier @default(EN_ATTENTE_PAIEMENT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  payeLe           DateTime?
+  annuleLe         DateTime?
+  paiements        Paiement[]
+
+  @@index([statut])
+  @@index([contactEmail])
+}
+
+// Un paiement vise exactement un dossier OU une inscription de club
+// (garanti par le code : SQLite et Prisma ne l'expriment pas ici).
+model Paiement {
+  id                   String              @id @default(cuid())
+  dossierId            String?
+  dossier              DossierInscription? @relation(fields: [dossierId], references: [id], onDelete: Restrict)
+  inscriptionClubId    String?
+  inscriptionClub      InscriptionClub?    @relation(fields: [inscriptionClubId], references: [id], onDelete: Restrict)
+  prestataire          Prestataire
+  montantFcfa          Int
+  statut               StatutPaiement      @default(INITIE)
+  // Notre identifiant transmis au prestataire, non devinable.
+  transactionId        String              @unique
+  referencePrestataire String?
+  referenceDeclaree    String?
+  moyen                MoyenPaiement?
+  urlPaiement          String?
+  // SHA-256 du secret de notification : jamais renvoyée au navigateur.
+  empreinteJeton       String?
+  motifRefus           String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  confirmeLe           DateTime?
+  valideLe             DateTime?
+  validePar            String?
+  montantRecuFcfa      Int?
+  motifVerification    String?
+
+  @@index([dossierId])
+  @@index([inscriptionClubId])
+  @@index([statut])
+}
+
+model JournalAudit {
+  id        String   @id @default(cuid())
+  acteur    String
+  action    String
+  cible     String
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Limitation des tentatives de connexion du comité.
+model TentativeConnexion {
+  id        String   @id @default(cuid())
+  cle       String
+  createdAt DateTime @default(now())
+
+  @@index([cle, createdAt])
+}
+
+enum RoleComite {
+  ADMINISTRATEUR
+  MEMBRE
+}
+
+model CompteComite {
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  nom                 String
+  empreinteMotDePasse String
+  sel                 String
+  role                RoleComite @default(MEMBRE)
+  actif               Boolean    @default(true)
+  versionSession      Int        @default(0)
+  derniereConnexionLe DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+}
