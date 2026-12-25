@@ -1,0 +1,22 @@
+.historique {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  max-width: 48rem;
+}
+.historique li {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  background: var(--eau);
+  overflow-wrap: anywhere;
+}
+.action {
+  font-size: 1.25rem;
+}
+.detail {
+  max-width: var(--mesure);
+}

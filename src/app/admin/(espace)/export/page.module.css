@@ -1,0 +1,6 @@
+.export {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+  max-width: 62rem;
+}

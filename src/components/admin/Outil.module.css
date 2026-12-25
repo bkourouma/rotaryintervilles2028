@@ -1,0 +1,33 @@
+/* L’échelle « outil » : mêmes jetons, valeurs fixes en rem, plus serrées que sur le site.
+   Posée sur la racine : elle vaut aussi pour ce que React envoie hors de la coque. */
+:root:has(.outil) {
+  --texte-m: 1.0625rem;
+  --texte-l: 1.25rem;
+  --titre-s: 1.375rem;
+  --titre-m: 1.625rem;
+  --titre-l: 2rem;
+  --titre-xl: 2.25rem;
+  --interligne-titre: 1.05;
+  --approche-titre: -0.045em;
+  --approche-texte: -0.015em;
+  --marge: 1rem;
+  --rayon-ligne: 1.25rem;
+}
+
+@media (min-width: 37.5rem) {
+  :root:has(.outil) {
+    --marge: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root:has(.outil) {
+    --titre-l: 2.5rem;
+    --titre-xl: 2.75rem;
+    --marge: 2.5rem;
+  }
+}
+
+.outil {
+  font-variant-numeric: tabular-nums;
+}

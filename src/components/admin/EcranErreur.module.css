@@ -1,0 +1,14 @@
+.ecran {
+  display: grid;
+  gap: var(--espace-5);
+  max-width: 44rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+/* Hors de la coque, quand le compte lui-même n’a pas pu être lu. */
+.seul {
+  padding: var(--espace-6) var(--marge);
+}

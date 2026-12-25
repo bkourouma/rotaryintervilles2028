@@ -1,0 +1,61 @@
+.commande {
+  list-style: none;
+}
+.commande::-webkit-details-marker {
+  display: none;
+}
+/* Le point reste à sa place et le libellé ne bouge pas, au repos, au survol, au focus et
+   ouvert : en passant à l’avant, la pastille traversait le libellé. L’ouverture grossit
+   le point. */
+.commande > :first-child {
+  transform: none !important;
+}
+.commande > :last-child {
+  right: var(--bord) !important;
+}
+.depliant[open] > .commande > :last-child {
+  transform: scale(1.5);
+}
+/* Le dépliant s’efface dans la rangée de commandes : elles ne bougent pas quand l’une
+   s’ouvre, et son panneau prend la ligne du dessous. Un navigateur qui garde la boîte de
+   `details` lui donne toute la ligne, ce qui reste lisible. */
+.depliant {
+  display: contents;
+}
+.depliant[open] {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.depliant[open]::details-content {
+  order: 1;
+  flex-basis: 100%;
+  min-width: 0;
+}
+.depliant[open] > .panneau {
+  order: 1;
+}
+/* Fermé, le contenu ne compte pas dans l’écart entre deux commandes. */
+.depliant:not([open])::details-content {
+  display: none;
+}
+.panneau {
+  max-width: 44rem;
+  margin-top: var(--espace-3);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+/* Amenée à l’écran à l’ouverture ; la barre basse est déjà comptée par `scroll-padding`. */
+.panneau [type="submit"] {
+  scroll-margin-bottom: var(--espace-5);
+}
+@supports selector(::details-content) {
+  .panneau {
+    margin-top: 0;
+  }
+}
+@media (min-width: 48rem) {
+  .panneau {
+    padding: var(--espace-5);
+  }
+}

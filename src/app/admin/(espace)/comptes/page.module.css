@@ -1,0 +1,19 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-7);
+  align-items: start;
+  max-width: 80rem;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+@media (min-width: 75rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  }
+}

@@ -1,0 +1,8 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+.reference {
+  white-space: nowrap;
+}
