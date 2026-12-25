@@ -449,3 +449,11 @@ L’espace `/admin` garde les jetons, la police et les capsules du site, au serv
 2. **L’en-tête** : `EnTetePage` porte le seul `<h1>` de la page.
 3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Un nouveau compteur s’ajoute à `CleCompteur` et reçoit son nombre dans `Coque`, lu par le layout. La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
 4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et finit par `conclure`.
+
+### Règles du parcours d’inscription et de paiement
+Composants dans `src/components/inscription/` ; ils valent aussi pour le club, le suivi et le retour de paiement.
+- **Barre d’actions** (`commun/BarreActions`) : « Précédent » à gauche, action principale à droite. Sur téléphone elle reste sous le pouce, avec un rivage à l’encre pour bord, sans ombre. Elle passe en `statique` quand elle cacherait un choix à faire voir (étape 1) ou un montant à lire (paiement).
+- **Montant** : à payer, il domine l’écran (`--titre-m`) et n’est écrit qu’une fois. La référence aussi : le bloc de paiement ne la répète pas, sauf à côté des coordonnées de règlement, comme référence à rappeler. Le total affiché est toujours celui du serveur.
+- **Coque légère** : logos et « Accueil » seulement. Chaque écran hors étapes s’ouvre par `commun/Tete`, un `h1` de taille m et une presqu’île à droite ; les sections restent en taille s. Seule la confirmation prend toute la largeur, avec un seul mouvement, réservé au dossier payé.
+- **Champs** : dans le parcours, les champs facultatifs sont marqués à l’écran et les champs obligatoires sont annoncés aux lecteurs d’écran (`aria-required`), sans marque visible. Ailleurs, la marque « obligatoire » de la section « Inputs » reste la règle. Un choix sans réponse se dit avec son nom, par `messageChoix` : « Choisissez votre qualité. »
+- **Jaune** : commandes, choix coché, étape en cours, référence à noter. Les listes alternent lilas et crème ; la fiche en cours d’édition est en crème, cernée d’encre.

@@ -1,0 +1,38 @@
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  min-height: var(--hauteur-entete);
+  padding-inline: var(--marge);
+}
+
+.cartouche {
+  display: flex;
+  flex: 0 1 15.25rem;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--cible);
+}
+.cartouche img {
+  width: 100%;
+}
+
+.retour {
+  flex: none;
+}
+
+/* Une colonne de lecture centrée : les pages du parcours n’ajoutent pas de marge latérale. */
+.contenu {
+  padding: var(--espace-5) max(var(--marge), (100% - 44rem) / 2) var(--espace-8);
+  overflow-x: clip;
+}
+.contenu:focus {
+  outline: none;
+}
+
+@media (min-width: 37.5rem) {
+  .cartouche {
+    flex-basis: 19rem;
+  }
+}

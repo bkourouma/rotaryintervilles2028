@@ -1,0 +1,231 @@
+/* La coque centre une colonne de 44rem. --fuite : de cette colonne au bord de l’écran. */
+.parcours {
+  --fuite: max(var(--marge), (100vw - 44rem) / 2);
+
+  display: grid;
+  grid-template-areas:
+    "etapes etapes"
+    "entete decor"
+    "corps corps";
+  grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 26vw, 7rem);
+  align-items: start;
+  column-gap: var(--espace-2);
+  row-gap: var(--espace-5);
+}
+
+.etapes {
+  grid-area: etapes;
+}
+.entete {
+  grid-area: entete;
+  align-self: center;
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+.parcours h1:focus,
+.parcours h2:focus {
+  outline: none;
+}
+
+/* Téléphone : seul le décor se place, à droite du titre ; le résumé attend le grand écran. */
+.cote {
+  display: contents;
+}
+.cote > :first-child {
+  grid-area: decor;
+}
+
+.corps {
+  grid-area: corps;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+  min-width: 0;
+}
+
+/* Blocs communs aux étapes */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  min-width: 0;
+}
+.section + .section {
+  padding-top: var(--espace-5);
+}
+.titreSection,
+.groupe {
+  display: grid;
+  gap: var(--espace-2);
+}
+.paire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+}
+.tailles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+}
+.rappel {
+  max-width: var(--mesure);
+  font-size: var(--texte-s);
+}
+.suite,
+.retrait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.retrait > p {
+  flex-basis: 100%;
+}
+/* Un nom saisi d’un seul tenant (question de retrait, liste des tailles) passe à la ligne. */
+.retrait > p,
+.tailles > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.section .ajouter {
+  justify-self: start;
+}
+/* La croix tournée d’un huitième de tour devient un « plus ». */
+.ajouter svg {
+  transform: rotate(45deg);
+}
+
+.renvois {
+  display: grid;
+  gap: var(--espace-1);
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+/* Barre d’actions */
+.total {
+  display: flex;
+  flex-basis: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  line-height: 1;
+}
+.total > :last-child {
+  font-size: var(--texte-l);
+  font-variant-numeric: tabular-nums;
+}
+.corps .principale {
+  margin-left: auto;
+}
+/* Très étroit : « Précédent » et l’action principale tiennent sur la même ligne, sinon la barre
+   en prend trois et recouvre le champ qui reçoit le focus. */
+@media (max-width: 22.49rem) {
+  .corps [data-collante] {
+    column-gap: var(--espace-2);
+  }
+  .corps [data-collante] > button {
+    --bout: 1.75rem;
+    --depart: 0.5rem;
+    --suite: 0.375rem;
+  }
+}
+
+/* Paiement et fin */
+.autre {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.fin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-7);
+}
+
+/* Avant l’hydratation : la hauteur d’un écran est réservée ; le contenu ne vient qu’en cas de
+   lenteur, pour ne pas clignoter avant le parcours. */
+.attente {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-5);
+  min-height: calc(var(--ecran) - var(--hauteur-entete) - var(--espace-5));
+}
+.attente > * {
+  animation: paraitre 0.01s 0.6s both;
+}
+@keyframes paraitre {
+  from {
+    visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .attente {
+    min-height: 0;
+  }
+  .attente > * {
+    animation: none;
+  }
+  .attente > .chargement {
+    display: none;
+  }
+}
+
+@media (min-width: 37.5rem) {
+  .parcours {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    column-gap: var(--espace-5);
+    row-gap: var(--espace-6);
+  }
+  .paire,
+  .tailles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-5) var(--espace-4);
+  }
+}
+
+/* Dès que la barre rejoint le flux, ses boutons se suivent. */
+@media (min-width: 48rem) {
+  .corps .principale {
+    margin-left: 0;
+  }
+  .total {
+    justify-content: flex-start;
+  }
+}
+
+/* Grand écran : la page sort de la colonne de lecture, le plan et le résumé suivent la saisie. */
+@media (min-width: 64rem) {
+  .parcours {
+    --largeur: min(100vw - 2 * var(--marge), 74rem);
+    --fuite: calc((100vw - var(--largeur)) / 2);
+
+    grid-template-areas:
+      "etapes etapes"
+      "entete cote"
+      "corps cote";
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 27vw, 24rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 5.5rem);
+    width: var(--largeur);
+    margin-left: calc((100% - var(--largeur)) / 2);
+  }
+  .cote {
+    position: sticky;
+    top: var(--espace-5);
+    grid-area: cote;
+    display: grid;
+    gap: var(--espace-5);
+  }
+  .cote > :first-child {
+    grid-area: auto;
+  }
+  .total {
+    display: none;
+  }
+}

@@ -1,0 +1,57 @@
+.ecran,
+.formulaire,
+.groupe,
+.champs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.ecran,
+.formulaire {
+  gap: var(--espace-6);
+}
+
+.groupe,
+.champs {
+  gap: var(--espace-5);
+}
+
+.cotisation {
+  display: grid;
+  gap: var(--espace-1);
+  font-size: var(--texte-s);
+  line-height: var(--interligne-serre);
+}
+.montant {
+  font-size: var(--titre-s);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.autre {
+  display: flex;
+}
+
+@media (min-width: 48rem) {
+  .champs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* Le premier champ de chaque groupe impair prend toute la ligne. */
+  .champs:not(.contact) > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* La personne à contacter : nom et prénoms côte à côte, le téléphone (avec son aide) seul. */
+  .contact > :last-child {
+    grid-column: 1 / -1;
+  }
+}
