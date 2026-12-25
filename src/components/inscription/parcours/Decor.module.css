@@ -1,0 +1,38 @@
+.decor {
+  position: relative;
+  height: 8.5rem;
+}
+
+/* L’aplat va jusqu’au bord de l’écran ; « main » coupe ce qui dépasse. */
+.aplat {
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--fuite, var(--marge)));
+  width: calc(100% + var(--fuite, var(--marge)));
+  height: 100%;
+}
+
+.dessin {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 0.5rem);
+  width: auto;
+  max-width: 78%;
+  height: 74%;
+  transform: translate(-50%, -50%);
+}
+
+@media (min-width: 37.5rem) {
+  .decor {
+    height: 11rem;
+  }
+  .dessin {
+    left: calc(50% + var(--pose, 1.5rem));
+  }
+}
+
+@media (min-width: 64rem) {
+  .decor {
+    height: clamp(15rem, 22vw, 20rem);
+  }
+}

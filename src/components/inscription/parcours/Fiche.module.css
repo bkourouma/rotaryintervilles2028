@@ -1,0 +1,115 @@
+.fiches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+}
+
+/* Repliée : une bande pleine. Ouverte : le fond de page, cerné d’encre comme un champ. */
+.fiche {
+  min-width: 0;
+  border: var(--trait) solid var(--lilas);
+  border-radius: var(--rayon-tuile);
+  background: var(--lilas);
+}
+.ouverte {
+  border-color: var(--encre);
+  background: var(--eau);
+}
+
+.titre {
+  font-size: inherit;
+  letter-spacing: inherit;
+  word-spacing: normal;
+}
+
+.bascule {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+  min-height: 3.75rem;
+  padding: var(--espace-2) 0.625rem;
+  border: 0;
+  border-radius: calc(var(--rayon-tuile) - var(--trait));
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding-inline: 0.25rem;
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  font-size: var(--texte-s);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.texte {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nom {
+  font-size: var(--texte-l);
+  line-height: var(--interligne-serre);
+}
+.detail {
+  font-size: var(--texte-s);
+  line-height: var(--interligne-serre);
+}
+.texte .etat {
+  font-size: var(--texte-s);
+}
+
+.chevron {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4375rem;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--eau);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duree) var(--courbe-pose);
+}
+.ouverte .chevron {
+  transform: rotate(180deg);
+}
+
+.corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  padding: var(--espace-3) 0.8125rem var(--espace-5);
+}
+
+@media (min-width: 37.5rem) {
+  .bascule {
+    padding-inline: var(--espace-4);
+  }
+  .corps {
+    padding-inline: var(--espace-5);
+  }
+}
+
+@media (forced-colors: active) {
+  .chevron {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

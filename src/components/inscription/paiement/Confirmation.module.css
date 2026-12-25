@@ -1,0 +1,153 @@
+/* La fin du parcours : une terre d’un bord à l’autre de l’écran, puis l’eau. */
+.confirmation {
+  --fuite: max(var(--marge), (100vw - 44rem) / 2);
+  --rive: clamp(5.75rem, 15vw, 11rem);
+
+  min-width: 0;
+}
+
+.terre,
+.eau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--fuite));
+}
+
+/* Le rivage commence juste sous l’en-tête. */
+.terre {
+  gap: var(--espace-4);
+  margin-top: calc(var(--rive) - var(--espace-5));
+  padding: var(--espace-3) var(--fuite) calc(var(--rive) + var(--espace-4));
+}
+.eau {
+  gap: var(--espace-4);
+  padding: 0 var(--fuite);
+}
+
+.titre {
+  max-width: calc(100% - 6.75rem);
+  font-size: min(var(--titre-l), 8.5rem);
+}
+.titre:focus {
+  outline: none;
+}
+
+/* Posé sur la rive, à droite du titre. */
+.dessin {
+  --haut: 10rem;
+
+  position: absolute;
+  top: calc(var(--rive) * -0.6);
+  right: var(--marge);
+  height: var(--haut);
+}
+.dessin svg {
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+.roche {
+  --haut: 4.75rem;
+
+  top: calc(var(--rive) * -0.2);
+}
+
+/* Le seul mouvement de l’écran : l’antilope se pose sur la rive. */
+@media (prefers-reduced-motion: no-preference) {
+  .arrivee {
+    transform-origin: 50% 100%;
+    animation: poser var(--duree) var(--courbe-pose) 0.15s backwards;
+  }
+}
+@keyframes poser {
+  from {
+    transform: translate(-28%, 14%) rotate(-10deg);
+  }
+}
+
+.lagune {
+  justify-self: start;
+  width: min(100%, 27rem);
+  padding: 2.75rem 2.5rem 2.75rem;
+}
+.garder {
+  display: grid;
+  gap: var(--espace-3);
+}
+.garder dt {
+  font-size: var(--texte-s);
+  line-height: var(--interligne-serre);
+}
+.garder dd {
+  margin: 0;
+}
+.code {
+  font-size: var(--titre-m);
+  line-height: var(--interligne-titre);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.somme {
+  font-size: var(--texte-l);
+  line-height: var(--interligne-serre);
+  font-variant-numeric: tabular-nums;
+}
+
+.inclusions {
+  display: grid;
+  gap: var(--espace-2);
+  padding-left: 1.25em;
+}
+
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  padding-top: var(--espace-4);
+}
+/* Libellé long : il passe à la ligne au lieu de déborder à 320 px. */
+.action {
+  padding-block: var(--espace-2);
+  text-align: left;
+  white-space: normal;
+}
+
+@media (min-width: 37.5rem) {
+  .terre {
+    gap: var(--espace-5);
+  }
+  .terre > p {
+    max-width: 34rem;
+  }
+  .dessin {
+    --haut: 15rem;
+  }
+  .roche {
+    --haut: 8rem;
+  }
+  .titre {
+    max-width: calc(100% - 10rem);
+  }
+  .lagune {
+    padding: 3.5rem 3.75rem 4rem;
+    width: min(100%, 33rem);
+  }
+}
+
+@media (min-width: 80rem) {
+  .dessin {
+    --haut: 24rem;
+
+    right: max(var(--marge), (var(--fuite) - 14.5rem) / 2);
+  }
+  .roche {
+    --haut: 11rem;
+
+    right: max(var(--marge), (var(--fuite) - 18rem) / 2);
+  }
+  .titre {
+    max-width: none;
+  }
+}
