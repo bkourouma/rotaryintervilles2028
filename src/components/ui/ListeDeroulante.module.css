@@ -1,0 +1,46 @@
+@layer base, ui;
+
+@layer ui {
+  .cadre {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  select.liste {
+    appearance: none;
+    padding-right: 3.5rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  select.liste:disabled {
+    cursor: not-allowed;
+  }
+
+  .chevron {
+    position: absolute;
+    top: 50%;
+    right: 0.625rem;
+    width: 2rem;
+    height: 2rem;
+    margin-top: -1rem;
+    padding: 0.4375rem;
+    border-radius: 50%;
+    background: var(--encre);
+    color: var(--eau);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .chevron {
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+}

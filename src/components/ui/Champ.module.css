@@ -1,0 +1,47 @@
+@layer base, ui;
+
+/* Bloc, libellé et contrôle : partagés avec ZoneTexte et ListeDeroulante. */
+@layer ui {
+  .bloc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-2);
+    min-width: 0;
+  }
+
+  .label {
+    justify-self: start;
+    line-height: var(--interligne-serre);
+  }
+
+  .controle {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0 1.25rem 0.0625rem;
+    border: var(--trait) solid var(--encre);
+    border-radius: var(--rayon-capsule);
+    background: var(--eau);
+    color: var(--encre);
+    font-size: var(--texte-m);
+    line-height: var(--interligne-serre);
+  }
+
+  .controle::placeholder {
+    color: var(--encre);
+    opacity: 1;
+  }
+
+  /* iOS : la date garde la même hauteur et le même alignement que le texte. */
+  .controle:is([type="date"], [type="time"]) {
+    appearance: none;
+    text-align: left;
+  }
+
+  .controle:disabled {
+    border-style: dashed;
+    cursor: not-allowed;
+    -webkit-text-fill-color: var(--encre);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,67 @@
+@layer base, ui;
+
+@layer ui {
+  .bandeau {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-3);
+    min-width: 0;
+    padding: var(--espace-4);
+    /* Le contour garde la forme quand le bandeau est posé sur un aplat de sa couleur. */
+    border: var(--trait) solid var(--encre);
+    border-radius: var(--rayon-tuile);
+    overflow-wrap: anywhere;
+  }
+
+  .information {
+    background: var(--lilas);
+  }
+  .succes {
+    background: var(--terre);
+  }
+  /* Le corail ne porte jamais un paragraphe : contour ici, corail sur l’étiquette seule. */
+  .erreur {
+    background: var(--eau);
+  }
+
+  .icone {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.4375rem;
+    border-radius: 50%;
+    background: var(--encre);
+    color: var(--eau);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .corps {
+    display: grid;
+    justify-items: start;
+    gap: var(--espace-2);
+    min-width: 0;
+    padding-top: 0.25rem;
+  }
+
+  .nature {
+    padding: 0.125rem 0.625rem 0.1875rem;
+    border-radius: var(--rayon-capsule);
+    background: var(--corail);
+    font-size: var(--texte-s);
+    line-height: 1.1;
+  }
+
+  .titre {
+    font-size: var(--texte-l);
+    line-height: var(--interligne-serre);
+  }
+
+  .texte {
+    max-width: var(--mesure);
+    font-size: var(--texte-s);
+  }
+}
