@@ -1,0 +1,8 @@
+/* Variables neutres provisoires, à remplacer par la direction visuelle. */
+:root {
+  --color-background: #ffffff;
+  --color-text: #1a1a1a;
+  --font-base: system-ui, sans-serif;
+  --line-height-base: 1.5;
+  --space: 1rem;
+}
