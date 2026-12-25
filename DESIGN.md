@@ -417,3 +417,11 @@ import { Coque } from "@/components/site/Coque";
 - Après une Server Action, React 19 réinitialise le formulaire : repasser les valeurs saisies en `defaultValue`.
 - Pour les cases à cocher, `requis` n’affiche que la marque « obligatoire » ; la validation « au moins une » est faite côté serveur.
 - Après un envoi, donner le focus au `Bandeau` pour qu’il soit annoncé. Il n’est pas focusable seul : passer `tabIndex={-1}` et une `ref`.
+
+### Règles du parcours d’inscription et de paiement
+Composants dans `src/components/inscription/` ; ils valent aussi pour le club, le suivi et le retour de paiement.
+- **Barre d’actions** (`commun/BarreActions`) : « Précédent » à gauche, action principale à droite. Sur téléphone elle reste sous le pouce, avec un rivage à l’encre pour bord, sans ombre. Elle passe en `statique` quand elle cacherait un choix à faire voir (étape 1) ou un montant à lire (paiement).
+- **Montant** : à payer, il domine l’écran (`--titre-m`) et n’est écrit qu’une fois. La référence aussi : le bloc de paiement ne la répète pas, sauf à côté des coordonnées de règlement, comme référence à rappeler. Le total affiché est toujours celui du serveur.
+- **Coque légère** : logos et « Accueil » seulement. Chaque écran hors étapes s’ouvre par `commun/Tete`, un `h1` de taille m et une presqu’île à droite ; les sections restent en taille s. Seule la confirmation prend toute la largeur, avec un seul mouvement, réservé au dossier payé.
+- **Champs** : dans le parcours, les champs facultatifs sont marqués à l’écran et les champs obligatoires sont annoncés aux lecteurs d’écran (`aria-required`), sans marque visible. Ailleurs, la marque « obligatoire » de la section « Inputs » reste la règle. Un choix sans réponse se dit avec son nom, par `messageChoix` : « Choisissez votre qualité. »
+- **Jaune** : commandes, choix coché, étape en cours, référence à noter. Les listes alternent lilas et crème ; la fiche en cours d’édition est en crème, cernée d’encre.
