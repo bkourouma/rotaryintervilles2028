@@ -417,3 +417,16 @@ import { Coque } from "@/components/site/Coque";
 - Après une Server Action, React 19 réinitialise le formulaire : repasser les valeurs saisies en `defaultValue`.
 - Pour les cases à cocher, `requis` n’affiche que la marque « obligatoire » ; la validation « au moins une » est faite côté serveur.
 - Après un envoi, donner le focus au `Bandeau` pour qu’il soit annoncé. Il n’est pas focusable seul : passer `tabIndex={-1}` et une `ref`.
+
+## Pages vitrine
+
+Chaque page garde le plan-guide et a sa propre composition : ruban des jours (programme), îles du Haut-Sassandra (Daloa), échelle des tarifs (hébergement), pôles en presqu’îles (comité). Leurs composants vivent dans `src/components/pages/`.
+
+- Métadonnées d’une page : `metadonneesPage({ titre, description, chemin })`, depuis `@/components/pages/metadonnees`.
+- Formulaire public : réutiliser `components/pages/formulaire/Formulaire`, posé sur l’eau ou le lilas (la capsule cochée, jaune, disparaît sur fond jaune). Un dessin ne porte pas la couleur de son aplat.
+- Entre deux aplats, la section suivante est un `Lobe` : une `section` nue après un lobe plein coupe le rivage en ligne droite. Un dessin qui recouvre un rivage est positionné (`position: relative`).
+- Dans un `Lobe` en grille, ne pas viser `:first-child` : c’est le rivage.
+- La soirée du programme est la seule grande surface d’encre : texte crème, accents jaunes.
+- Pour un état `:target`, employer un lien natif, pas `Capsule` ni `next/link`.
+- Une liste d’informations n’a ni contour ni capsule : ces formes sont réservées aux commandes et aux choix.
+- Les montants écrits hors `Texte`, `Titre` et `ListeFaits` passent par `espacer()`.

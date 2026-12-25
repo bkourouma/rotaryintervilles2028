@@ -6,6 +6,7 @@ export interface ChiffreCle {
 }
 
 export interface PourquoiDaloa {
+  code: "ville" | "position" | "agrobusiness" | "accueil" | "cacao";
   titre: string;
   texte: string;
 }
@@ -49,26 +50,36 @@ export const chiffresCles: ChiffreCle[] = [
 
 export const pourquoiDaloa: PourquoiDaloa[] = [
   {
+    code: "ville",
     titre: "3e ville de Côte d’Ivoire",
-    texte:
-      "3e ville de Côte d’Ivoire par son poids économique et sa population. Position centrale qui facilite la convergence des clubs.",
+    texte: "Par son poids économique et sa population.",
   },
   {
+    code: "position",
+    titre: "Une position centrale",
+    texte: "Elle facilite la convergence des clubs.",
+  },
+  {
+    code: "agrobusiness",
     titre: "Cap sur l’agro-business",
     texte:
       "Intégrer les acteurs de la chaîne de l’agro-business et créer 3 clubs satellites par centre d’activité.",
   },
   {
+    code: "accueil",
     titre: "Une capacité d’accueil",
     texte:
       "1 000 à 1 200 chambres : 13 hôtels haut standing, 27 moyen standing, 26 établissements standards.",
   },
   {
+    code: "cacao",
     titre: "Une région cacaoyère",
-    texte:
-      "Le Haut-Sassandra fait partie des grandes régions cacaoyères. « Cité des antilopes » renvoie aux Galebawan, les chasseurs d’antilopes, premiers habitants.",
+    texte: "Le Haut-Sassandra fait partie des grandes régions cacaoyères.",
   },
 ];
+
+export const origineSurnom: string =
+  "« Cité des antilopes » renvoie aux Galebawan, les chasseurs d’antilopes, premiers habitants.";
 
 export const editionsPrecedentes: EditionPrecedente[] = [
   { edition: 44, ville: "Bouaké", periode: "janvier 2027" },

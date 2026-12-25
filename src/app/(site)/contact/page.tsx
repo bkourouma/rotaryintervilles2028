@@ -1,27 +1,15 @@
-import type { Metadata } from "next";
+import { PageContact } from "@/components/pages/contact/PageContact";
+import { metadonneesPage } from "@/components/pages/metadonnees";
+import { espacer } from "@/components/ui/Texte.typo";
 
-import { contacts, evenement } from "@/content/evenement";
-
-export const metadata: Metadata = {
-  title: "Contact · Daloa 2028",
-};
+export const metadata = metadonneesPage({
+  titre: "Contact",
+  description: espacer(
+    "Écrivez au comité d’organisation des Intervilles Rotary de Daloa, février 2028.",
+  ),
+  chemin: "/contact",
+});
 
 export default function ContactPage() {
-  return (
-    <>
-      <h1>Contact</h1>
-      <p>{evenement.accueil}</p>
-      <dl>
-        <dt>Téléphone</dt>
-        <dd>{contacts.telephone.valeur ?? contacts.telephone.libelle}</dd>
-        <dt>E-mail</dt>
-        <dd>{contacts.email.valeur ?? contacts.email.libelle}</dd>
-        <dt>Réseaux sociaux</dt>
-        <dd>
-          {contacts.reseauxSociaux.valeur ?? contacts.reseauxSociaux.libelle}
-        </dd>
-      </dl>
-      <p>Formulaire de contact : à venir</p>
-    </>
-  );
+  return <PageContact />;
 }

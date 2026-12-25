@@ -1,43 +1,29 @@
-import type { Metadata } from "next";
+import { Circuits } from "@/components/pages/daloa/Circuits";
+import { OrBrun } from "@/components/pages/daloa/OrBrun";
+import { Ouverture } from "@/components/pages/daloa/Ouverture";
+import { Patrimoine } from "@/components/pages/daloa/Patrimoine";
+import { Pourquoi } from "@/components/pages/daloa/Pourquoi";
+import { Venir } from "@/components/pages/daloa/Venir";
+import { metadonneesPage } from "@/components/pages/metadonnees";
+import { espacer } from "@/components/ui/Texte.typo";
 
-import { pourquoiDaloa } from "@/content/evenement";
-import { circuitsDecouverte, patrimoine } from "@/content/patrimoine";
-
-export const metadata: Metadata = {
-  title: "Découvrir Daloa · Daloa 2028",
-};
+export const metadata = metadonneesPage({
+  titre: "Découvrir Daloa",
+  description: espacer(
+    "Daloa, cité des antilopes et carrefour du Haut-Sassandra : l’or brun, les singes sacrés de Gbétitapéa, le rocher d’Issia, les danses, et où dormir en ville.",
+  ),
+  chemin: "/daloa",
+});
 
 export default function DaloaPage() {
   return (
     <>
-      <h1>Découvrir Daloa</h1>
-
-      <section>
-        <h2>Pourquoi Daloa</h2>
-        {pourquoiDaloa.map((raison) => (
-          <section key={raison.titre}>
-            <h3>{raison.titre}</h3>
-            <p>{raison.texte}</p>
-          </section>
-        ))}
-      </section>
-
-      <section>
-        <h2>Patrimoine</h2>
-        <dl>
-          {patrimoine.map((site) => (
-            <div key={site.nom}>
-              <dt>{site.nom}</dt>
-              <dd>{site.description}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section>
-        <h2>Circuits de découverte</h2>
-        <p>{circuitsDecouverte}</p>
-      </section>
+      <Ouverture />
+      <Pourquoi />
+      <OrBrun />
+      <Patrimoine />
+      <Circuits />
+      <Venir />
     </>
   );
 }

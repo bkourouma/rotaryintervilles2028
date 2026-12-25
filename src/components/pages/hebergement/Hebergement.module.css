@@ -1,0 +1,200 @@
+.tete {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-4) var(--marge) calc(var(--rive) + var(--espace-4));
+}
+
+.hotel {
+  display: grid;
+  gap: var(--espace-7);
+}
+.fiche {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+}
+.faits {
+  margin-top: var(--espace-3);
+  grid-template-columns: 1fr;
+}
+
+.usage {
+  display: block;
+}
+
+/* L’échelle des tarifs : un chemin dont les intervalles suivent les montants. */
+.echelle {
+  display: grid;
+}
+.echelle li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--espace-1);
+  min-height: max(6rem, calc(var(--ecart) * 0.2rem));
+  padding: 0 0 var(--espace-4) 3.25rem;
+}
+.echelle li:last-child {
+  min-height: 0;
+  padding-bottom: 0;
+}
+/* Le repère. */
+.echelle li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: var(--trait) solid var(--encre);
+  border-radius: 50%;
+  background: var(--eau);
+}
+/* Le chemin jusqu’au repère suivant ; élargi et jaune sur la plage des suites. */
+.echelle li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: -0.5rem;
+  left: 0.875rem;
+  width: 0.25rem;
+  background: var(--encre);
+}
+.echelle li.suites::after {
+  left: 0.375rem;
+  width: 1.25rem;
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--jaune);
+}
+.montant {
+  font-size: var(--titre-m);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+  font-variant-numeric: tabular-nums;
+}
+.libelle {
+  font-size: var(--texte-s);
+  line-height: var(--interligne-serre);
+}
+
+.ville {
+  display: grid;
+  gap: var(--espace-5);
+}
+.categories {
+  display: grid;
+  gap: var(--espace-7);
+  margin-block: var(--espace-3);
+}
+.categories li {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-3);
+}
+.semis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  max-width: 26rem;
+}
+.semis span {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: var(--trait) solid var(--encre);
+}
+.pointHaut {
+  border-radius: 50%;
+  background: var(--encre);
+}
+.pointMoyen {
+  border-radius: 50%;
+  background: var(--terre);
+}
+.pointStandard {
+  border-radius: 50%;
+  background: var(--lilas);
+}
+.attente {
+  justify-self: start;
+  padding: var(--espace-4) var(--espace-5);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-tuile);
+}
+
+.surPlace {
+  display: grid;
+  gap: var(--espace-8);
+}
+.trajet,
+.sante {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+}
+.route {
+  margin-top: var(--espace-3);
+}
+.car {
+  width: 7.5rem;
+  margin-left: 12%;
+}
+.route ul {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+  list-style: none;
+  border-top: var(--trait) dashed var(--encre);
+}
+.route li {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-2);
+  margin-top: -0.6rem;
+  font-size: var(--texte-s);
+}
+.route li::before {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--encre);
+}
+.route li:first-child {
+  justify-items: start;
+}
+.route li:last-child {
+  justify-items: end;
+}
+
+.reserver {
+  display: grid;
+  gap: var(--espace-4);
+  padding-bottom: var(--espace-6);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-4);
+  margin-top: var(--espace-3);
+}
+
+@media (min-width: 48rem) {
+  .hotel {
+    grid-template-columns: 6fr 5fr;
+    column-gap: 7%;
+    align-items: start;
+  }
+  .categories li {
+    grid-template-columns: 4fr 7fr;
+    column-gap: var(--espace-6);
+  }
+  .surPlace {
+    grid-template-columns: 7fr 5fr;
+    column-gap: 9%;
+  }
+  .sante {
+    align-self: end;
+  }
+}

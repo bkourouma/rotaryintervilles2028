@@ -1,51 +1,22 @@
-import type { Metadata } from "next";
+import { metadonneesPage } from "@/components/pages/metadonnees";
+import { PagePartenaires } from "@/components/pages/partenaires/PagePartenaires";
+import { formatConnu } from "@/components/pages/partenaires/format";
+import { espacer } from "@/components/ui/Texte.typo";
 
-import {
-  argumentsPartenariat,
-  formatsPartenariat,
-  mentionSurDemande,
-} from "@/content/partenariat";
+export const metadata = metadonneesPage({
+  titre: "Devenir partenaire",
+  description: espacer(
+    "Associez votre organisation aux Intervilles Rotary de Daloa, en février 2028 : formats de partenariat sur demande.",
+  ),
+  chemin: "/partenaires",
+});
 
-export const metadata: Metadata = {
-  title: "Devenir partenaire · Daloa 2028",
-};
-
-export default function PartenairesPage() {
-  return (
-    <>
-      <h1>Devenir partenaire</h1>
-
-      <section>
-        <h2>Arguments</h2>
-        {argumentsPartenariat.map((argument) => (
-          <section key={argument.titre}>
-            <h3>{argument.titre}</h3>
-            <ul>
-              {argument.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </section>
-
-      <section>
-        <h2>Formats</h2>
-        <dl>
-          {formatsPartenariat.map((format) => (
-            <div key={format.code}>
-              <dt>{format.libelle}</dt>
-              <dd>{format.description}</dd>
-            </div>
-          ))}
-        </dl>
-        <p>{mentionSurDemande}</p>
-      </section>
-
-      <section>
-        <h2>Demande de partenariat</h2>
-        <p>Formulaire de demande : à venir</p>
-      </section>
-    </>
-  );
+export default async function PartenairesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ format?: string | string[] }>;
+}) {
+  // Seul un code connu est repris dans le formulaire.
+  const format = formatConnu((await searchParams).format);
+  return <PagePartenaires format={format} />;
 }

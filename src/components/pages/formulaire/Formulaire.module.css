@@ -1,0 +1,65 @@
+.formulaire,
+.champs,
+.suite,
+.fin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  min-width: 0;
+}
+.fin {
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.autre {
+  justify-self: start;
+}
+.mention {
+  max-width: var(--mesure);
+  font-size: var(--texte-s);
+}
+.mention a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--cible);
+}
+.fautifs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espace-4);
+}
+.fautifs a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--cible);
+  min-height: var(--cible);
+}
+.piege {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Deux champs côte à côte dès que la place le permet. */
+.champs {
+  container-type: inline-size;
+}
+.champs :global(.paire) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  align-items: start;
+}
+@container (min-width: 32rem) {
+  .champs :global(.paire) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-4);
+  }
+}
+.piege input {
+  width: 1px;
+}

@@ -54,3 +54,7 @@ export const navettes: string =
 
 export const securiteSante: string =
   "Poste médical et ambulance, agents de sécurité, sur toute la durée.";
+
+// Tant que les coordonnées de l’hôtel sont à venir, ne pas presser de réserver.
+export const conseilReservation: string =
+  "Les coordonnées de réservation seront publiées ici. Pensez à votre hébergement dès votre inscription.";

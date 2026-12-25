@@ -1,0 +1,59 @@
+.village {
+  display: grid;
+  gap: var(--espace-5);
+}
+.paillotes {
+  width: calc(100% + var(--marge));
+  max-width: none;
+}
+.texte {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-5);
+}
+.lieux {
+  display: grid;
+  gap: var(--espace-5);
+  padding-top: var(--espace-6);
+}
+/* Ici le nom du lieu mène, son usage suit. */
+.liste dt {
+  margin-bottom: var(--espace-1);
+  font-size: var(--titre-s);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+}
+.liste dd {
+  max-width: var(--mesure);
+  font-size: var(--texte-m);
+  line-height: var(--interligne-texte);
+}
+
+@media (min-width: 48rem) {
+  .village {
+    grid-template-columns: 5fr 6fr;
+    gap: var(--espace-6) 6%;
+    align-items: end;
+  }
+  .paillotes {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    width: calc(100% + var(--marge) * 0.6);
+  }
+  .texte {
+    align-self: start;
+  }
+  .lieux {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+  .liste {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 64rem) {
+  .titre {
+    font-size: var(--titre-xl);
+  }
+}
