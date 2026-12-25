@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  nom       String
+  prenoms   String
+  email     String
+  telephone String?
+  sujet     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+enum FormatInteret {
+  PARTENARIAT_EVENEMENT
+  TABLE_HONNEUR
+  STAND_VILLAGE
+  SOUTIEN_ACTION_INTERET_PUBLIC
+  AUTRE
+}
+
+model PartnerRequest {
+  id            String        @id @default(cuid())
+  organisation  String
+  nomContact    String
+  fonction      String?
+  email         String
+  telephone     String
+  formatInteret FormatInteret
+  message       String
+  createdAt     DateTime      @default(now())
+}
