@@ -727,20 +727,26 @@ Pièges : `npm run start` ou tout environnement `NODE_ENV=production` refuse la 
 
 ## 8. Courriels
 
-Modules : `src/server/courriels/` (`index.ts`, `gabarits.ts`, `mailer.ts`).
+Modules : `src/server/courriels/` (`index.ts`, `gabarits.ts`, `gabaritsRappels.ts`, `mailer.ts`, `smtp.ts`).
 
 - Déclenchement : à la création d'un dossier ou d'un club (« Inscription enregistrée : <référence> ») ; quand un paiement solde une inscription ouverte (« Paiement confirmé : <référence> »). Rien à la déclaration ni pour un paiement `A_VERIFIER`.
-- Transport par défaut : `mailerConsole`. Rien n'est envoyé.
+- Transport : SMTP (nodemailer, `smtp.ts`) dès que `SMTP_HOST` et `SMTP_FROM` sont renseignés ; sinon `mailerConsole`, rien n'est envoyé. `definirMailer` impose un autre transport (tests).
+- Sans SMTP, les courriels d'inscription vont à la console :
   - En développement : le message complet (À, Sujet, corps) est écrit en console, adresse comprise.
   - En production : une seule ligne par courriel, indiquant son type, sans adresse ni contenu.
 - Échec d'envoi : journalisé en console, sans interrompre l'action. En développement, avec la référence et l'erreur ; en production, seulement la classe de l'erreur, pour ne pas exposer une adresse.
 - Envoi unique : pas de file d'attente ni de nouvel essai.
 
-Brancher un envoi réel (non activé, aucune bibliothèque SMTP installée, aucune variable `SMTP_*` dans `.env.example`) :
+- Sans SMTP, les rappels du comité ne sont pas envoyés : ils sont comptés « différés » et partiront après configuration, s'ils sont encore pertinents (voir `projet/README.md`).
 
-1. Ajouter une bibliothèque d'envoi et les variables d'environnement nécessaires.
-2. Écrire un objet `Mailer` dont `envoyer({ a, sujet, texte })` transmet le message.
-3. L'installer au démarrage du serveur avec `definirMailer(mailer)`, comme le suggère le commentaire de `mailer.ts`.
+| Variable | Rôle |
+|---|---|
+| `SMTP_HOST` | Serveur. Obligatoire pour envoyer. |
+| `SMTP_PORT` | 465 : TLS implicite ; sinon STARTTLS exigé (sauf serveur local). Vide ou invalide : 587. |
+| `SMTP_USER`, `SMTP_PASSWORD` | Authentification. Si l'un manque, connexion sans authentification. |
+| `SMTP_FROM` | Expéditeur affiché. Obligatoire pour envoyer. |
+
+Délais d'attente : 10 s pour la connexion, la salutation du serveur, la résolution du nom et l'inactivité du socket ; 15 s au plus pour un envoi complet. Au-delà, l'envoi compte comme un échec et l'action continue. La connexion n'est pas interrompue par la borne de 15 s : un message signalé en échec peut encore partir, et un rappel repris peut alors arriver deux fois.
 
 ---
 
@@ -762,7 +768,7 @@ Limites lues dans le code (commentaires) ou constatées à la lecture.
 | Référence de transaction déjà utilisée | Signalée au journal, jamais refusée. | `paiement/transitions.ts` | Décision du comité. |
 | Champ piège | Les formulaires doivent masquer `siteWeb`. | `actions/messages.ts` | Vérifier le rendu côté formulaire. |
 | Espaces du mot de passe | Les espaces de bordure font partie du mot de passe. Ils ne comptent pas dans la longueur minimale, mais ne sont pas retirés. | `validation/comptes.ts` | Informer les membres du comité. |
-| Courriels en console | En développement, adresses et contenu sont écrits en console. En production, une ligne par courriel, sans adresse ni contenu. | `courriels/mailer.ts`, `courriels/index.ts` | Brancher un transport réel (section 8). |
+| Courriels en console sans SMTP | Sans `SMTP_HOST` ou `SMTP_FROM` : en développement, adresses et contenu sont écrits en console ; en production, une ligne par courriel, sans adresse ni contenu. | `courriels/mailer.ts`, `courriels/index.ts` | Configurer le SMTP (section 8). |
 | Mot de passe initial | Aucun indicateur ne force le changement d'un mot de passe initial. | `actions/comptes.ts` | Lot 5 : inviter au changement dès la première connexion. |
 
 ### Limites des comptes
@@ -780,3 +786,5 @@ Limites lues dans le code (commentaires) ou constatées à la lecture.
 - Le mode de stockage du jeton de notification (section 3, volontairement omis).
 - Le contenu des pages existantes (section 5).
 - La valeur par défaut de `DATABASE_URL` côté code : `src/server/db.ts` n'a pas été relu.
+- Gestion de projet du comité (actions, lectures, routes, rappels) : `projet/README.md`.
+- Bibliothèque de documents du comité : `documents/README.md`.
