@@ -1,0 +1,195 @@
+.ouverture {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-5);
+  padding: var(--espace-5) var(--marge) calc(var(--rive) + var(--espace-4));
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.embleme {
+  display: none;
+}
+
+/* Pourquoi : quatre formes différentes sur la même terre. */
+.pourquoi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-8);
+}
+.phrase {
+  max-width: 17em;
+  font-size: var(--titre-m);
+  line-height: 1.12;
+  letter-spacing: var(--approche-titre);
+  word-spacing: var(--mots-titre);
+}
+.nombre {
+  display: inline-block;
+  padding: 0 0.18em 0.06em 0.12em;
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  line-height: 1;
+}
+.visibilite,
+.transparence {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-5);
+}
+
+/* Le trajet : des repères reliés par un pointillé. */
+.parcours {
+  display: grid;
+  gap: var(--espace-5);
+}
+.parcours li {
+  position: relative;
+  display: grid;
+  gap: var(--espace-1);
+  padding-left: 3rem;
+}
+.parcours li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0.5rem solid var(--encre);
+  border-radius: 50%;
+  background: var(--jaune);
+}
+.parcours li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: calc(var(--espace-5) * -1 + 0.25rem);
+  left: calc(0.875rem - var(--trait) / 2);
+  border-left: var(--trait) dashed var(--encre);
+}
+.lieu {
+  font-size: var(--titre-s);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+}
+.quand {
+  font-size: var(--texte-s);
+}
+
+.impact {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+  margin-inline: calc(var(--marge) * -0.5);
+  padding: 3.5rem 12% 3.5rem;
+  text-align: center;
+}
+.reins {
+  width: 8rem;
+}
+
+/* Formats : des presqu’îles qui alternent les rives. */
+.formats.formats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  padding-inline: 0;
+}
+.entete {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.formats > .entete {
+  padding-inline: var(--marge);
+}
+.format {
+  display: grid;
+  gap: var(--espace-4);
+}
+.texte {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.dessin {
+  width: 8.5rem;
+  height: auto;
+}
+.choisir {
+  justify-self: start;
+}
+
+.demande {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espace-6);
+}
+.fin.fin {
+  display: grid;
+  gap: var(--espace-4);
+  padding-bottom: var(--espace-4);
+}
+
+@media (min-width: 48rem) {
+  .format {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--espace-7);
+  }
+  .dessin {
+    width: clamp(10rem, 18vw, 18rem);
+  }
+  .demande {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 7%;
+    align-items: start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ouverture {
+    position: relative;
+    padding-top: var(--espace-7);
+  }
+  .pourquoi {
+    grid-template-columns: 6fr 5fr;
+    column-gap: 7%;
+    align-items: start;
+  }
+  /* Pas de `:first-child` : ce serait le rivage, qui prendrait alors les marges de la grille. */
+  .pourquoi > h2,
+  .audience {
+    grid-column: 1 / -1;
+  }
+  .visibilite {
+    grid-row: span 2;
+  }
+  .impact {
+    margin: 0;
+  }
+  .format {
+    width: min(76%, 68rem);
+  }
+  .formats > .format:nth-of-type(n + 2) {
+    margin-top: -3rem;
+  }
+}
+
+/* Plus étroit, la cabosse mordrait sur le chapeau. */
+@media (min-width: 80rem) {
+  .embleme {
+    display: block;
+    position: absolute;
+    right: 9%;
+    top: var(--espace-5);
+    width: clamp(14rem, 20vw, 26rem);
+    height: auto;
+    rotate: 14deg;
+  }
+}
