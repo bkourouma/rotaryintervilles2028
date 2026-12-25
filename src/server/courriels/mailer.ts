@@ -1,4 +1,12 @@
-export type TypeCourriel = "confirmation-inscription" | "confirmation-paiement";
+import { lireConfigurationSmtp, creerMailerSmtp } from "./smtp";
+
+export type TypeCourriel =
+  | "confirmation-inscription"
+  | "confirmation-paiement"
+  | "rappel-activite-attribuee"
+  | "rappel-echeance-sept-jours"
+  | "rappel-echeance-demain"
+  | "rappel-recapitulatif-retards";
 
 export interface Courriel {
   /** Seule information sur le message écrite au journal en production. */
@@ -13,7 +21,8 @@ export interface Mailer {
 }
 
 /**
- * Transport par défaut : écrit le message dans la console, rien n'est envoyé.
+ * Transport de repli, tant que le SMTP n'est pas configuré : écrit le message dans la
+ * console, rien n'est envoyé.
  * En production, une seule ligne sans donnée personnelle.
  */
 export const mailerConsole: Mailer = {
@@ -28,18 +37,21 @@ export const mailerConsole: Mailer = {
   },
 };
 
-// Brancher un SMTP réel (non activé, aucune dépendance SMTP installée) :
-// 1. ajouter une bibliothèque d'envoi et des variables d'environnement SMTP_* ;
-// 2. écrire un `Mailer` dont `envoyer` transmet `a`, `sujet` et `texte` ;
-// 3. l'installer ici à la place de `mailerConsole`, ou via `definirMailer`
-//    au démarrage du serveur.
-let mailerCourant: Mailer = mailerConsole;
+// Sans appel à `definirMailer`, le transport est SMTP dès que SMTP_HOST et SMTP_FROM
+// sont renseignés (voir `smtp.ts`), la console sinon.
+let mailerImpose: Mailer | null = null;
+let smtp: { cle: string; mailer: Mailer } | null = null;
 
 export function obtenirMailer(): Mailer {
-  return mailerCourant;
+  if (mailerImpose) return mailerImpose;
+  const configuration = lireConfigurationSmtp(process.env);
+  if (!configuration) return mailerConsole;
+  const cle = JSON.stringify(configuration);
+  if (smtp?.cle !== cle) smtp = { cle, mailer: creerMailerSmtp(configuration) };
+  return smtp.mailer;
 }
 
-/** Remplace le transport (tests, futur SMTP). */
+/** Impose un transport (tests). */
 export function definirMailer(mailer: Mailer): void {
-  mailerCourant = mailer;
+  mailerImpose = mailer;
 }

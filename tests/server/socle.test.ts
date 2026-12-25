@@ -175,7 +175,20 @@ describe("constantes", () => {
     expect(Object.keys(libelles).sort()).toEqual([...valeurs].sort());
   });
 
-  it("couvre tous les enums Prisma", () => {
-    expect(Object.keys(enums)).toHaveLength(13);
+  it("couvre tous les enums Prisma", async () => {
+    // Chaque enum Prisma doit avoir, dans un module de constantes, la liste de ses valeurs.
+    const modules = [
+      constantes,
+      await import("@/server/projet/constantes"),
+      await import("@/server/documents/constantes"),
+    ];
+    const listes = modules
+      .flatMap((module) => Object.values(module) as unknown[])
+      .filter(Array.isArray)
+      .map((valeurs) => valeurs.join());
+    const sansListe = Object.entries(enums)
+      .filter(([, valeurs]) => !listes.includes(Object.values(valeurs).join()))
+      .map(([nom]) => nom);
+    expect(sansListe).toEqual([]);
   });
 });
