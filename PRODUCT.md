@@ -40,6 +40,7 @@ L'Intervilles de l'Or Brun : la première édition tournée vers l'agro-business
 - Non décidé : jours exacts de février 2028, horaires, lieu de la salle de plénière (mairie ou Université Jean Lorougnon Guédé), prestataire de paiement, coordonnées du comité, liste des hôtels partenaires, liste des 49 clubs, hébergement du site.
 - Le budget et la liste des sponsors visés sont internes et ne sont jamais publiés.
 - Langue : français.
+- Mobile d'abord (exigence du client) : chaque écran est conçu pour le téléphone en premier, puis étendu à la tablette et à l'ordinateur.
 
 ## Brand Commitments
 
