@@ -1,0 +1,124 @@
+.barre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  margin-bottom: var(--espace-3);
+}
+.recherche,
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: end;
+}
+.envoyer {
+  justify-self: start;
+}
+.enCours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  overflow-wrap: anywhere;
+}
+.enCours p {
+  min-width: 0;
+}
+.filtres summary {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+  cursor: pointer;
+  list-style: none;
+}
+.filtres summary::-webkit-details-marker {
+  display: none;
+}
+/* Pastille à signe plus, moins quand le volet est ouvert. */
+.filtres summary::before {
+  content: "";
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    linear-gradient(var(--eau) 0 0) center / var(--trait) 0.875rem no-repeat,
+    var(--encre);
+}
+.filtres[open] summary::before {
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    var(--encre);
+}
+.grille {
+  padding-top: var(--espace-3);
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  grid-column: 1 / -1;
+}
+
+.large {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  /* Le champ « Club » s’ouvre avec les filtres. Sans `:has`, il reste affiché. */
+  .barre:has(.filtres:not([open])) .champClub {
+    display: none;
+  }
+}
+/* Recherche et bouton sur une rangée, dès que le champ garde une largeur utile. */
+@media (min-width: 22.5rem) and (max-width: 47.99rem) {
+  .recherche {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .champClub {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+  .envoyer {
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .large {
+    display: inline;
+  }
+  .etroit {
+    display: none;
+  }
+  .recherche {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+  }
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  /* Recherche et filtres sur la même rangée ; le volet ouvert passe dessous. */
+  .barre {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .barre > :first-child,
+  .enCours,
+  .filtres[open] {
+    grid-column: 1 / -1;
+  }
+  .barre:has(.filtres:not([open])) > :first-child {
+    grid-column: 1;
+  }
+  .barre:has(.filtres:not([open])) .filtres {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

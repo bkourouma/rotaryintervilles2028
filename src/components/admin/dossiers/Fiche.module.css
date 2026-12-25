@@ -1,0 +1,85 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin-top: var(--espace-6);
+}
+/* Deux colonnes dès 360 px : les faits courts ne prennent pas une ligne chacun. */
+.faits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--espace-3);
+}
+.faits > div {
+  min-width: 0;
+}
+.faits .large {
+  grid-column: 1 / -1;
+}
+.faits dt {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.faits dd {
+  max-width: var(--mesure);
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+/* La cible garde ses 44 px, le texte reste sous son terme. */
+.faits dd a {
+  max-width: 100%;
+  margin-block: -0.6875rem;
+}
+/* Seul aplat fort de la fiche : l’état de l’inscription. */
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-5);
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-ligne);
+  background: var(--lilas);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.decisions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin-top: var(--espace-4);
+}
+.liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-1) var(--espace-4);
+}
+.tete h3 {
+  min-width: 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .faits {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    column-gap: var(--espace-4);
+  }
+}

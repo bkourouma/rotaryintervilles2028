@@ -1,0 +1,18 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3) var(--espace-4);
+  margin-top: var(--espace-6);
+}
+.lien {
+  font-size: 1.125rem;
+}
+
+/* Sur téléphone, le repère passe au-dessus : les deux commandes restent côte à côte. */
+@media (max-width: 29.99rem) {
+  .pagination > p {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

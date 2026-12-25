@@ -1,0 +1,25 @@
+.rappel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--espace-3);
+  margin-bottom: var(--espace-4);
+  padding-left: var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: 1.5rem;
+}
+.rappel p {
+  flex: 1 1 10rem;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+/* La hauteur de cible sans écarter les lignes du paragraphe. */
+.lien {
+  display: inline-block;
+  padding-block: 0.8125rem;
+  margin-block: -0.8125rem;
+}
+.rappel .masquer {
+  font-size: 1.0625rem;
+}

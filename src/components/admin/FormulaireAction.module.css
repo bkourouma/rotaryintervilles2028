@@ -1,0 +1,23 @@
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  max-width: 40rem;
+}
+.formulaire > * {
+  width: 100%;
+}
+.formulaire .envoyer {
+  width: auto;
+  margin-top: var(--espace-1);
+  padding-block: 0.375rem;
+  line-height: 1.1;
+  text-align: left;
+  white-space: normal;
+}
+.actualiser {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}

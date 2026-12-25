@@ -1,0 +1,52 @@
+.comptes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.compte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  font-size: var(--texte-s);
+  line-height: var(--interligne-texte);
+}
+.identite {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nom {
+  font-size: var(--texte-l);
+  line-height: var(--interligne-serre);
+}
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-4);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-3);
+}
+
+@media (min-width: 48rem) {
+  .compte {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espace-5);
+    padding: var(--espace-4) var(--espace-5);
+  }
+  .etat {
+    justify-content: flex-end;
+  }
+  .connexion,
+  .actions {
+    grid-column: 1 / -1;
+  }
+}

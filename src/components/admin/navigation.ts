@@ -1,0 +1,100 @@
+// Menu de l’espace du comité : ce fichier est le seul à modifier pour ajouter une entrée.
+// À lire côté serveur : le navigateur ne reçoit que les liens permis au compte.
+import type { RoleComite } from "@/server/validation/constantes";
+
+import { ACCUEIL_COMITE } from "./url";
+
+/** Groupes du menu, dans leur ordre d’affichage. Un groupe sans entrée permise n’apparaît pas. */
+export const GROUPES = [
+  { cle: "inscriptions", titre: "Inscriptions" },
+  { cle: "organisation", titre: "Organisation" },
+  { cle: "finances", titre: "Finances" },
+  { cle: "communication", titre: "Communication" },
+  { cle: "comite", titre: "Comité" },
+] as const;
+
+export type CleGroupe = (typeof GROUPES)[number]["cle"];
+
+/** Nombres que la coque sait afficher en pastille (voir `Coque`). */
+export type CleCompteur = "aVerifier";
+
+export interface LienComite {
+  href: string;
+  libelle: string;
+  /** Pastille : le nombre à traiter. */
+  compteur?: CleCompteur;
+  /** Onglet de la barre basse du téléphone, avec ce dessin. Trois au plus. */
+  pictogramme?: "tableau" | "paiements" | "dossiers";
+}
+
+export interface EntreeMenu extends LienComite {
+  /** Sans groupe : en tête du menu, sans titre. */
+  groupe?: CleGroupe;
+  /** Droit requis ; sans lui, tout membre connecté voit l’entrée. */
+  role?: RoleComite;
+}
+
+export const ENTREES: readonly EntreeMenu[] = [
+  { href: ACCUEIL_COMITE, libelle: "Tableau de bord", pictogramme: "tableau" },
+  {
+    href: "/admin/paiements",
+    libelle: "Paiements",
+    groupe: "inscriptions",
+    pictogramme: "paiements",
+    compteur: "aVerifier",
+  },
+  { href: "/admin/dossiers", libelle: "Dossiers", groupe: "inscriptions", pictogramme: "dossiers" },
+  { href: "/admin/clubs", libelle: "Clubs", groupe: "inscriptions" },
+  { href: "/admin/export", libelle: "Export", groupe: "inscriptions" },
+  { href: "/admin/partenariats", libelle: "Partenariats", groupe: "organisation" },
+  { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
+  { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
+];
+
+export const MON_COMPTE = "/admin/mon-compte";
+
+export interface GroupeMenu {
+  cle: CleGroupe | "tete";
+  titre: string | null;
+  liens: LienComite[];
+}
+
+export interface NavigationComite {
+  /** Barre basse du téléphone. */
+  principaux: LienComite[];
+  /** Le reste : panneau « Plus » du téléphone. */
+  secondaires: LienComite[];
+  /** Barre latérale : toutes les entrées permises, par groupe. */
+  groupes: GroupeMenu[];
+  /** Les mêmes sans les onglets de la barre basse, pour le panneau « Plus ». */
+  groupesPlus: GroupeMenu[];
+}
+
+function grouper(entrees: readonly EntreeMenu[]): GroupeMenu[] {
+  return [{ cle: "tete" as const, titre: null }, ...GROUPES]
+    .map(({ cle, titre }) => ({
+      cle,
+      titre,
+      liens: entrees.filter((entree) => (entree.groupe ?? "tete") === cle).map(versLien),
+    }))
+    .filter(({ liens }) => liens.length > 0);
+}
+
+// Ni le droit ni le groupe ne partent avec le lien.
+function versLien({ href, libelle, compteur, pictogramme }: EntreeMenu): LienComite {
+  return { href, libelle, compteur, pictogramme };
+}
+
+export function navigationPour(
+  role: RoleComite,
+  entrees: readonly EntreeMenu[] = ENTREES,
+): NavigationComite {
+  const permises = entrees.filter((entree) => !entree.role || entree.role === role);
+  const secondaires = permises.filter((entree) => !entree.pictogramme);
+  return {
+    principaux: permises.filter((entree) => entree.pictogramme).map(versLien),
+    secondaires: secondaires.map(versLien),
+    groupes: grouper(permises),
+    groupesPlus: grouper(secondaires),
+  };
+}

@@ -1,0 +1,225 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espace-3);
+}
+.titre {
+  font-size: var(--titre-s);
+  line-height: 1.1;
+}
+.note {
+  max-width: var(--mesure);
+  font-size: 1rem;
+}
+.suite {
+  justify-self: start;
+  margin-top: var(--espace-2);
+}
+.nom {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+/* L’action du jour : l’aplat jaune tant qu’une décision attend. */
+.action,
+.calme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-tuile);
+}
+.action {
+  background: var(--jaune);
+}
+/* Lilas quand rien n’attend : la terre est celle du total encaissé, juste dessous. */
+.calme {
+  gap: var(--espace-2);
+  background: var(--lilas);
+}
+.resume {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--espace-3);
+}
+.titreAction {
+  font-size: var(--titre-l);
+  line-height: 1.05;
+}
+.anciens {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+.anciens ol {
+  display: grid;
+  gap: var(--espace-2);
+}
+/* Nom et montant, puis référence et ancienneté ; toute la ligne mène au paiement. */
+.anciens li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--espace-1);
+  min-height: var(--cible);
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-ligne);
+  background: var(--eau);
+}
+.paire {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+}
+.combien {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Lignes cliquables : le lien du nom s’étend sur toute la ligne. */
+.anciens a.nom::after,
+.releve a.nom::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-ligne);
+  content: "";
+}
+.anciens a.nom:focus-visible,
+.releve a.nom:focus-visible {
+  outline: none;
+}
+.anciens li:has(a:focus-visible),
+.releve li:has(a:focus-visible) {
+  outline: var(--trait) solid var(--encre);
+}
+a.nom {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.encaisse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-1) var(--espace-5);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-tuile);
+  background: var(--terre);
+}
+.encaisse .note {
+  flex-basis: 100%;
+}
+
+/* Tableaux croisés : compacts, ils tiennent à 390 px et défilent dans leur cadre en dessous. */
+.cadre {
+  min-width: 0;
+  overflow-x: auto;
+}
+.croise {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.croise th,
+.croise td {
+  padding: var(--espace-2) var(--espace-1);
+  text-align: right;
+  vertical-align: middle;
+}
+.croise thead th {
+  overflow-wrap: normal;
+  vertical-align: bottom;
+}
+.croise tr > :first-child {
+  padding-left: var(--espace-3);
+  border-radius: var(--rayon-ligne) 0 0 var(--rayon-ligne);
+  text-align: left;
+}
+.croise tr > :last-child {
+  padding-right: var(--espace-3);
+  border-radius: 0 var(--rayon-ligne) var(--rayon-ligne) 0;
+}
+.croise tbody tr:nth-child(odd) {
+  background: var(--lilas);
+}
+.croise tbody tr.total {
+  background: var(--terre);
+}
+.croise tbody td:has(a) {
+  padding-block: 0;
+}
+.compte {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--cible);
+  min-height: var(--cible);
+  font-size: 1.125rem;
+}
+a.compte {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.somme {
+  font-size: var(--titre-l);
+  line-height: 1.1;
+}
+
+/* Lignes sur l’eau, sans bloc par entrée. */
+.releve {
+  display: grid;
+  gap: var(--espace-1);
+}
+.releve li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.125rem;
+  min-height: var(--cible);
+  padding-block: var(--espace-1);
+  border-radius: var(--espace-2);
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.tete,
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espace-3);
+}
+
+@media (max-width: 47.99rem) {
+  .date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 48rem) {
+  .action,
+  .calme {
+    padding: var(--espace-6);
+  }
+}
+@media (min-width: 72rem) {
+  .action {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--espace-7);
+  }
+}

@@ -1,0 +1,16 @@
+.bloc {
+  white-space: nowrap;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  overflow-wrap: anywhere;
+}
+.double {
+  display: grid;
+  gap: 0.125rem;
+}
+.second {
+  font-size: 1rem;
+}

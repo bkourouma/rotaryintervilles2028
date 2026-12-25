@@ -1,0 +1,10 @@
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  max-width: 32rem;
+}
+.formulaire .envoyer {
+  justify-self: start;
+  margin-top: var(--espace-1);
+}
