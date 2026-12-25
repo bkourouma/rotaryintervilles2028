@@ -1,0 +1,247 @@
+.jour {
+  scroll-margin-top: calc(var(--rive) * 0.7);
+}
+
+/* La journée : le nom, puis les activités, puis le dessin du jour. */
+.journee,
+.lecture {
+  display: grid;
+  gap: var(--espace-6);
+}
+.activites {
+  display: grid;
+  gap: var(--espace-7);
+}
+.activite {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.camion {
+  width: 100%;
+  margin-top: var(--espace-4);
+}
+
+/* La soirée : seule surface sombre du plan, avec le texte crème. */
+.nuit {
+  --fond-repere: var(--encre);
+
+  width: calc(100% + var(--marge) - 1rem);
+  margin-top: var(--espace-7);
+  color: var(--eau);
+}
+.nuit > svg > path {
+  fill: var(--encre);
+}
+.nuit > .lune > path {
+  fill: var(--jaune);
+}
+.nuit ::selection {
+  background: var(--jaune);
+  color: var(--encre);
+}
+.gauche {
+  margin-left: calc(var(--marge) * -1);
+}
+.droite.droite {
+  margin-right: calc(var(--marge) * -1);
+  margin-left: calc(1rem);
+}
+.lune {
+  width: 3rem;
+  margin-bottom: var(--espace-4);
+}
+.dessinNuit {
+  margin-top: var(--espace-6);
+}
+.tambour {
+  width: 7.5rem;
+}
+.trophee {
+  width: 9rem;
+}
+
+/* Samedi et dimanche : un cap de couleur porte le nom, le reste s’écrit sur l’eau. */
+.samedi.samedi {
+  padding-bottom: 0;
+}
+.cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 74vw;
+  height: 11rem;
+  margin-left: calc(var(--marge) * -1);
+  padding-left: var(--marge);
+  isolation: isolate;
+}
+.capDroit {
+  margin-left: auto;
+  padding-left: 13vw;
+}
+.court,
+.long {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.long {
+  display: none;
+}
+.matin {
+  padding-top: var(--espace-5);
+}
+.aConfirmer {
+  border-radius: 1.25rem;
+}
+.plage.plage {
+  width: calc(100% + var(--marge) - 0.5rem);
+  margin: var(--espace-7) calc(var(--marge) * -1) 0 0.5rem;
+}
+.grillades {
+  width: min(100%, 17rem);
+  margin-top: var(--espace-6);
+}
+
+.dimanche {
+  padding: var(--espace-8) 0 calc(var(--rive) + var(--espace-7));
+}
+.depart {
+  display: grid;
+  gap: var(--espace-5);
+  padding: var(--espace-5) var(--marge) 0;
+}
+.car {
+  width: 88%;
+  max-width: 26rem;
+  margin-left: calc(var(--marge) * -1.8);
+}
+
+@media (min-width: 48rem) {
+  .journee {
+    /* De combien le dessin du jour remonte à côté de la dernière activité. */
+    --montee: 9vw;
+
+    gap: var(--espace-7);
+  }
+  .lecture {
+    grid-template-columns: 5fr 6fr;
+    column-gap: 5%;
+  }
+  /* Le nom du jour accompagne la lecture. */
+  .nom {
+    position: sticky;
+    top: var(--espace-6);
+    align-self: start;
+    font-size: var(--titre-l);
+  }
+  /* Le nom s’arrête au-dessus du dessin : il ne passe jamais dessous. */
+  .lecture:has(+ .camion) .nom {
+    margin-bottom: var(--montee);
+  }
+  .activites {
+    padding-top: 1.2vw;
+  }
+  .camion {
+    justify-self: start;
+    width: 62%;
+    margin: calc(-1 * var(--montee)) 0 0 calc(var(--marge) * -0.4);
+  }
+
+  .nuit {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--espace-6);
+    align-items: center;
+    width: 96%;
+    padding-right: 9%;
+    margin-top: var(--espace-8);
+  }
+  .droite.droite {
+    margin-left: auto;
+  }
+  .lune {
+    align-self: start;
+    width: clamp(3.5rem, 6vw, 7rem);
+    margin: 0;
+  }
+  .dessinNuit {
+    margin: 0;
+  }
+  .tambour {
+    width: clamp(9rem, 13vw, 17rem);
+  }
+  .trophee {
+    width: clamp(10rem, 15vw, 19rem);
+  }
+
+  .cap {
+    width: 58vw;
+    height: clamp(14rem, 21vw, 30rem);
+  }
+  .capDroit {
+    padding-left: 11vw;
+  }
+  .court {
+    display: none;
+  }
+  .long {
+    display: block;
+  }
+  .matin {
+    width: 58%;
+    margin-left: 30%;
+    padding-top: var(--espace-6);
+  }
+  .plage.plage {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--espace-6) var(--espace-7);
+    align-items: center;
+    width: 94%;
+    margin-left: auto;
+  }
+  .grillades {
+    order: -1;
+    width: clamp(13rem, 24vw, 30rem);
+    margin-top: 0;
+  }
+  .dimanche {
+    display: grid;
+    grid-template-columns: 1fr 56vw;
+    align-items: center;
+    padding-top: var(--espace-section);
+  }
+  .capDroit {
+    grid-column: 2;
+    width: 100%;
+    margin: 0;
+  }
+  .depart {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0 0 0 var(--marge);
+  }
+  .car {
+    width: 100%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .nuit {
+    max-width: none;
+    padding-block: 7rem;
+  }
+  .plage.plage {
+    width: 78%;
+  }
+}
+
+@media (min-width: 80rem) {
+  .nuit {
+    width: 74%;
+    padding-right: 12%;
+  }
+}

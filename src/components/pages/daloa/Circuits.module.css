@@ -1,0 +1,16 @@
+.circuits {
+  display: grid;
+  gap: var(--espace-5);
+}
+.texte {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+@media (min-width: 64rem) {
+  .circuits {
+    grid-template-columns: 7fr 5fr;
+    gap: 6%;
+    align-items: end;
+  }
+}

@@ -1,0 +1,21 @@
+.lieu {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: var(--espace-3);
+  align-items: start;
+  max-width: var(--mesure);
+  font-size: var(--texte-m);
+  line-height: 1.75rem;
+}
+.lieu svg {
+  width: 1.75rem;
+}
+.lieu circle {
+  fill: currentColor;
+}
+.lieu path {
+  fill: none;
+  stroke: var(--fond-repere, var(--eau));
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}

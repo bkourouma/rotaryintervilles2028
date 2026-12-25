@@ -1,0 +1,11 @@
+.inscription {
+  display: grid;
+  gap: var(--espace-4);
+  padding-bottom: 0;
+}
+.appel {
+  padding-top: var(--espace-3);
+}
+.insecable {
+  white-space: nowrap;
+}

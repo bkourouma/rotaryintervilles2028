@@ -1,0 +1,296 @@
+/* Le premier écran est un dessin, posé dans l’unité du plan (--u) comme celui de l’accueil. */
+.scene {
+  --u: calc(100vw / 390);
+  /* Le ruban : hauteur d’un jour, épaisseur de l’aplat. */
+  --pas: 94;
+  --epais: 60;
+
+  position: relative;
+  padding-bottom: calc(var(--rive) + var(--espace-5));
+}
+
+.titre {
+  padding: calc(6 * var(--u)) 0 0 calc(18 * var(--u));
+  font-size: calc(77 * var(--u));
+  white-space: nowrap;
+}
+.quand {
+  display: grid;
+  justify-items: start;
+  gap: calc(10 * var(--u));
+  padding: calc(8 * var(--u)) 0 calc(18 * var(--u)) calc(18 * var(--u));
+  font-size: max(1.125rem, calc(22 * var(--u)));
+  line-height: var(--interligne-serre);
+  letter-spacing: -0.03em;
+}
+.quand span {
+  display: block;
+}
+
+.semaine {
+  position: relative;
+  height: calc(5 * var(--pas) * var(--u));
+}
+.ruban {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.ruban path {
+  fill: none;
+  stroke-dasharray: 1 1;
+  stroke-linecap: round;
+}
+.tablette,
+.bureau {
+  display: none;
+}
+/* Debout sur Mercredi. */
+.antilope {
+  position: absolute;
+  z-index: 1;
+  right: calc(22 * var(--u));
+  bottom: calc(100% - 13 * var(--u));
+  width: calc(82 * var(--u));
+}
+
+.arret {
+  --x: 84;
+
+  position: absolute;
+  top: calc(var(--rang) * var(--pas) * var(--u));
+  left: calc((var(--x) - 20) * var(--u));
+  width: calc((330 - var(--x) + 20) * var(--u));
+  height: calc((var(--pas) - 3) * var(--u));
+  padding-left: calc(20 * var(--u));
+  border-radius: calc(var(--epais) / 2 * var(--u));
+  text-decoration: none;
+}
+.semaine li:nth-child(1) .arret {
+  --rang: 0;
+  --x: 20;
+}
+.semaine li:nth-child(2) .arret {
+  --rang: 1;
+}
+.semaine li:nth-child(3) .arret {
+  --rang: 2;
+}
+.semaine li:nth-child(4) .arret {
+  --rang: 3;
+}
+.semaine li:nth-child(5) .arret {
+  --rang: 4;
+}
+.nom {
+  display: block;
+  font-size: calc(43 * var(--u));
+  line-height: calc((var(--epais) - 3) * var(--u));
+  letter-spacing: var(--approche-titre);
+  transition: transform var(--duree) var(--courbe-pose);
+}
+.enBref {
+  display: block;
+  padding-top: calc(6 * var(--u));
+  font-size: max(1rem, calc(17 * var(--u)));
+  line-height: var(--interligne-serre);
+  white-space: nowrap;
+}
+
+/* La pastille passe à l’avant du nom, comme dans une capsule. */
+.pastille {
+  --bout: calc(38 * var(--u));
+
+  position: absolute;
+  top: calc(var(--epais) / 2 * var(--u));
+  right: calc(10 * var(--u));
+  display: grid;
+  place-items: center;
+  width: var(--bout);
+  height: var(--bout);
+  margin-top: calc(var(--bout) / -2);
+  border-radius: 50%;
+  background: var(--encre);
+  transition: right var(--duree) var(--courbe-pose);
+}
+.pastille svg {
+  width: 56%;
+  fill: none;
+  stroke: var(--eau);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arret:is(:focus-visible, :active) {
+  & .pastille {
+    right: calc(100% - var(--bout) - 9 * var(--u));
+  }
+  & .nom {
+    transform: translateX(calc(36 * var(--u)));
+  }
+}
+@media (hover: hover) {
+  .arret:hover .pastille {
+    right: calc(100% - var(--bout) - 9 * var(--u));
+  }
+  .arret:hover .nom {
+    transform: translateX(calc(36 * var(--u)));
+  }
+}
+
+.actions {
+  padding: calc(14 * var(--u)) calc(18 * var(--u)) 0;
+}
+
+/* Le ruban se déroule une fois, jour après jour ; les noms sont lisibles dès le départ. */
+@media (prefers-reduced-motion: no-preference) {
+  .ruban path {
+    animation: derouler var(--duree) var(--courbe-sortie) backwards;
+  }
+  .ruban path:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .ruban path:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .ruban path:nth-child(2) {
+    animation-delay: 0.36s;
+  }
+  .ruban path:nth-child(1) {
+    animation-delay: 0.48s;
+  }
+}
+@keyframes derouler {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (min-width: 37.5rem) {
+  .scene {
+    --u: calc(100vw / 768);
+    --pas: 142;
+    --epais: 90;
+  }
+  .titre {
+    padding: calc(10 * var(--u)) 0 0 calc(35 * var(--u));
+    font-size: calc(140 * var(--u));
+  }
+  .quand {
+    padding: calc(14 * var(--u)) 0 calc(30 * var(--u)) calc(35 * var(--u));
+    font-size: calc(31 * var(--u));
+  }
+  .mobile {
+    display: none;
+  }
+  .tablette {
+    display: block;
+  }
+  .antilope {
+    right: calc(70 * var(--u));
+    bottom: calc(100% - 20 * var(--u));
+    width: calc(128 * var(--u));
+  }
+  .arret {
+    --x: 140;
+
+    width: calc((640 - var(--x) + 20) * var(--u));
+  }
+  .semaine li:nth-child(1) .arret {
+    --x: 36;
+  }
+  .nom {
+    font-size: calc(66 * var(--u));
+  }
+  .enBref {
+    padding-top: calc(10 * var(--u));
+    font-size: max(1.0625rem, calc(24 * var(--u)));
+  }
+  .pastille {
+    --bout: calc(54 * var(--u));
+  }
+  .actions {
+    padding: calc(20 * var(--u)) calc(35 * var(--u)) 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene {
+    --u: calc(100vw / 1440);
+    --epais: 100;
+
+    height: calc(800 * var(--u) + var(--rive));
+    padding-bottom: 0;
+  }
+  .titre {
+    padding: calc(20 * var(--u)) 0 0 calc(60 * var(--u));
+    font-size: calc(238 * var(--u));
+  }
+  .quand {
+    gap: calc(16 * var(--u));
+    padding: calc(20 * var(--u)) 0 0 calc(70 * var(--u));
+    font-size: max(1.125rem, calc(29 * var(--u)));
+  }
+  .semaine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(800 * var(--u));
+    pointer-events: none;
+  }
+  .tablette {
+    display: none;
+  }
+  .bureau {
+    display: block;
+  }
+  /* Au bout de la montée. */
+  .antilope {
+    top: calc(26 * var(--u));
+    right: auto;
+    bottom: auto;
+    left: calc(1262 * var(--u));
+    width: calc(124 * var(--u));
+  }
+  .arret,
+  .semaine li:nth-child(1) .arret {
+    --x: calc(66 + var(--rang) * 285);
+
+    top: calc((600 - var(--rang) * 95) * var(--u));
+    left: calc((var(--x) - 14) * var(--u));
+    width: calc(236 * var(--u));
+    height: auto;
+    min-height: calc(160 * var(--u));
+    padding-left: calc(14 * var(--u));
+    pointer-events: auto;
+  }
+  .nom {
+    font-size: calc(57 * var(--u));
+    line-height: calc(96 * var(--u));
+  }
+  .enBref {
+    max-width: 11em;
+    padding-top: calc(12 * var(--u));
+    font-size: max(1.0625rem, calc(23 * var(--u)));
+    white-space: normal;
+    text-wrap: balance;
+  }
+  /* Pas de place pour la pastille sur la pente : le nom se souligne, comme dans l’en-tête. */
+  .pastille {
+    display: none;
+  }
+  .arret:is(:hover, :focus-visible, :active) .nom {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    transform: none;
+  }
+  .actions {
+    position: absolute;
+    top: calc(672 * var(--u));
+    left: calc(800 * var(--u));
+    padding: 0;
+  }
+}
