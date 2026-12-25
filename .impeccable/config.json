@@ -1,3 +1,18 @@
 {
-  "buildPath": "comp"
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-guide-map.html"
+        ],
+        "createdAt": "2026-12-25T17:22:06.952Z",
+        "reason": "Agent : esquisse de décision ; le crème #F5F1E4 est la couleur « eau » imposée par la grammaire du monde catalogue plan-guide, pas un fond par défaut"
+      }
+    ]
+  }
 }

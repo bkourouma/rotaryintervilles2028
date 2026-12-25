@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>45e Réunion Intervilles des Clubs Rotary de Côte d’Ivoire · Daloa, février 2028</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/*
+  La planche : 13 colonnes. À 390 px, une case = 30 px.
+  Règle unique : toute position, toute hauteur, tout interligne vaut un nombre entier de cases (--c).
+  Les lettres construites (« 45 », « DALOA ») sont dessinées sur ces mêmes cases, ou sur la demi-case.
+*/
+:root {
+  --orange: #F28C1E;
+  --filet: #9DB7E8;
+  --encre: #141414;
+  --blanc: #FFFFFF;
+  --grille:
+    linear-gradient(to right, var(--filet) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--filet) 1px, transparent 1px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--orange); -webkit-text-size-adjust: 100%; }
+body {
+  container-type: inline-size;
+  overflow-x: clip;
+  background: var(--orange);
+  color: var(--encre);
+  font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+::selection { background: var(--encre); color: var(--orange); }
+a { color: inherit; text-decoration: none; }
+
+.planche {
+  --c: calc(100cqw / 13);
+  position: relative;
+  isolation: isolate;
+  width: calc(13 * var(--c));
+  margin-inline: auto;
+  font-size: calc(.6 * var(--c));
+  line-height: var(--c);
+}
+@media (min-width: 600px) { .planche { --c: 30px; } }
+
+/* Les filets de construction, prolongés hors de la planche par cases entières */
+.planche::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-40 * var(--c));
+  background-image: var(--grille);
+  background-size: var(--c) var(--c);
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(13, var(--c));
+  grid-auto-rows: var(--c);
+}
+.cases > * { min-width: 0; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--encre); outline-offset: -6px; }
+
+/* ---------- Barre du haut : rangées 1-2 ---------- */
+.marque {
+  grid-area: 1 / 2 / span 2 / span 9;
+  font-size: calc(.7334 * var(--c));
+  font-stretch: 68%;
+  white-space: nowrap;
+}
+.marque span { display: block; }
+.marque span:first-child { font-weight: 700; }
+.menu {
+  grid-area: 1 / 11 / span 2 / span 3;
+  border: 0; border-radius: 0;
+  background: var(--encre); color: var(--orange);
+  font: inherit; font-size: calc(.7334 * var(--c)); font-weight: 600; font-stretch: 90%;
+  cursor: pointer;
+}
+.menu:hover { background: var(--orange); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre); }
+.menu:focus-visible { outline-color: var(--orange); }
+
+/* ---------- Le « 45 » : 11 x 9 cases, debout sur le plan blanc ---------- */
+.plan {
+  grid-area: 10 / 1 / span 5 / span 12;
+  background: var(--grille) 0 0 / var(--c) var(--c) var(--blanc);
+}
+.construit { display: block; width: 100%; height: 100%; overflow: visible; }
+.quarante-cinq { grid-area: 3 / 2 / span 9 / span 11; }
+
+.titre {
+  grid-area: 13 / 2 / span 2 / span 11;
+}
+.titre span { display: block; white-space: nowrap; }
+.titre .rang1 { font-size: calc(1 * var(--c)); font-weight: 700; letter-spacing: -.015em; }
+.titre .rang2 { font-size: calc(.7334 * var(--c)); font-weight: 600; font-stretch: 78%; }
+.titre sup { font-size: .58em; line-height: 0; vertical-align: .62em; margin-left: .04em; }
+
+/* ---------- Lieu, période, signature ---------- */
+.lieu { grid-area: 16 / 2 / span 2 / span 12; }
+.lieu span { display: block; white-space: nowrap; }
+.lieu .ou { font-size: calc(1 * var(--c)); font-weight: 700; letter-spacing: -.015em; }
+.lieu .quand { font-size: calc(.7667 * var(--c)); font-weight: 500; }
+.signature {
+  grid-area: 18 / 2 / span 1 / span 12;
+  font-size: calc(.7334 * var(--c)); font-stretch: 68%; font-weight: 500; word-spacing: .06em; white-space: nowrap;
+}
+
+/* ---------- Actions ---------- */
+.action {
+  display: grid;
+  grid-template-columns: repeat(13, var(--c));
+  align-items: center;
+}
+.action b { grid-column: 2 / span 10; }
+.action svg { grid-column: 12; width: 100%; height: var(--c); }
+.principale {
+  grid-area: 19 / 1 / span 2 / span 13;
+  background: linear-gradient(var(--orange), var(--orange)) 0 0 / 0 100% no-repeat var(--encre);
+  color: var(--orange);
+  box-shadow: inset 0 0 0 2px var(--encre);
+  transition: background-size .32s steps(13), color 0s .16s;
+}
+.principale b { font-size: calc(1.1 * var(--c)); font-weight: 700; letter-spacing: -.015em; }
+.principale:hover { background-size: 100% 100%; color: var(--encre); }
+.principale:focus-visible { outline-color: var(--orange); }
+/* Cases fusionnées : la trame s'efface sous le libellé */
+.secondaire { grid-area: 21 / 1 / span 2 / span 13; background: var(--orange); border-bottom: 2px solid var(--encre); }
+.secondaire b { font-size: calc(.8 * var(--c)); font-weight: 600; }
+.secondaire:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+
+/* ---------- Chiffres : une seule rangée, 3 + 6 + 2 cases ---------- */
+.chiffres { grid-area: 23 / 1 / span 2 / span 13; display: grid; grid-template: subgrid / subgrid; list-style: none; }
+.chiffres li { grid-column: span 6; white-space: nowrap; font-size: calc(.8 * var(--c)); }
+.chiffres li:first-child { grid-column: 2 / span 3; }
+.chiffres li:last-child { grid-column: span 3; }
+.chiffres b { font-weight: 700; }
+.chiffres span { font-size: calc(.5667 * var(--c)); font-stretch: 76%; font-weight: 500; line-height: 0; margin-left: -.1em; }
+
+/* ---------- Cinq jours à Daloa ---------- */
+.jours h2 { grid-area: 1 / 1 / span 4 / span 13; display: grid; grid-template: subgrid / subgrid; font-size: calc(.92 * var(--c)); font-weight: 700; letter-spacing: -.012em; }
+.jours h2 > span:first-child { grid-area: 1 / 2 / span 1 / span 11; font-size: calc(.8334 * var(--c)); }
+.daloa { grid-area: 2 / 2 / span 3 / span 11; }
+
+.programme { grid-area: 6 / 1 / span 20 / span 13; display: grid; grid-template: subgrid / subgrid; list-style: none; }
+.programme li { grid-column: 1 / -1; grid-row: span 4; display: grid; grid-template: subgrid / subgrid; }
+/* La semaine se lit comme une table : une colonne par jour, une tour pleine pour le jour décrit */
+.programme li::before { content: ""; grid-area: 1 / var(--j) / span 4 / span 1; background: var(--encre); }
+.programme h3 { grid-area: 1 / 7 / span 1 / span 7; font-size: calc(.92 * var(--c)); font-weight: 700; letter-spacing: -.012em; }
+.programme p { grid-area: 2 / 7 / span 3 / span 7; font-size: calc(.6 * var(--c)); font-weight: 500; font-stretch: 90%; }
+.fin { grid-row: 26 / span 2; }
+
+@media (prefers-reduced-motion: reduce) { .principale { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Flèche bâtie en carrés : la seule oblique de la page reste celle du 4 -->
+    <symbol id="fleche" viewBox="0 0 30 30">
+      <path fill="currentColor" d="M3 13h24v5H3zM17 8h5v5h-5zM12 3h5v5h-5zM17 18h5v5h-5zM12 23h5v5h-5z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="planche">
+
+  <div class="cases">
+    <header style="display:contents">
+      <a class="marque" href="#accueil"><span>Rotary · Clubs de Côte d’Ivoire</span><span>Réunion Intervilles Côte d’Ivoire</span></a>
+      <button class="menu" type="button" aria-expanded="false">Menu</button>
+    </header>
+
+    <main id="accueil" style="display:contents">
+      <div class="plan" aria-hidden="true"></div>
+
+      <svg class="construit quarante-cinq" viewBox="0 0 11 9" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="trame" width="1" height="1" patternUnits="userSpaceOnUse">
+            <path d="M0 0H1V.0334H.0334V1H0Z" fill="#9DB7E8" fill-opacity=".34"/>
+          </pattern>
+          <path id="g45" fill-rule="evenodd" d="M3 0H5V9H3V6H0V3ZM3 2L1 4H3Z
+            M6 0H11V2H8V3A3 3 0 0 1 11 6A3 3 0 0 1 8 9H6V7H8A1 1 0 0 0 8 5H6Z"/>
+        </defs>
+        <use href="#g45" fill="#141414"/>
+        <use href="#g45" fill="url(#trame)"/>
+      </svg>
+
+      <h1 class="titre"><span class="rang1">45<sup>e</sup> Réunion Intervilles</span> <span class="rang2">des Clubs Rotary de Côte d’Ivoire</span></h1>
+
+      <p class="lieu"><span class="ou">Daloa · Février 2028</span> <span class="quand">du mercredi au dimanche</span></p>
+      <p class="signature">L’or brun, au cœur de la cité des antilopes</p>
+
+      <a class="action principale" href="#inscription"><b>S’inscrire</b><svg aria-hidden="true"><use href="#fleche"/></svg></a>
+      <a class="action secondaire" href="#club"><b>Inscrire mon club</b><svg aria-hidden="true"><use href="#fleche"/></svg></a>
+
+      <ul class="chiffres">
+        <li><b>49</b> <span>clubs</span></li>
+        <li><b>400</b> <span>délégués attendus</span></li>
+        <li><b>5</b> <span>jours</span></li>
+      </ul>
+    </main>
+  </div>
+
+  <section class="cases jours" aria-labelledby="t-jours">
+    <h2 id="t-jours">
+      <span>Cinq jours à <span class="sr">Daloa</span></span>
+      <svg class="construit daloa" viewBox="0 0 22 6" aria-hidden="true" focusable="false">
+        <path fill="#141414" fill-rule="evenodd" d="
+          M0 0H2A2 2 0 0 1 4 2V4A2 2 0 0 1 2 6H0ZM1 1V5H2A1 1 0 0 0 3 4V2A1 1 0 0 0 2 1Z
+          M5 6V2A2 2 0 0 1 9 2V6H8V4H6V6ZM6 3H8V2A1 1 0 0 0 6 2Z
+          M10 0H11V5H12V6H10Z
+          M13 2A2 2 0 0 1 17 2V4A2 2 0 0 1 13 4ZM14 2V4A1 1 0 0 0 16 4V2A1 1 0 0 0 14 2Z
+          M18 6V2A2 2 0 0 1 22 2V6H21V4H19V6ZM19 3H21V2A1 1 0 0 0 19 2Z"/>
+      </svg>
+    </h2>
+
+    <ol class="programme">
+      <li style="--j:1"><h3>Mercredi</h3><p>Grande Caravane et&nbsp;dépistage</p></li>
+      <li style="--j:2"><h3>Jeudi</h3><p>Accueil, agroforesterie, cocktail de bienvenue</p></li>
+      <li style="--j:3"><h3>Vendredi</h3><p>Formations et Dîner&nbsp;Gala</p></li>
+      <li style="--j:4"><h3>Samedi</h3><p>Ouverture, panels, Bogats&nbsp;Beach</p></li>
+      <li style="--j:5"><h3>Dimanche</h3><p>Départ des délégations</p></li>
+    </ol>
+    <div class="fin" aria-hidden="true"></div>
+  </section>
+
+</div>
+</body>
+</html>
