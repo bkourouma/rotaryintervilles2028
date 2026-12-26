@@ -7,8 +7,14 @@ import { Formules } from "@/components/site/accueil/Formules";
 import { Ouverture } from "@/components/site/accueil/Ouverture";
 import { Partenaires } from "@/components/site/accueil/Partenaires";
 import { Theme } from "@/components/site/accueil/Theme";
+import { lireModePaiement } from "@/components/inscription/paiement/modeServeur";
+import { lireSponsorsPublics } from "@/server/sponsors/public";
 
-export default function AccueilPage() {
+// Rendue à chaque requête : un sponsor retiré disparaît aussitôt.
+export const dynamic = "force-dynamic";
+
+export default async function AccueilPage() {
+  const [mode, groupes] = await Promise.all([lireModePaiement(), lireSponsorsPublics()]);
   return (
     <>
       <Ouverture />
@@ -16,8 +22,8 @@ export default function AccueilPage() {
       <Theme />
       <ActionPublique />
       <Decouvrir />
-      <Formules />
-      <Partenaires />
+      <Formules mode={mode} />
+      <Partenaires groupes={groupes} />
       <Chiffres />
       <Bienvenue />
     </>

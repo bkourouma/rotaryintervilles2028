@@ -12,10 +12,12 @@ import {
   mentionSurDemande,
   type CodeFormatPartenariat,
 } from "@/content/partenariat";
+import type { GroupeSponsors, SponsorPublic } from "@/server/sponsors/public";
 
 import { lienFormat } from "./format";
 import { FormulairePartenariat } from "./FormulairePartenariat";
 import { Stand, TableHonneur } from "./Illustrations";
+import { NosPartenaires } from "./NosPartenaires";
 import styles from "./PagePartenaires.module.css";
 
 const [audience, visibilite, impact, transparence] = argumentsPartenariat;
@@ -68,10 +70,18 @@ function Chiffree({ children }: { children: string }) {
     );
 }
 
-export function PagePartenaires({ format }: { format?: CodeFormatPartenariat }) {
+export function PagePartenaires({
+  format,
+  groupes = [],
+}: {
+  format?: CodeFormatPartenariat;
+  /** Sponsors publics ; sans eux, la page ne montre aucune section vide. */
+  groupes?: GroupeSponsors<SponsorPublic>[];
+}) {
+  const avecSponsors = groupes.length > 0;
   return (
     <>
-      <div className={styles.ouverture}>
+      <div className={`${styles.ouverture} ${avecSponsors ? styles.suivie : ""}`.trim()}>
         <Titre niveau={1} taille="xl">
           Devenir partenaire
         </Titre>
@@ -88,6 +98,8 @@ export function PagePartenaires({ format }: { format?: CodeFormatPartenariat }) 
         </div>
         <Cabosse className={styles.embleme} />
       </div>
+
+      {avecSponsors ? <NosPartenaires groupes={groupes} /> : null}
 
       <Lobe rive="A" className={styles.pourquoi} aria-labelledby="titre-pourquoi">
         <Titre niveau={2} id="titre-pourquoi">

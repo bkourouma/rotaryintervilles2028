@@ -2,6 +2,10 @@ import { metadonneesPage } from "@/components/pages/metadonnees";
 import { PagePartenaires } from "@/components/pages/partenaires/PagePartenaires";
 import { formatConnu } from "@/components/pages/partenaires/format";
 import { espacer } from "@/components/ui/Texte.typo";
+import { lireSponsorsPublics } from "@/server/sponsors/public";
+
+// Rendue à chaque requête : un sponsor retiré disparaît aussitôt.
+export const dynamic = "force-dynamic";
 
 export const metadata = metadonneesPage({
   titre: "Devenir partenaire",
@@ -18,5 +22,5 @@ export default async function PartenairesPage({
 }) {
   // Seul un code connu est repris dans le formulaire.
   const format = formatConnu((await searchParams).format);
-  return <PagePartenaires format={format} />;
+  return <PagePartenaires format={format} groupes={await lireSponsorsPublics()} />;
 }
