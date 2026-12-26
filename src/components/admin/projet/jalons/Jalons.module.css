@@ -1,0 +1,90 @@
+.champs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.calendrier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+/* Sans script : seul le champ de la précision cochée reste visible. */
+.calendrier:has(input[value="JOUR"]:checked) :is(.mois, .periode),
+.calendrier:has(input[value="MOIS"]:checked) :is(.jour, .periode),
+.calendrier:has(input[value="SANS_DATE"]:checked) :is(.jour, .mois) {
+  display: none;
+}
+.nouveau {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--espace-5);
+}
+.frise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* La frise : un trait continu et un point par étape. */
+.etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  min-width: 0;
+  padding: 0 0 var(--espace-6) var(--espace-5);
+  border-left: var(--trait) solid var(--encre);
+  overflow-wrap: anywhere;
+}
+.etape:last-child {
+  padding-bottom: 0;
+}
+.etape::before {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(-0.5rem - var(--trait) / 2);
+  width: 1rem;
+  height: 1rem;
+  border: var(--trait) solid var(--encre);
+  border-radius: 50%;
+  background: var(--eau);
+  content: "";
+}
+.etape[data-statut="ATTEINT"]::before {
+  background: var(--terre);
+}
+.etape[data-depasse]::before {
+  background: var(--corail);
+}
+.marques,
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.commandes {
+  margin-top: var(--espace-2);
+}
+.activites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activites li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espace-3);
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  min-width: 0;
+}
+.libre {
+  white-space: pre-wrap;
+}

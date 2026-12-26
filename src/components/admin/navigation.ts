@@ -47,6 +47,11 @@ export const ENTREES: readonly EntreeMenu[] = [
   { href: "/admin/clubs", libelle: "Clubs", groupe: "inscriptions" },
   { href: "/admin/export", libelle: "Export", groupe: "inscriptions" },
   { href: "/admin/partenariats", libelle: "Partenariats", groupe: "organisation" },
+  { href: "/admin/projet", libelle: "Projet", groupe: "organisation" },
+  { href: "/admin/projet/activites", libelle: "Activités", groupe: "organisation" },
+  { href: "/admin/projet/jalons", libelle: "Jalons", groupe: "organisation" },
+  { href: "/admin/projet/reunions", libelle: "Réunions", groupe: "organisation" },
+  { href: "/admin/projet/commissions", libelle: "Commissions", groupe: "organisation" },
   { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
   { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
 ];

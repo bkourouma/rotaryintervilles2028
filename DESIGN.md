@@ -457,3 +457,18 @@ Composants dans `src/components/inscription/` ; ils valent aussi pour le club, l
 - **Coque légère** : logos et « Accueil » seulement. Chaque écran hors étapes s’ouvre par `commun/Tete`, un `h1` de taille m et une presqu’île à droite ; les sections restent en taille s. Seule la confirmation prend toute la largeur, avec un seul mouvement, réservé au dossier payé.
 - **Champs** : dans le parcours, les champs facultatifs sont marqués à l’écran et les champs obligatoires sont annoncés aux lecteurs d’écran (`aria-required`), sans marque visible. Ailleurs, la marque « obligatoire » de la section « Inputs » reste la règle. Un choix sans réponse se dit avec son nom, par `messageChoix` : « Choisissez votre qualité. »
 - **Jaune** : commandes, choix coché, étape en cours, référence à noter. Les listes alternent lilas et crème ; la fiche en cours d’édition est en crème, cernée d’encre.
+
+## Gestion de projet (espace du comité)
+
+Écrans sous `/admin/projet`, dans la version outil. Composants partagés : `components/admin/projet/socle` ; vues des activités : `components/admin/projet/activites`.
+
+- **Carte d’activité** (`CarteActivite`, `ListeActivites`). Contour encre, sans aplat. Dans l’ordre : titre lié, commission, repères, échéance en toutes lettres, motif de blocage (3 lignes au plus), responsable, participants (« Avec Untel et 2 autres »), avancement (seulement au-delà de 0 %), sous-tâches, commandes.
+- **Carte compacte** (`compacte`, tableau par statut seulement) : ni participants ni repère de statut, que le titre de colonne dit déjà. Le repère de retard reste.
+- **Repères** (`Marques`). Des `Marque` : signe, libellé et aplat. Retard jamais sur une activité close ; priorité montrée sur les cartes si haute ou critique ; un compte rendu validé se dit « Publié ».
+- **Changement de statut** (`ChangerStatut`). Toujours explicite : un dépliant « Changer le statut », les seuls statuts permis au compte, motif obligatoire pour « Bloquée », la conséquence dite pour les statuts qui closent. Fonctionne sans JavaScript. Rien sans droit.
+- **Vues.** Liste, tableau et calendrier sont trois adresses, choisies par des liens (`Segments`) sous le même en-tête et les mêmes filtres (`CadreActivites`).
+- **Filtres en cookie** (`memoriser`). Ils ne passent jamais par l’adresse : gardés 30 minutes, liés au compte, communs aux trois vues. Les filtres actifs sont redits en toutes lettres, avec de quoi les effacer. Depuis un autre écran, un formulaire (`voirActivites`) les remplace puis ouvre la liste.
+- **Tableau par statut.** Sous 64rem, une colonne à la fois, choisie par des liens ; au-delà, toutes (trois puis deux, cinq de front dès 80rem). 25 cartes par colonne, puis « Tout voir en liste ». Glisser une carte (souris, grand écran) n’est qu’un raccourci du même contrôle.
+- **Calendrier.** La semaine jour par jour sur téléphone et tablette, avec les jalons du mois sans jour précis. Dès 64rem, la grille du mois au-dessus : trois entrées par case (quatre s’il n’en reste qu’une), la semaine détaillée teintée en lilas.
+- **Frise des jalons.** Un trait continu et un point par étape : eau à venir, terre atteint, corail dépassé. Le repère écrit dit le même état.
+- **Vide et bavardage.** Sans rien à mesurer, pas de barre ni de zéro écrit : une phrase par commission vide, et les commissions sans activité réunies sous « Sans activité » sur le tableau de bord. « Activité récente » : 5 entrées, les changements répétés d’un même auteur sur un même champ fusionnés.

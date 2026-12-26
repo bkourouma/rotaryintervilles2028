@@ -1,0 +1,89 @@
+.liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.liste > li {
+  min-width: 0;
+}
+.carte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.carte p {
+  margin: 0;
+}
+.titre {
+  margin: 0;
+  font-size: var(--texte-l);
+  line-height: 1.1;
+}
+.titre a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding-bottom: var(--espace-1);
+}
+.marques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+.marques:empty {
+  display: none;
+}
+.motif {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.avancement {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.avancement progress {
+  flex: 1;
+  min-width: 0;
+  height: 0.75rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+}
+.avancement progress::-webkit-progress-bar {
+  background: var(--eau);
+}
+.avancement progress::-webkit-progress-value {
+  background: var(--encre);
+}
+.avancement progress::-moz-progress-bar {
+  background: var(--encre);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  margin-top: var(--espace-1);
+}
+.carte[data-compacte] {
+  padding: var(--espace-3);
+}
+.carte[data-compacte] .titre {
+  font-size: 1.125rem;
+}

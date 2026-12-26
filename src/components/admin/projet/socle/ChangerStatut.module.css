@@ -1,0 +1,11 @@
+.statut p {
+  margin: 0;
+  font-size: 1rem;
+}
+/* Sans JavaScript aussi : le motif et les conséquences suivent le choix coché. Un navigateur
+   sans `:has` montre tout. */
+.statut:not(:has(input[value="BLOQUEE"]:checked)) div:has(> textarea),
+.statut:not(:has(input[value="TERMINEE"]:checked)) p[data-pour="TERMINEE"],
+.statut:not(:has(input[value="ANNULEE"]:checked)) p[data-pour="ANNULEE"] {
+  display: none;
+}
