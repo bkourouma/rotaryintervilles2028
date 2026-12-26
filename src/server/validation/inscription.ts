@@ -52,6 +52,8 @@ const champsParticipant = z.object(
     besoinNavette: caseACocherSchema,
     sortieAgroforesterie: caseACocherSchema,
     apresMidiBogats: caseACocherSchema,
+    /** Accord pour les messages d'information ; absent vaut « non ». */
+    accordInformation: caseACocherSchema,
   },
   { error: erreurDeType() },
 );
@@ -74,6 +76,8 @@ export const payeurSchema = z.object(
     prenoms: texte(2, 120),
     email: emailSchema,
     telephone: telephoneSchema,
+    /** Accord pour les messages d'information ; absent vaut « non ». */
+    accordInformation: caseACocherSchema,
   },
   { error: erreurDeType() },
 );

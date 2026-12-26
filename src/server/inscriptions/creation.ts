@@ -37,6 +37,7 @@ export async function enregistrerDossier(
         payeurPrenoms: payeur.prenoms,
         payeurEmail: payeur.email,
         payeurTelephone: payeur.telephone,
+        accordInformation: payeur.accordInformation,
         montantTotalFcfa,
         participants: {
           create: participants.map((p) => ({
@@ -76,6 +77,7 @@ export async function enregistrerClub(
         contactFonction: contact.fonction,
         contactEmail: contact.email,
         contactTelephone: contact.telephone,
+        accordInformation: contact.accordInformation,
         nombreDelegues,
         montantFcfa,
       },

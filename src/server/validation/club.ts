@@ -1,7 +1,7 @@
 // Inscription d'un club. Module pur, importable côté formulaire.
 import { z } from "zod";
 
-import { emailSchema, erreurDeType, telephoneSchema, texte } from "./commun";
+import { caseACocherSchema, emailSchema, erreurDeType, telephoneSchema, texte } from "./commun";
 
 const NOMBRE_INVALIDE = "Indiquez un nombre entier de délégués entre 1 et 500.";
 
@@ -35,6 +35,8 @@ export const inscriptionClubSchema = z.object(
         fonction: texte(2, 80),
         email: emailSchema,
         telephone: telephoneSchema,
+        /** Accord pour les messages d'information ; absent vaut « non ». */
+        accordInformation: caseACocherSchema,
       },
       { error: erreurDeType() },
     ),
