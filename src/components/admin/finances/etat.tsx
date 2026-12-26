@@ -49,6 +49,15 @@ const APPARENCES: Record<EtatDepense, { ton: TonMarque; signe: SigneMarque }> =
     annulee: { ton: "barre", signe: "barre" },
   };
 
-export function MarqueDepense({ etat }: { etat: EtatDepense }) {
-  return <Marque {...APPARENCES[etat]}>{LIBELLES_ETAT_DEPENSE[etat]}</Marque>;
+/** Libellés raccourcis pour la liste des dépenses, où la place manque sur téléphone. */
+const LIBELLES_COURTS: Partial<Record<EtatDepense, string>> = {
+  seconde: "Seconde approbation attendue",
+};
+
+export function MarqueDepense({ etat, court = false }: { etat: EtatDepense; court?: boolean }) {
+  return (
+    <Marque {...APPARENCES[etat]}>
+      {(court && LIBELLES_COURTS[etat]) || LIBELLES_ETAT_DEPENSE[etat]}
+    </Marque>
+  );
 }

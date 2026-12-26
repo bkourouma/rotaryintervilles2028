@@ -137,7 +137,7 @@ export default async function PageDepenses({
           ) : (
             <Montant valeur={depense.montantFcfa} />
           ),
-        statut: <MarqueDepense etat={etat} />,
+        statut: <MarqueDepense etat={etat} court />,
       },
     };
   });
@@ -258,6 +258,7 @@ export default async function PageDepenses({
       <div className={styles.liste}>
         <ListeDense
           legende="Dépenses"
+          statutSouple
           colonnes={[
             { cle: "depense", titre: "Dépense" },
             { cle: "ligne", titre: "Ligne de budget" },

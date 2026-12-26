@@ -109,7 +109,7 @@ export function avertissementLogo({
 }): string | null {
   if (logoTresClair === false) return null;
   return logoTresClair
-    ? "Ce logo est très clair sur fond transparent\u00A0: sur une plaque blanche, il sera invisible. Remplacez-le par une version foncée ou en couleurs."
+    ? "Ce logo est très clair\u00A0: sur le site, il sera posé sur une plaque sombre. Si vous avez une version foncée, envoyez-la de préférence."
     : "S’il est invisible ou à peine lisible, remplacez-le par une version foncée ou en couleurs.";
 }
 

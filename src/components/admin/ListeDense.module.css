@@ -153,3 +153,13 @@
     white-space: nowrap;
   }
 }
+/* Sur demande : un statut long passe à la ligne au lieu d’élargir la page. */
+.liste.statutSouple tbody td:last-child > span:last-child > span {
+  white-space: normal;
+}
+/* Au large, la colonne garde de quoi tenir un statut courant sur une ligne. */
+@container (min-width: 56rem) {
+  .liste.statutSouple tbody td:last-child {
+    width: 18rem;
+  }
+}
