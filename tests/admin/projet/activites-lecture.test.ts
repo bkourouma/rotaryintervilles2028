@@ -59,13 +59,13 @@ async function duMoteur(filtres: object): Promise<string[]> {
 }
 
 describe("lecture des vues", () => {
-  it("lit une seule fois quand une page du moteur suffit", async () => {
+  it("lit la liste d’un seul tenant", async () => {
     const compte = await administrateur();
     await semer(compte.id, 12);
     await seConnecter(compte);
     await retenir(compte, { statut: "A_FAIRE" });
-    await lireEcran();
-    expect(actions.rechercherActivites).toHaveBeenCalledTimes(1);
+    expect((await lireEcran()).plafondAtteint).toBe(false);
+    expect(actions.listerActivitesVisibles).toHaveBeenCalledTimes(1);
     expect(actions.lireTableauCommission).not.toHaveBeenCalled();
   });
 
@@ -83,8 +83,8 @@ describe("lecture des vues", () => {
       await retenir(compte, filtres);
       vi.clearAllMocks();
       const ecran = await lireEcran();
-      // Une page de sondage ; avec un texte, une lecture par commission qui a des résultats.
-      if (!filtres.texte) expect(actions.rechercherActivites).toHaveBeenCalledTimes(1);
+      // Une lecture ; une seconde avec un texte, que seul le moteur sait chercher.
+      expect(actions.listerActivitesVisibles).toHaveBeenCalledTimes(filtres.texte ? 2 : 1);
       expect(ecran.visibles).toBe(230);
       expect(ecran.activites.map(({ id }) => id)).toEqual(await duMoteur(filtres));
     }

@@ -3,7 +3,7 @@ import { Marque } from "@/components/admin/Statut";
 import { Montant } from "@/components/admin/Valeurs";
 import type { Synthese } from "@/server/projet/budget/synthese";
 
-import { depassementFcfa, largeurBarre, libelleExecution } from "./calculs";
+import { depassementFcfa, largeurBarre, libelleExecution, tauxExecution } from "./calculs";
 import styles from "./Synthese.module.css";
 
 export function SyntheseMontants({ montants }: { montants: Synthese }) {
@@ -34,7 +34,10 @@ export function SyntheseMontants({ montants }: { montants: Synthese }) {
         <span style={{ width: `${largeurBarre(montants)}%` }} />
       </div>
       <div className={styles.lecture}>
-        <span>{libelleExecution(montants)}</span>
+        <span>
+          {libelleExecution(montants)}
+          {tauxExecution(montants) !== null ? <small> (payé sur prévu)</small> : null}
+        </span>
         {depassement > 0 ? (
           <Marque ton="corail" signe="attention">
             Dépassement de <Montant valeur={depassement} />

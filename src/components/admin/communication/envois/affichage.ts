@@ -8,6 +8,7 @@ import {
   LIBELLES_MODE_WHATSAPP,
   MOTIFS_ECART,
   LIBELLES_MOTIF_ECART,
+  NUMERO_INJOIGNABLE,
   STATUTS_CAMPAGNE,
   STATUTS_DESTINATAIRE,
   TYPES_CIBLE,
@@ -89,8 +90,9 @@ export function commandesFiche(campagne: CampagneCommandes) {
   return {
     reprendreBrouillon: gerer && statut === "BROUILLON",
     whatsapp: gerer && statut === "EN_COURS" && parLien(campagne),
+    // Par lien, le moteur ne reprend rien : un numéro injoignable le reste.
     reprise:
-      gerer && (statut === "EN_COURS" || statut === "TERMINEE") && echecs > 0
+      gerer && !parLien(campagne) && (statut === "EN_COURS" || statut === "TERMINEE") && echecs > 0
         ? { sures: echecs - inconnues, inconnues }
         : null,
     annuler: gerer && ["BROUILLON", "PLANIFIEE", "EN_COURS"].includes(statut),
@@ -312,7 +314,7 @@ export function compteurs(campagne: CampagneNombres): Compteur[] {
     ["A_ENVOYER", "À envoyer", lien],
     ["MARQUE_ENVOYE", "Marqués envoyés", lien],
     ["ENVOYE", "Envoyés", !lien],
-    ["ECHEC", "Échecs", !lien],
+    ["ECHEC", lien ? "Numéros injoignables" : "Échecs", !lien],
     ["EN_ATTENTE", "En attente", false],
     ["ECARTE", "Écartés", true],
     ["ANNULE", "Annulés", false],
@@ -366,7 +368,8 @@ export function dateParlante(campagne: {
 
 /** Erreur d’une ligne d’envoi, dite simplement. Le code technique n’est jamais affiché. */
 export function decrireErreur(erreur: string | null): string | null {
-  if (!erreur) return null;
+  // Déjà dit par la marque de la ligne.
+  if (!erreur || erreur === NUMERO_INJOIGNABLE) return null;
   if (erreur.startsWith("ISSUE_INCONNUE")) {
     return "Sort inconnu : le message est peut-être parti.";
   }

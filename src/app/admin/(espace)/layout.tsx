@@ -5,8 +5,22 @@ import { Coque } from "@/components/admin/Coque";
 import { EcranErreur } from "@/components/admin/EcranErreur";
 import styles from "@/components/admin/EcranErreur.module.css";
 import { exigerCompte } from "@/components/admin/garde";
+import { droitsDuCompte } from "@/components/admin/navigation";
 import { lireNombres } from "@/components/admin/pastilles";
 import type { CompteConnecte } from "@/server/auth/garde";
+import { profilSponsoringConnecte } from "@/server/sponsors/action";
+import { peutVoirSponsors } from "@/server/sponsors/droits";
+
+/** Une lecture en échec masque l’entrée du menu sans casser la page. */
+async function voitLeSponsoring(): Promise<boolean> {
+  try {
+    const profil = await profilSponsoringConnecte();
+    return profil !== null && peutVoirSponsors(profil);
+  } catch (erreur) {
+    unstable_rethrow(erreur);
+    return false;
+  }
+}
 
 /**
  * Pas de `loading.tsx` dans ce groupe : sans JavaScript, les pages arriveraient en morceaux
@@ -26,7 +40,8 @@ export default async function LayoutEspace({ children }: { children: ReactNode }
       </main>
     );
   }
-  const nombres = await lireNombres();
+  const [nombres, sponsoring] = await Promise.all([lireNombres(), voitLeSponsoring()]);
+  droitsDuCompte().sponsoring = sponsoring;
 
   return (
     <Coque compte={compte} nombres={nombres}>

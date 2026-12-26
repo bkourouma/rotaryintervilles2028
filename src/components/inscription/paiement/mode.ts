@@ -13,6 +13,15 @@ export function modePaiement(prestataire: Prestataire): ModePaiement {
   return prestataire === "DECLARE" ? "declare" : "en-ligne";
 }
 
+/** Pourquoi le paiement en ligne n’est pas proposé quand il refuse le montant. */
+export const MOTIF_VIREMENT =
+  "Ce montant se règle par virement bancaire\u00A0: le paiement en ligne ne l’accepte pas.";
+
+/** Un montant que le paiement en ligne refuse se règle comme un versement déclaré. */
+export function modeSelonMontant(mode: ModePaiement, virementRequis?: boolean): ModePaiement {
+  return virementRequis ? "declare" : mode;
+}
+
 /** Ce que le visiteur peut faire : payer ici, envoyer aux coordonnées, ou attendre celles-ci. */
 export type Reglement = "en-ligne" | "coordonnees" | "a-venir";
 

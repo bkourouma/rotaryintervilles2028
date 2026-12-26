@@ -28,10 +28,11 @@ export function PiedDePage() {
         <Lobe as="div" forme="ile" rive="B" couleur="blanc" className={styles.embleme}>
           <Image
             src="/brand/embleme-45e.webp"
-            alt="Emblème de la 45e Réunion Intervilles des Clubs Rotary de Côte d’Ivoire, Daloa, février 2028 : une antilope, une cabosse et la carte de la Côte d’Ivoire"
+            alt={"Emblème de la 45e\u00A0Réunion Intervilles des Clubs Rotary de Côte d’Ivoire, Daloa, février 2028\u00A0: une antilope, une cabosse et la carte de la Côte d’Ivoire"}
             width={892}
             height={551}
             sizes="(min-width: 64rem) 30rem, 80vw"
+            loading="eager"
           />
         </Lobe>
         <nav id={ID_NAVIGATION} aria-label="Pages du site">

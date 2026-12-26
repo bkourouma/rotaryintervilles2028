@@ -86,6 +86,13 @@ export const LIBELLES_MOTIF_ECART: Record<MotifEcart, string> = {
   COMPTE_DESACTIVE: "Compte du comité désactivé",
 };
 
+/**
+ * Code de `erreur` d'une ligne en `ECHEC` signalée injoignable (WhatsApp par lien).
+ * L'écran affiche le libellé à la place de « Échec ».
+ */
+export const NUMERO_INJOIGNABLE = "NUMERO_INJOIGNABLE";
+export const LIBELLE_NUMERO_INJOIGNABLE = "Numéro injoignable sur WhatsApp";
+
 export const STATUTS_LIVRAISON = ["ENVOYE", "DISTRIBUE", "LU", "ECHEC"] as const;
 export type StatutLivraison = (typeof STATUTS_LIVRAISON)[number];
 export const LIBELLES_STATUT_LIVRAISON: Record<StatutLivraison, string> = {

@@ -38,7 +38,7 @@ import {
   suiteDemarrage,
   type Genre,
 } from "./logique";
-import { affichagePaiement, type ModePaiement } from "./mode";
+import { affichagePaiement, modeSelonMontant, MOTIF_VIREMENT, type ModePaiement } from "./mode";
 import styles from "./Paiement.module.css";
 
 export interface PropsBlocPaiement {
@@ -52,6 +52,8 @@ export interface PropsBlocPaiement {
   /** L’écran hôte est le suivi : ne pas y renvoyer. */
   auSuivi?: boolean;
   onStatut: (statut: StatutDossier, montantFcfa: number) => void;
+  /** Le paiement en ligne refuse ce montant : seule la déclaration d’un virement est proposée. */
+  virementRequis?: boolean;
 }
 
 type Vue =
@@ -65,6 +67,33 @@ export const OPTIONS_MOYEN = MOYENS_PAIEMENT.filter((valeur) => valeur !== "CART
   valeur,
   libelle: LIBELLES_MOYEN_PAIEMENT[valeur],
 }));
+
+/**
+ * Le moyen à déclarer. Quand le montant impose le virement, il n’y a rien à choisir : le serveur
+ * refuse les autres moyens. Le champ est alors transmis caché.
+ */
+export function ChoixMoyen({
+  virementRequis,
+  erreur,
+}: {
+  virementRequis: boolean;
+  erreur?: string;
+}) {
+  if (!virementRequis) {
+    return (
+      <ChoixCapsules legende="Moyen utilisé" name="moyen" options={OPTIONS_MOYEN} erreur={erreur} />
+    );
+  }
+  return (
+    <>
+      <input type="hidden" name="moyen" value="VIREMENT" />
+      <Texte>
+        Moyen utilisé : virement bancaire. Aucun autre moyen n’est accepté pour ce montant.
+      </Texte>
+      {erreur ? <Bandeau type="erreur">{erreur}</Bandeau> : null}
+    </>
+  );
+}
 
 function titreVue(vue: Vue, libelleMontant: string): string {
   switch (vue.nom) {
@@ -91,6 +120,7 @@ export function BlocPaiement({
   libelleAction = "Continuer vers le paiement",
   auSuivi = false,
   onStatut,
+  virementRequis = false,
 }: PropsBlocPaiement) {
   const router = useRouter();
   const [vue, setVue] = useState<Vue>({ nom: "depart" });
@@ -105,7 +135,7 @@ export function BlocPaiement({
   const bloc = useRef<HTMLElement>(null);
   const focus = useRef(false);
   const montant = serveur?.base === montantFcfa ? serveur.montant : montantFcfa;
-  const affichage = affichagePaiement(ferme ? "declare" : mode, genre);
+  const affichage = affichagePaiement(modeSelonMontant(mode, ferme || virementRequis), genre);
 
   // Le titre reçoit le focus quand l’écran change, pas à l’arrivée.
   useEffect(() => {
@@ -244,6 +274,7 @@ export function BlocPaiement({
               </a>
             </Texte>
           ) : null}
+          {virementRequis ? <Texte>{MOTIF_VIREMENT}</Texte> : null}
           {affichage.consigne ? <Texte>{affichage.consigne}</Texte> : null}
           {affichage.coordonnees.length ? (
             <Coordonnees reference={reference} coordonnees={affichage.coordonnees} />
@@ -265,7 +296,11 @@ export function BlocPaiement({
           ) : null}
           {affichage.declaration ? (
             <>
-              <Texte taille="s">{affichage.declaration}</Texte>
+              <Texte taille="s">
+                {virementRequis
+                  ? "Virement envoyé ? Faites votre déclaration : le comité la vérifiera."
+                  : affichage.declaration}
+              </Texte>
               <BarreActions statique>
                 <Capsule
                   couleur="lilas"
@@ -289,15 +324,14 @@ export function BlocPaiement({
           noValidate
         >
           <Texte>
-            Ne déclarez qu’un paiement déjà envoyé : le comité le vérifiera. Les deux réponses sont
-            nécessaires.
+            {virementRequis
+              ? "Ne déclarez qu’un virement déjà envoyé : le comité le vérifiera. La référence de la transaction est nécessaire."
+              : "Ne déclarez qu’un paiement déjà envoyé : le comité le vérifiera. Les deux réponses sont nécessaires."}
           </Texte>
           <ErreurGenerale erreurs={erreurs} />
           {suivi}
-          <ChoixCapsules
-            legende="Moyen utilisé"
-            name="moyen"
-            options={OPTIONS_MOYEN}
+          <ChoixMoyen
+            virementRequis={virementRequis}
             erreur={messageChoix(erreurs, "moyen", "moyen")}
           />
           <Champ

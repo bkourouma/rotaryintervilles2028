@@ -107,14 +107,6 @@ export function phrasesConfirmation(
   return phrases;
 }
 
-/** Refus de lancer : ce qui a été confirmé n’est plus ce qui partirait. */
-export function phraseChangement(affiche: number | null, actuel: number): string {
-  const suite = "Rien n’est parti. Relisez la vérification à jour, puis confirmez de nouveau.";
-  return affiche !== null && affiche !== actuel
-    ? `Le nombre de destinataires a changé : ${affiche} à l’affichage, ${actuel} maintenant. ${suite}`
-    : `Les destinataires ou le message ont changé depuis l’affichage (${accorder(actuel, "destinataire")} maintenant). ${suite}`;
-}
-
 /**
  * Jour et heure saisis, à l’heure de Daloa, ou `null` s’ils n’existent pas. Abidjan est à
  * l’heure universelle toute l’année : la saisie se lit donc en UTC.

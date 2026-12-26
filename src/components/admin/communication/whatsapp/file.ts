@@ -1,7 +1,11 @@
 // File d’envoi WhatsApp : ordre, reprise, progression, états. Module pur.
 import { MESSAGES_CAMPAGNE } from "@/server/communication/campagnes/messages";
 import type { DetailCampagne, LigneDestinataire } from "@/server/communication/campagnes/lectures";
-import { LIBELLES_MOTIF_ECART } from "@/server/communication/constantes";
+import {
+  LIBELLE_NUMERO_INJOIGNABLE,
+  LIBELLES_MOTIF_ECART,
+  NUMERO_INJOIGNABLE,
+} from "@/server/communication/constantes";
 
 import { accorder, formatDateHeure } from "../../format";
 import { CHEMINS } from "../commun/chemins";
@@ -85,7 +89,9 @@ export function raisonSortie({
   statut,
   motifEcart,
   envoyeLe,
-}: Pick<LigneDestinataire, "statut" | "motifEcart" | "envoyeLe">): string {
+  erreur,
+}: Pick<LigneDestinataire, "statut" | "motifEcart" | "envoyeLe"> & { erreur?: string | null }): string {
+  if (statut === "ECHEC" && erreur === NUMERO_INJOIGNABLE) return `${LIBELLE_NUMERO_INJOIGNABLE}.`;
   if (statut === "MARQUE_ENVOYE") {
     return envoyeLe
       ? `Ce message a déjà été marqué comme envoyé, le ${formatDateHeure(envoyeLe)}.`
@@ -117,8 +123,13 @@ type CampagneLue = Pick<
 
 /** Pourquoi il n’y a rien à envoyer d’ici, ou `null` si la file est ouverte. */
 export function etatFerme(campagne: CampagneLue): EtatFerme | null {
-  const { MARQUE_ENVOYE: envoyes = 0, ECARTE: ecartes = 0, ANNULE: annules = 0 } =
-    campagne.parStatut;
+  const {
+    MARQUE_ENVOYE: envoyes = 0,
+    ECARTE: ecartes = 0,
+    ANNULE: annules = 0,
+    // Par lien, seul un numéro signalé injoignable met une ligne en échec.
+    ECHEC: injoignables = 0,
+  } = campagne.parStatut;
   if (campagne.canal !== "WHATSAPP" || campagne.modeWhatsApp !== "LIEN") {
     return {
       titre: "Pas d’envoi par lien",
@@ -163,6 +174,9 @@ export function etatFerme(campagne: CampagneLue): EtatFerme | null {
         texte: [
           "Il n’y a plus de message à envoyer.",
           envoyes > 0 ? `${marques}.` : "",
+          injoignables > 0
+            ? `${accorder(injoignables, "numéro injoignable", "numéros injoignables")} sur WhatsApp.`
+            : "",
           ecartes > 0
             ? `${accorder(ecartes, "personne écartée", "personnes écartées")} : la fiche dit pourquoi.`
             : "",

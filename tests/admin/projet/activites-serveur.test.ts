@@ -20,7 +20,7 @@ import {
 import { voirActivites } from "@/components/admin/projet/activites/raccourcis";
 import { Tableau } from "@/components/admin/projet/activites/Tableau";
 import { compteConnecte } from "@/server/auth/garde";
-import { lireCalendrier, rechercherActivites } from "@/server/projet/actions/lectures";
+import { lireCalendrier, listerActivitesVisibles } from "@/server/projet/actions/lectures";
 import type { ResumeActivite } from "@/server/projet/lectures/vues";
 import { type Profil, profilConnecte } from "@/server/projet/profil";
 
@@ -41,7 +41,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/server/auth/garde", () => ({ compteConnecte: vi.fn() }));
 vi.mock("@/server/projet/profil", () => ({ profilConnecte: vi.fn() }));
 vi.mock("@/server/projet/actions/lectures", () => ({
-  rechercherActivites: vi.fn(),
+  listerActivitesVisibles: vi.fn(),
   lireCalendrier: vi.fn(),
 }));
 vi.mock("@/components/admin/projet/socle/soumissionsStatut", () => ({ soumettreStatut: vi.fn() }));
@@ -189,11 +189,11 @@ describe("lecture commune", () => {
   ];
   beforeEach(() => {
     vi.mocked(lireCalendrier).mockReset();
-    vi.mocked(rechercherActivites).mockReset();
-    vi.mocked(rechercherActivites).mockImplementation(async (entree) => {
+    vi.mocked(listerActivitesVisibles).mockReset();
+    vi.mocked(listerActivitesVisibles).mockImplementation(async (entree) => {
       const { statut } = entree as { statut?: string };
-      const elements = visibles.filter((a) => !statut || a.statut === statut);
-      return { ok: true, elements, total: elements.length, page: 1, parPage: 100, pages: 1 };
+      const activites = visibles.filter((a) => !statut || a.statut === statut);
+      return { ok: true, activites, total: activites.length, plafondAtteint: false };
     });
   });
 
@@ -203,7 +203,7 @@ describe("lecture commune", () => {
     expect(ecran.activites.map(({ id }) => id)).toEqual(["a2"]);
     expect(ecran.visibles).toBe(3);
     expect(ecran.personnes.map(({ id }) => id)).toEqual([MOI, "c2"]);
-    expect(rechercherActivites).toHaveBeenCalledTimes(1);
+    expect(listerActivitesVisibles).toHaveBeenCalledTimes(1);
   });
 
   it("applique les autres filtres et n’offre la création qu’à qui peut créer", async () => {
@@ -228,6 +228,7 @@ describe("rendu", () => {
     filtres: {},
     activites: [],
     visibles: 0,
+    plafondAtteint: false,
     commissions: ["transport"],
     personnes: [],
     peutCreer: false,

@@ -121,6 +121,21 @@ describe("rendu", () => {
   });
 });
 
+describe("longueur du corps", () => {
+  it("compte 4 000 caractères après conversion des retours à la ligne", () => {
+    const lire = (corps: string) =>
+      creationModeleSchema.safeParse({
+        nom: "Modèle fictif",
+        canal: "WHATSAPP",
+        categorie: "PRATIQUE",
+        corps,
+      });
+    const limite = "a\r\n".repeat(1999) + "ab";
+    expect(lire(limite).data?.corps).toHaveLength(4000);
+    expect(lire(`${limite}c`).success).toBe(false);
+  });
+});
+
 describe("modèles fournis", () => {
   it("sont valides et sans fait inventé", () => {
     expect(MODELES_FOURNIS).toHaveLength(8);

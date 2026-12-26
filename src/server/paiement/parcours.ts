@@ -35,6 +35,8 @@ export const MONTANT_MODIFIE =
   "Votre inscription vient d’être modifiée. Relancez le paiement pour régler le bon montant.";
 export const VIREMENT_SEULEMENT =
   "Seul un virement bancaire peut être déclaré. Pour les autres moyens, utilisez le paiement en ligne.";
+/** Quand le paiement en ligne refuse le montant, rien ne doit y renvoyer. */
+export const VIREMENT_IMPOSE = "Pour ce montant, seul un virement bancaire peut être déclaré.";
 export const SIMULATION_INDISPONIBLE = "La simulation de paiement n’est pas disponible.";
 export const SIMULATION_INTROUVABLE = "Ce paiement simulé est introuvable.";
 export const SIMULATION_TERMINEE =
@@ -157,7 +159,8 @@ export async function declarer(
   const cible = await exigerCible(donnees);
   // Avec CinetPay, une déclaration Mobile Money doublerait un paiement en ligne.
   if (choisirPrestataire() === "CINETPAY" && donnees.moyen !== "VIREMENT") {
-    throw new ErreurMetier(VIREMENT_SEULEMENT, "moyen");
+    const impose = refuseEnLigne("CINETPAY", cible.montantFcfa);
+    throw new ErreurMetier(impose ? VIREMENT_IMPOSE : VIREMENT_SEULEMENT, "moyen");
   }
   const { reference, montantFcfa } = await enregistrerDeclaration(cible, {
     transactionId: genererTransactionId(),

@@ -14,7 +14,7 @@ export function EnTete() {
       <Link href="/" className={styles.cartouche}>
         <Image
           src="/brand/cartouche-rotary-intervilles.webp"
-          alt="Rotary, Clubs de Côte d’Ivoire · Réunion Intervilles Côte d’Ivoire : accueil"
+          alt={"Rotary, Clubs de Côte d’Ivoire · Réunion Intervilles Côte d’Ivoire\u00A0: accueil"}
           width={1200}
           height={178}
           sizes="(min-width: 37.5rem) 19rem, 15.25rem"

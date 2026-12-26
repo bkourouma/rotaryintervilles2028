@@ -27,10 +27,12 @@ interface PropsListeDense {
   /** Rendu à la place du tableau quand il n’y a aucune ligne : un `EtatVide`. */
   vide: ReactNode;
   pagination?: PropsPagination;
+  /** La marque de statut passe à la ligne au lieu d’élargir la page. */
+  statutSouple?: boolean;
 }
 
 /** Tableau du site en version serrée : une fiche courte et cliquable par ligne sur téléphone. */
-export function ListeDense({ legende, colonnes, lignes, vide, pagination }: PropsListeDense) {
+export function ListeDense({ legende, colonnes, lignes, vide, pagination, statutSouple }: PropsListeDense) {
   if (lignes.length === 0) return vide;
   return (
     <>
@@ -39,7 +41,7 @@ export function ListeDense({ legende, colonnes, lignes, vide, pagination }: Prop
         legendeMasquee
         colonnes={colonnes}
         lignes={lignes}
-        className={styles.liste}
+        className={statutSouple ? `${styles.liste} ${styles.statutSouple}` : styles.liste}
       />
       {pagination ? <Pagination {...pagination} /> : null}
     </>

@@ -1,5 +1,7 @@
 // Menu de l’espace du comité : ce fichier est le seul à modifier pour ajouter une entrée.
 // À lire côté serveur : le navigateur ne reçoit que les liens permis au compte.
+import { cache } from "react";
+
 import type { RoleComite } from "@/server/validation/constantes";
 
 import { ACCUEIL_COMITE } from "./url";
@@ -37,7 +39,15 @@ export interface EntreeMenu extends LienComite {
   groupe?: CleGroupe;
   /** Droit requis ; sans lui, tout membre connecté voit l’entrée. */
   role?: RoleComite;
+  /** Habilitation requise en plus du rôle ; un administrateur l’a toujours. */
+  droit?: "sponsoring";
 }
+
+/**
+ * Habilitations du compte de la requête, posées par la mise en page : la coque ne transmet que
+ * le rôle. Sans elles, l’entrée reste masquée.
+ */
+export const droitsDuCompte = cache((): { sponsoring: boolean } => ({ sponsoring: false }));
 
 export const ENTREES: readonly EntreeMenu[] = [
   { href: ACCUEIL_COMITE, libelle: "Tableau de bord", pictogramme: "tableau" },
@@ -52,7 +62,7 @@ export const ENTREES: readonly EntreeMenu[] = [
   { href: "/admin/dossiers", libelle: "Dossiers", groupe: "inscriptions", pictogramme: "dossiers" },
   { href: "/admin/clubs", libelle: "Clubs", groupe: "inscriptions" },
   { href: "/admin/export", libelle: "Export", groupe: "inscriptions" },
-  { href: "/admin/partenariats", libelle: "Partenariats", groupe: "organisation" },
+  { href: "/admin/partenariats", libelle: "Partenariats", groupe: "organisation", droit: "sponsoring" },
   { href: "/admin/projet", libelle: "Projet", groupe: "organisation" },
   { href: "/admin/projet/activites", libelle: "Activités", groupe: "organisation" },
   { href: "/admin/projet/jalons", libelle: "Jalons", groupe: "organisation" },
@@ -115,8 +125,13 @@ function sansGroupe({ href, libelle, compteur, pictogramme, couvertes }: LienCom
 export function navigationPour(
   role: RoleComite,
   entrees: readonly EntreeMenu[] = ENTREES,
+  droits = droitsDuCompte(),
 ): NavigationComite {
-  const permises = entrees.filter((entree) => !entree.role || entree.role === role);
+  const permises = entrees.filter(
+    (entree) =>
+      (!entree.role || entree.role === role) &&
+      (!entree.droit || role === "ADMINISTRATEUR" || droits[entree.droit]),
+  );
   const adresses = [...permises.map(({ href }) => href), MON_COMPTE];
   const liens = permises.map((entree) => {
     // L’accueil n’est courant que sur sa propre page : rien à lui retirer.

@@ -85,6 +85,11 @@
   }
 
   @media (min-width: 64rem) {
+    /* Au-delà, le nom de l’étape courante est déjà écrit sous son repère : on ne le répète pas. */
+    .nom {
+      display: none;
+    }
+
     .titre {
       position: static;
       width: auto;

@@ -141,10 +141,6 @@ export function EnvoiLogo({ route, relais, confirmer, envoyer, consequence }: Pr
           ))}
         </Bandeau>
       ) : null}
-      <p>
-        Sur le site, le logo est posé sur une plaque blanche. Un logo blanc ou très clair, sur
-        fond transparent, y sera invisible{"\u00A0"}: envoyez une version foncée ou en couleurs.
-      </p>
       {consequence ? <p>{consequence}</p> : null}
       <div className={styles.champFichier}>
         <label htmlFor={id}>Fichier du logo</label>
@@ -170,10 +166,7 @@ export function EnvoiLogo({ route, relais, confirmer, envoyer, consequence }: Pr
       {apercu ? (
         <figure className={styles.vignette}>
           <PlaqueLogo src={apercu} alt="Aperçu du logo choisi, sur fond blanc" />
-          <figcaption>
-            Aperçu sur fond blanc, avant l’envoi. Si vous ne voyez rien ici, le public ne verra
-            rien non plus.
-          </figcaption>
+          <figcaption>Aperçu sur fond blanc, avant l’envoi.</figcaption>
         </figure>
       ) : null}
       {attente ? (

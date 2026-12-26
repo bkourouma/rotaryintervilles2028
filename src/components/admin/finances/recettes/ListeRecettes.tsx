@@ -13,7 +13,6 @@ import { annuler, supprimer, valider } from "./actions";
 import {
   APPARENCES_RECETTE,
   controleValidation,
-  empreinteRecette,
   LIBELLES_STATUT_RECETTE,
   lienModifier,
 } from "./logique";
@@ -95,7 +94,7 @@ function Fiche({
               precision={precision}
               action={valider}
               retour={retour}
-              champs={{ recetteId: id, empreinte: empreinteRecette(recette) }}
+              champs={{ recetteId: id, empreinte: recette.empreinte ?? "" }}
               envoyer="Confirmer la validation"
               enCours="Validation"
             >

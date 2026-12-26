@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
+
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { MarqueDepense } from "@/components/admin/finances/etat";
 
 import {
   attendApprobation,
@@ -204,5 +210,21 @@ describe("modification", () => {
     expect(empreinteDepense(depense(), [{ id: "p1" }])).toBe(lue);
     expect(empreinteDepense(depense({ montantFcfa: 1600 }), [{ id: "p1" }])).not.toBe(lue);
     expect(empreinteDepense(depense(), [])).not.toBe(lue);
+  });
+});
+
+describe("libellé de la seconde approbation", () => {
+  const rendre = (court: boolean) =>
+    renderToStaticMarkup(createElement(MarqueDepense, { etat: "seconde", court }));
+  const page = (chemin: string) =>
+    readFileSync(`src/app/admin/(espace)/finances/${chemin}/page.tsx`, "utf8");
+
+  it("est court dans la liste, complet ailleurs", () => {
+    expect(rendre(true)).toContain("Seconde approbation attendue");
+    expect(rendre(false)).toContain("En attente de la seconde approbation (administrateur)");
+    expect(page("depenses")).toContain("<MarqueDepense etat={etat} court />");
+    expect(page("depenses")).toContain("statutSouple");
+    expect(page("depenses/[id]")).toContain("<MarqueDepense etat={etat} />");
+    expect(page("rapports/commissions")).not.toMatch(/MarqueDepense[^>]*court/);
   });
 });

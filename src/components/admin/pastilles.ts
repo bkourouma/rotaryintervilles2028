@@ -4,7 +4,7 @@
 import { unstable_rethrow } from "next/navigation";
 
 import { listerPaiementsAVerifier } from "@/server/actions/admin";
-import { listerDepenses } from "@/server/projet/actions/budget";
+import { compterDepensesAApprouver } from "@/server/projet/actions/budget";
 import { compterNotificationsNonLues } from "@/server/projet/actions/notifications";
 import { peutValiderDepense, type DepenseDroits, type Profil } from "@/server/projet/droits";
 import { profilConnecte } from "@/server/projet/profil";
@@ -46,15 +46,8 @@ async function compterAApprouver(): Promise<number | null> {
   const profil = await profilConnecte();
   if (!profil || !peutApprouverUnJour(profil)) return null;
 
-  let nombre = 0;
-  for (let page = 1, pages = 1; page <= pages; page += 1) {
-    const lue = await listerDepenses({ enAttente: true, page, parPage: 100 });
-    // Un total partiel serait faux : pas de pastille.
-    if (!lue.ok) return null;
-    nombre += lue.elements.filter(({ droits }) => droits.valider).length;
-    pages = lue.pages;
-  }
-  return nombre;
+  const compte = await compterDepensesAApprouver();
+  return compte.ok ? compte.nombre : null;
 }
 
 export async function lireNombres(): Promise<NombresMenu> {

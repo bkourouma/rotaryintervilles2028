@@ -15,9 +15,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import PageEnvoiWhatsApp from "@/app/admin/(espace)/communication/[id]/whatsapp/page";
 import { lireEcran } from "@/components/admin/communication/whatsapp/lecture";
-import { soumettreEnvoye } from "@/components/admin/communication/whatsapp/soumissions";
+import {
+  soumettreEnvoye,
+  soumettreInjoignable,
+} from "@/components/admin/communication/whatsapp/soumissions";
 import { desabonnerContact } from "@/server/communication/actions/desinscriptions";
 import { annulerCampagne } from "@/server/communication/actions/envois";
+import { lireCampagne } from "@/server/communication/actions/campagnes";
+import { commandesFiche, compteurs } from "@/components/admin/communication/envois/affichage";
+import { consommerTemoin } from "@/components/admin/temoin";
+import { compteConnecte } from "@/server/auth/garde";
 import { MESSAGES_CAMPAGNE } from "@/server/communication/campagnes/messages";
 import { db } from "@/server/db";
 
@@ -245,8 +252,9 @@ describe("personne écartée depuis le lancement", () => {
   });
 
   it("ne bloque pas la file sur un lien impossible à préparer", async () => {
-    const { id, ids } = await envoi(2);
-    await db.destinataireCampagne.update({ where: { id: ids[0] }, data: { variables: {} } });
+    // Seul le lien de désabonnement, qui dépend de la configuration, laisse la ligne en file.
+    const { id, ids } = await envoi(2, { corps: "Bonjour. {{lienDesabonnement}}" });
+    vi.stubEnv("APP_URL", "");
     const html = await page(id, { personne: ids[0] });
     expect(html).toContain("Lien non préparé");
     expect(html).toContain("Réessayer");
@@ -335,5 +343,75 @@ describe("états et droits", () => {
     const { id } = await envoi(1);
     seDeconnecter();
     await expect(page(id)).rejects.toThrow("redirection /admin/connexion");
+  });
+});
+
+describe("numéro injoignable", () => {
+  const signaler = (campagneId: string, destinataireId: string) => {
+    const formulaire = new FormData();
+    formulaire.set("campagneId", campagneId);
+    formulaire.set("destinataireId", destinataireId);
+    return soumettreInjoignable({}, formulaire);
+  };
+
+  it("propose le signalement sous le lien, en deux temps, sans JavaScript", async () => {
+    const { id, ids } = await envoi(2);
+    const html = await page(id, { personne: ids[0] });
+    expect(html).toMatch(/<summary[^>]*id="injoignable"/);
+    expect(html.indexOf("wa.me")).toBeLessThan(html.indexOf('id="injoignable"'));
+    expect(html).toContain("Oui, il est injoignable");
+    expect(html).not.toContain("Numéro absent de WhatsApp");
+  });
+
+  it("retire la personne, mène à la suivante et termine l’envoi, sans reprise", async () => {
+    const { id, ids } = await envoi(2);
+    await expect(signaler(id, ids[0])).rejects.toThrow(`redirection ${adresse(id, ids[1])}`);
+    expect(await statutDe(ids[0])).toBe("ECHEC");
+    const ligne = await page(id, { personne: ids[0] });
+    expect(ligne).toContain("Numéro injoignable sur WhatsApp");
+    expect(ligne).not.toContain("Échec");
+
+    await expect(marquer({ campagneId: id, destinataireId: ids[1] })).rejects.toThrow(
+      "redirection",
+    );
+    const campagne = await db.campagne.findUniqueOrThrow({ where: { id } });
+    expect(campagne.statut).toBe("TERMINEE");
+    expect(await page(id)).toContain("1\u00A0numéro injoignable sur WhatsApp.");
+    const lue = await lireCampagne(id);
+    if (!lue.ok) throw new Error("illisible");
+    expect(commandesFiche(lue.campagne).reprise).toBeNull();
+    expect(compteurs(lue.campagne).map(({ libelle }) => libelle)).not.toContain("Échecs");
+  });
+
+  it("dit qu’un autre membre a marqué avant, sur les deux boutons", async () => {
+    const { id, ids } = await envoi(2);
+    await expect(marquer({ campagneId: id, destinataireId: ids[0] })).rejects.toThrow(
+      "redirection",
+    );
+    await seConnecter(await administrateur());
+    for (const geste of [
+      () => marquer({ campagneId: id, destinataireId: ids[0] }),
+      () => signaler(id, ids[0]),
+    ]) {
+      await expect(geste()).rejects.toThrow(`redirection ${adresse(id, ids[0])}`);
+      const annonce = await consommerTemoin((await compteConnecte())!.acteur);
+      expect(annonce?.fait.detail).toBe(MESSAGES_CAMPAGNE.DEJA_MARQUE_ENVOYE);
+    }
+    expect(await statutDe(ids[0])).toBe("MARQUE_ENVOYE");
+  });
+
+  it("ne le propose pas à qui gère l’envoi sans en être l’auteur ni être habilité", async () => {
+    const auteur = await administrateur();
+    const chef = await responsable("communication-marketing");
+    const { id } = await campagneParLien(auteur.id, {
+      typeCible: "COMITE",
+      commission: "communication-marketing",
+      filtres: { type: "COMITE", selection: "COMMISSION", commission: "communication-marketing" },
+    });
+    const ids = await personnes(id, 1);
+    await seConnecter(chef);
+    const html = await page(id, { personne: ids[0] });
+    expect(html).toContain("wa.me");
+    expect(html).not.toContain('id="injoignable"');
   });
 });

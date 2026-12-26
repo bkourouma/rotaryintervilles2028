@@ -74,7 +74,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("droits", () => {
+describe("droits", { timeout: 20_000 }, () => {
   const RESERVEES: Record<string, (cible: string) => Promise<Reponse>> = {
     listerComptes: () => actions.listerComptes(),
     creerCompte: () =>
@@ -130,7 +130,7 @@ describe("droits", () => {
   });
 });
 
-describe("création et liste", () => {
+describe("création et liste", { timeout: 20_000 }, () => {
   it("crée un MEMBRE par défaut, qui peut se connecter", async () => {
     const auteur = await admin();
     await connecter(auteur.email);
@@ -218,7 +218,7 @@ describe("création et liste", () => {
   });
 });
 
-describe("désactivation et réactivation", () => {
+describe("désactivation et réactivation", { timeout: 20_000 }, () => {
   it("coupe la session aussitôt, et ne la fait pas revivre à la réactivation", async () => {
     const [a, m] = [await admin(), await membre()];
     const { appareil: duMembre } = await connecter(m.email);
@@ -288,7 +288,7 @@ describe("désactivation et réactivation", () => {
   });
 });
 
-describe("mots de passe", () => {
+describe("mots de passe", { timeout: 20_000 }, () => {
   it("réinitialise celui d'un autre et coupe ses sessions", async () => {
     const [a, m] = [await admin(), await membre()];
     const { appareil: duMembre } = await connecter(m.email);

@@ -103,6 +103,10 @@ export function modifierBrouillon(
     );
     exiger(peutGererCampagne(profil, campagne));
     exiger(peutEcrire(profil, cibleDroits(donnees.cible)));
+    // Un message pratique part sans accord et malgré un désabonnement.
+    if (campagne.categorie === "INFORMATION" && donnees.categorie === "PRATIQUE") {
+      throw new ErreurMetier(MESSAGES_CAMPAGNE.INFORMATION_VERS_PRATIQUE, "categorie");
+    }
     const { count } = await tx.campagne.updateMany({
       where: { id: campagneId, statut: "BROUILLON" },
       data: colonnes(donnees),

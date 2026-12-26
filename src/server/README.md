@@ -186,7 +186,7 @@ Entrée : `reference` (oblig., 1 à 20 car., mise en majuscules, espaces retiré
 
 - `participants` : `id`, `nom`, `prenoms`, `qualite`, `formule`, `tarifFcfa`, `tailleTshirt`, `jourArrivee`, `modeTransport`, `hebergement`, `besoinNavette`, `sortieAgroforesterie`, `apresMidiBogats`. Ni e-mail ni téléphone.
 - `paiements` : les 5 plus récents, avec `statut`, `moyen`, `referenceDeclaree`, `date`, `motifRefus`.
-- `virementRequis` (dossier et club, facultatif) : présent et `true` quand le paiement en ligne actif refuse le montant. L'écran propose alors `declarerPaiement` avec `moyen: "VIREMENT"`, si le statut est `EN_ATTENTE_PAIEMENT`. Absent sinon.
+- `virementRequis` (dossier et club, facultatif) : présent et `true` quand le paiement en ligne actif refuse le montant (aussi rendu à la création du dossier et du club). L'écran propose alors `declarerPaiement` avec `moyen: "VIREMENT"`, si le statut est `EN_ATTENTE_PAIEMENT`. Absent sinon.
 
 **Erreurs** :
 
@@ -681,12 +681,14 @@ Pages existantes, dont le contenu n'est pas décrit ici : `src/app/admin/page.ts
 
 ## 6. Variables d'environnement
 
-Source : `.env.example`, `src/server/auth/configuration.ts`, `src/server/paiement/configuration.ts`.
+Source : `.env.example`, `src/server/auth/configuration.ts`, `src/server/paiement/configuration.ts`, `src/server/courriels/smtp.ts`, `src/server/communication/`, `src/server/projet/stockage/disque.ts`, `src/app/layout.tsx`.
 
 | Nom | Rôle | Oblig. | Défaut |
 |---|---|---|---|
 | `DATABASE_URL` | Base SQLite (Prisma) | oui | `file:./dev.db` (exemple de `.env.example`) |
-| `APP_URL` | URL publique : adresses de retour et de notification CinetPay. HTTPS exigé en production. | oui si CinetPay ; non lue ailleurs dans le code lu | `http://localhost:3000` (exemple) |
+| `APP_URL` | URL publique : adresses de retour et de notification CinetPay, liens de suivi et de désabonnement des campagnes, lien vers l’espace du comité dans les courriels de rappel. HTTPS exigé en production. | oui si CinetPay ; oui pour un message d’information (liens de suivi et de désabonnement) ; non pour les rappels (sans lien) | `http://localhost:3000` (exemple) |
+| `SITE_URL` | Adresse publique du site : métadonnées, plan du site et `robots.txt`. Lue à la compilation des pages statiques. | non | vide (pas de `metadataBase`) ; `http://localhost:3000` pour `robots.txt` et le plan du site |
+| `STORAGE_DIR` | Dossier des pièces jointes de la gestion de projet, à sauvegarder avec la base. Refusé s’il est sous `public/` ou `.next/`. | non | `storage` (dossier `./storage`) |
 | `SESSION_SECRET` | Secret de signature des sessions, 32 caractères au moins. Le changer déconnecte tous les membres. | oui pour le comité | vide (espace du comité indisponible) |
 | `PAYMENT_PROVIDER` | `simulation`, `declare` ou `cinetpay` | non | vide : `simulation` en développement et test, `declare` sinon. Valeur inconnue, ou `simulation` hors développement, ou `cinetpay` mal configuré : repli avec avertissement en console. |
 | `CINETPAY_API_KEY` | Identifiant marchand CinetPay | oui si `cinetpay` | vide |
@@ -694,6 +696,19 @@ Source : `.env.example`, `src/server/auth/configuration.ts`, `src/server/paiemen
 | `CINETPAY_ENVIRONNEMENT` | `sandbox` ou `production` | non | `sandbox`. `sandbox` refusé si `NODE_ENV=production` ; clé `sk_test_` refusée en `production`. |
 | `CINETPAY_ACCEPTER_SANS_MONTANT` | `oui` : accepter un succès sans montant communiqué | non | `non` |
 | `CRON_SECRET` | Jeton des routes planifiées (`/api/planificateur`, `/api/communication/file`, `/api/projet/rappels`, `/api/sponsors/rappels`) : 32 caractères au moins, sinon ces routes refusent tout (401). | oui pour les routes planifiées | vide : routes refusées |
+| `SMTP_HOST` | Serveur d’envoi des courriels. Avec `SMTP_FROM`, active l’envoi SMTP ; sans l’un des deux, aucun courriel n’est envoyé (console seulement). | non | vide |
+| `SMTP_PORT` | Port du serveur : 465 en TLS implicite, sinon STARTTLS. | non | `587` ; valeur invalide : `587` |
+| `SMTP_USER` | Identifiant du compte d’envoi. | non | vide |
+| `SMTP_PASSWORD` | Mot de passe du compte d’envoi. | non | vide |
+| `SMTP_FROM` | Expéditeur affiché, par exemple `Nom affiché <adresse@example.org>`. | oui avec `SMTP_HOST` | vide |
+| `DESABONNEMENT_SECRET` | Secret de signature des liens de désabonnement, 32 caractères au moins. À renseigner avant le premier envoi, puis ne plus le changer. | non (recommandé) | vide ou trop court : clé dérivée de `SESSION_SECRET` |
+| `COMMUNICATION_TAILLE_LOT` | Nombre de messages traités à chaque passage de la file d’envoi, borné entre 1 et 100. Valeur non entière : valeur par défaut. | non | `20` |
+| `WHATSAPP_PROVIDER` | `meta` active l’envoi automatique par l’API Cloud de Meta (adaptateur non testé avec un compte réel). Vide : seul l’envoi par lien, depuis le WhatsApp d’un membre du comité, est proposé. | non | vide (désactivé) |
+| `WHATSAPP_TOKEN` | Jeton d’un utilisateur système Meta Business, pour l’envoi automatique. | oui si `meta` | vide : envoi automatique désactivé |
+| `WHATSAPP_PHONE_NUMBER_ID` | Identifiant du numéro d’envoi (chiffres uniquement), pas le numéro lui-même. | oui si `meta` | vide : envoi automatique désactivé |
+| `WHATSAPP_APP_SECRET` | Clé secrète de l’application Meta, qui authentifie les statuts de livraison reçus sur `/api/communication/whatsapp`. | non ; oui pour les statuts de livraison | vide : tous les statuts sont refusés |
+| `WHATSAPP_VERIFY_TOKEN` | Jeton choisi par le comité, à recopier chez Meta lors de l’abonnement du webhook. 32 caractères au moins. | oui pour l’abonnement du webhook | vide ou trop court : enregistrement refusé |
+| `WHATSAPP_API_VERSION` | Version de l’API Meta, au format `vN.N`. | non | `v27.0` ; format invalide : envoi automatique désactivé |
 | `NODE_ENV` | Lu par le code : simulation seulement en `development` ou `test` ; en `production`, HTTPS exigé et sandbox interdit | fourni par l'environnement d'exécution, absent de `.env.example` | — |
 
 ---
@@ -826,6 +841,9 @@ Avec `curl -f`, le corps d'un 500 n'est pas affiché ; préférer `--fail-with-b
 | Relances sponsors | sans doublon (une notification par porteur, échange et date) | toutes les relances dues |
 | Rappels du projet | sans doublon ; chaque appel retente les courriels en échec (5 tentatives au plus, puis abandon) | 100 courriels tentés, arrêt après 3 échecs d'affilée |
 | File de la communication | au plus un envoi par destinataire, même avec deux appels simultanés ; reprises après 5 puis 30 minutes (3 tentatives) | un lot : `COMMUNICATION_TAILLE_LOT` (20 par défaut, 100 au plus) |
+
+Les échecs remis en file par `reprendreEchecsCampagne` sont traités au passage suivant du
+planificateur (`POST /api/planificateur`, ou la route de la file seule), par lots.
 
 Ne pas appeler `/api/planificateur` toutes les quelques minutes : les 5 tentatives d'un
 rappel seraient épuisées pendant une courte panne SMTP. Les routes `/api/projet/rappels` et

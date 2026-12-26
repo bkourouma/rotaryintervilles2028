@@ -20,6 +20,12 @@ export const MESSAGES_CAMPAGNE = {
   REPRISE_IMPOSSIBLE: "Les échecs de cette campagne ne peuvent pas être repris.",
   PAS_PAR_LIEN: "Cette campagne n’est pas envoyée par lien WhatsApp.",
   NON_A_ENVOYER: "Ce message n’est plus à envoyer.",
+  APERCU_PERIME:
+    "Les destinataires ou le texte ont changé depuis l’aperçu. Vérifiez l’aperçu avant de confirmer.",
+  INFORMATION_VERS_PRATIQUE:
+    "Une campagne d’information ne peut pas devenir un message pratique. Créez une nouvelle campagne.",
+  DEJA_MARQUE_ENVOYE: "Déjà marqué comme envoyé par un autre membre.",
+  DEJA_INJOIGNABLE: "Ce numéro a déjà été marqué injoignable sur WhatsApp.",
   DESABONNE: "Cette personne s’est désabonnée\u00A0: le message ne doit plus lui être envoyé.",
   COMPTE_DESACTIVE:
     "Le compte de cette personne est désactivé\u00A0: le message ne doit plus lui être envoyé.",

@@ -284,7 +284,11 @@ async function Destinataires({
     },
     ...STATUTS_DESTINATAIRE.filter((statut) => campagne.parStatut[statut]).map((statut) => ({
       statut,
-      libelle: LIBELLES_STATUT_DESTINATAIRE[statut],
+      // Par lien, seul un numéro injoignable met une ligne en échec.
+      libelle:
+        statut === "ECHEC" && campagne.modeWhatsApp === "LIEN"
+          ? "Numéros injoignables"
+          : LIBELLES_STATUT_DESTINATAIRE[statut],
       nombre: campagne.parStatut[statut],
     })),
   ];
@@ -318,7 +322,7 @@ async function Destinataires({
             {liste.elements.map((ligne) => (
               <li key={ligne.id} className={styles.ligne}>
                 <h3>{ligne.nomAffiche}</h3>
-                <StatutDeLigne statut={ligne.statut} />
+                <StatutDeLigne statut={ligne.statut} erreur={ligne.erreur} />
                 {campagne.canal === "EMAIL" && ligne.email ? (
                   <LienCourriel adresse={ligne.email} />
                 ) : null}

@@ -252,6 +252,11 @@ async function enregistrer(saisie: Saisie, campagneId: string | undefined): Prom
   if (!resultat.ok) {
     exigerSession(resultat);
     if (campagneId && (await plusUnBrouillon(campagneId))) return versLaFiche(campagneId);
+    // Passé en information ailleurs, à l’instant : même écran que la règle ci-dessus.
+    if (campagneId && resultat.erreurs.categorie) {
+      const enInformation: Saisie = { ...saisie, categorie: ["INFORMATION"] };
+      return { ...refuser(1, enInformation, resultat.erreurs), informationSeule: true };
+    }
     return { ...refuser(3, saisie, resultat.erreurs), audience };
   }
   // Le brouillon entre dans l’adresse : la page se recharge et se retrouve sans rien perdre.
@@ -362,7 +367,11 @@ export async function traiterEtape(
   const dite = informationSeule
     ? suite.note?.replace(RESTE_EN_INFORMATION, RESTE_APRES_ENREGISTREMENT)
     : suite.note;
-  return suivre({ ...suite, informationSeule, note: reunir(note, dite) });
+  return suivre({
+    ...suite,
+    informationSeule: informationSeule || suite.informationSeule,
+    note: reunir(note, dite),
+  });
 }
 
 async function traiterSaisie(

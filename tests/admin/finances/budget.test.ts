@@ -16,9 +16,10 @@ import {
 } from "@/components/admin/finances/budget/importation";
 import { lireCsv } from "@/server/projet/budget/csv";
 
-const montants = (prevuFcfa: number, engageFcfa: number) => ({
+const montants = (prevuFcfa: number, engageFcfa: number, payeFcfa = engageFcfa) => ({
   prevuFcfa,
   engageFcfa,
+  payeFcfa,
 });
 
 describe("commissions avec et sans budget", () => {
@@ -41,6 +42,11 @@ describe("exécution et dépassement", () => {
     expect(tauxExecution(montants(1000, 1000))).toBe(100);
     expect(tauxExecution(montants(1000, 1001))).toBe(101);
     expect(tauxExecution(montants(0, 0))).toBeNull();
+  });
+
+  it("dit le taux d’exécution payé sur prévu, pas engagé sur prévu", () => {
+    expect(libelleExecution(montants(1000, 900, 250))).toBe("Taux d’exécution\u00A0: 25\u00A0%");
+    expect(largeurBarre(montants(1000, 900, 250))).toBe(25);
   });
 
   it("mesure le dépassement, y compris sans montant prévu", () => {

@@ -1,6 +1,6 @@
 import styles from "./Fiche.module.css";
 
-/** Logo sur une plaque blanche, comme sur le site public : ni recoloré, ni déformé. */
+/** Logo sur une plaque blanche : ni recoloré, ni déformé. Le site assombrit la plaque d’un logo très clair. */
 export function PlaqueLogo({ src, alt }: { src: string | null; alt: string }) {
   return (
     <span className={styles.plaque}>

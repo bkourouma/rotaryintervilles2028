@@ -18,6 +18,7 @@ import {
   totalTresorerie,
 } from "@/components/admin/finances/tresorerie/logique";
 import { etatDepenseSituation } from "@/components/admin/finances/tresorerie/situation";
+import { LIBELLES_ETAT_DEPENSE } from "@/components/admin/finances/etat";
 import {
   lireSituationCommissions,
   lireTresorerie,
@@ -108,6 +109,11 @@ describe("situation par commission", () => {
     expect(etatDepenseSituation({ annulee: true, statut: "PAYEE", validee: true })).toBe("annulee");
     expect(etatDepenseSituation({ annulee: false, statut: "ENGAGEE", validee: false })).toBe(
       "attente",
+    );
+    const seconde = { annulee: false, statut: "ENGAGEE", validee: false, administrateurRequis: true } as const;
+    expect(etatDepenseSituation(seconde)).toBe("seconde");
+    expect(LIBELLES_ETAT_DEPENSE.seconde).toBe(
+      "En attente de la seconde approbation (administrateur)",
     );
   });
 

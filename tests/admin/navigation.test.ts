@@ -127,7 +127,8 @@ describe.each(["MEMBRE", "ADMINISTRATEUR"] as const)("surlignage, %s", (role) =>
 
   it.each(ROUTES)("marque une seule entrée sur %s", (route) => {
     // Seule justification : la page réservée, dont le membre n’a pas l’entrée.
-    const attendu = role === "MEMBRE" && route === "/admin/comptes" ? 0 : 1;
+    const reservee = route === "/admin/comptes" || route === "/admin/partenariats";
+    const attendu = role === "MEMBRE" && reservee ? 0 : 1;
     const marquees = courantes(route);
     expect(marquees).toHaveLength(attendu);
     for (const { href, etat } of marquees) expect(etat).toBe(href === route ? "page" : "true");
@@ -157,5 +158,22 @@ describe("liens envoyés au navigateur", () => {
     expect(navigationPour("ADMINISTRATEUR", entrees).secondaires[0].couvertes).toEqual([
       "/admin/a/b",
     ]);
+  });
+});
+
+describe("demandes de partenariat", () => {
+  const liens = (role: "MEMBRE" | "ADMINISTRATEUR", sponsoring: boolean) =>
+    adresses(
+      navigationPour(role, ENTREES, { sponsoring }).groupes.flatMap((groupe) => groupe.liens),
+    );
+
+  it("réserve « Partenariats » aux administrateurs et aux habilités « sponsoring »", () => {
+    expect(liens("MEMBRE", false)).not.toContain("/admin/partenariats");
+    expect(liens("MEMBRE", true)).toContain("/admin/partenariats");
+    expect(liens("ADMINISTRATEUR", false)).toContain("/admin/partenariats");
+  });
+
+  it("reste masqué quand la mise en page n’a rien posé", () => {
+    expect(JSON.stringify(navigationPour("MEMBRE"))).not.toContain("/admin/partenariats");
   });
 });

@@ -148,7 +148,9 @@ describe("navigation selon le rôle", () => {
     expect(estAdministrateur(compte("MEMBRE"))).toBe(false);
     expect(adresses("ADMINISTRATEUR")).toContain("/admin/comptes");
     expect(adresses("MEMBRE")).not.toContain("/admin/comptes");
-    expect(adresses("MEMBRE")).toHaveLength(adresses("ADMINISTRATEUR").length - 1);
+    expect(adresses("MEMBRE")).toHaveLength(adresses("ADMINISTRATEUR").length - 2);
+    // Sans habilitation « sponsoring », les demandes de partenariat aussi sont retirées.
+    expect(adresses("MEMBRE")).not.toContain("/admin/partenariats");
   });
 
   it("n’écrit pas le lien des comptes dans la page d’un membre", () => {

@@ -47,3 +47,13 @@ export async function marquerEnvoye(destinataireId: unknown): Promise<Resultat> 
     "destinataireId",
   );
 }
+
+/** WhatsApp par lien : clôt la ligne, `ECHEC` avec `erreur` = `NUMERO_INJOIGNABLE`. */
+export async function signalerNumeroInjoignable(destinataireId: unknown): Promise<Resultat> {
+  return ecritureProjet(
+    destinataireIdSchema,
+    destinataireId,
+    liens.signalerInjoignable,
+    "destinataireId",
+  );
+}

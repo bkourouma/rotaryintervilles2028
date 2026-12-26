@@ -14,9 +14,13 @@ import { dossier, participant } from "../helpers/base";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { creerDossier } from "@/server/actions/inscription";
+import { apercuAudience } from "@/server/communication/actions/audiences";
 import * as envois from "@/server/communication/actions/envois";
 import * as campagnes from "@/server/communication/actions/campagnes";
 import { reinitialiserDebitEssais } from "@/server/communication/campagnes/essai";
+import { empreinteEnvoi } from "@/server/communication/campagnes/empreinte";
+import { MESSAGES_CAMPAGNE } from "@/server/communication/campagnes/messages";
+import { NUMERO_INJOIGNABLE } from "@/server/communication/constantes";
 import { definirWhatsApp } from "@/server/communication/whatsapp";
 import { definirMailer, mailerConsole, type Courriel } from "@/server/courriels";
 import { db } from "@/server/db";
@@ -238,6 +242,75 @@ describe("brouillons et lancement", () => {
     expect(JSON.stringify(journal)).not.toContain("@");
   });
 
+  describe("empreinte de l'aperçu", () => {
+    const apercu = async () => {
+      const { canal, categorie, objet, corps, cible } = brouillon();
+      const resultat = await apercuAudience({ canal, categorie, objet, corps, cible });
+      if (!resultat.ok) throw new Error(JSON.stringify(resultat.erreurs));
+      return resultat.empreinte!;
+    };
+    const PERIME = { ok: false, erreurs: { _global: [MESSAGES_CAMPAGNE.APERCU_PERIME] } };
+
+    it("lance quand rien n'a changé", async () => {
+      await connecterAdmin();
+      const id = await creer();
+      const empreinte = await apercu();
+      await expect(envois.lancerCampagne({ campagneId: id, empreinte })).resolves.toMatchObject({
+        ok: true,
+        destinataires: 1,
+      });
+    });
+
+    it.each([undefined, "2099-01-01T00:00:00Z"])(
+      "refuse sans rien écrire si les destinataires ou le texte ont changé (%s)",
+      async (planifieeLe) => {
+        await connecterAdmin();
+        const id = await creer();
+        const empreinte = await apercu();
+        await compte();
+        await expect(
+          envois.lancerCampagne({ campagneId: id, empreinte, planifieeLe }),
+        ).resolves.toEqual(PERIME);
+        const neuve = await apercu();
+        await db.campagne.update({ where: { id }, data: { corps: "Autre texte." } });
+        await expect(
+          envois.lancerCampagne({ campagneId: id, empreinte: neuve, planifieeLe }),
+        ).resolves.toEqual(PERIME);
+        expect(await statutDe(id)).toBe("BROUILLON");
+        expect(await db.destinataireCampagne.count()).toBe(0);
+        expect(envoyes).toHaveLength(0);
+      },
+    );
+
+    it("tient compte des destinataires au-delà du centième", () => {
+      const contenu = { canal: "EMAIL", categorie: "PRATIQUE", objet: "O", corps: "C" } as const;
+      const cles = Array.from({ length: 101 }, (_, i) => `d${i}@example.test`);
+      expect(empreinteEnvoi(contenu, cles)).not.toBe(empreinteEnvoi(contenu, cles.slice(0, 100)));
+      expect(empreinteEnvoi(contenu, cles)).toBe(empreinteEnvoi(contenu, [...cles].reverse()));
+    });
+  });
+
+  it("refuse de passer une information enregistrée en message pratique", async () => {
+    await connecterAdmin();
+    const campagneId = await creer({ categorie: "INFORMATION", cible: INSCRITS });
+    await expect(
+      campagnes.modifierCampagne({ campagneId, ...brouillon({ cible: INSCRITS }) }),
+    ).resolves.toEqual({
+      ok: false,
+      erreurs: { categorie: [MESSAGES_CAMPAGNE.INFORMATION_VERS_PRATIQUE] },
+    });
+    expect((await db.campagne.findUniqueOrThrow({ where: { id: campagneId } })).categorie).toBe(
+      "INFORMATION",
+    );
+  });
+
+  it("compte la longueur du texte après conversion des retours à la ligne", async () => {
+    await connecterAdmin();
+    await creer({ corps: "a\r\n".repeat(1999) + "ab" });
+    const [{ corps }] = await db.campagne.findMany();
+    expect(corps).toHaveLength(4000);
+  });
+
   it("planifie dans le futur seulement, sans figer", async () => {
     await connecterAdmin();
     const id = await creer();
@@ -293,6 +366,66 @@ describe("WhatsApp par lien", () => {
     const [ligne] = await lignesDe(id);
     return { admin, id, ligne };
   }
+
+  it("prévient le second membre et ne réécrit rien", async () => {
+    const admin = await connecterAdmin();
+    await avecAccord();
+    const id = await creer({ canal: "WHATSAPP", cible: INSCRITS });
+    await envois.lancerCampagne({ campagneId: id });
+    const [{ id: ligne }] = await lignesDe(id);
+    await envois.marquerEnvoye(ligne);
+    const premiere = await db.destinataireCampagne.findUniqueOrThrow({ where: { id: ligne } });
+    await seConnecter(await habilite());
+    const refus = { ok: false, erreurs: { _global: [MESSAGES_CAMPAGNE.DEJA_MARQUE_ENVOYE] } };
+    await expect(envois.marquerEnvoye(ligne)).resolves.toEqual(refus);
+    await expect(envois.signalerNumeroInjoignable(ligne)).resolves.toEqual(refus);
+    expect((await lignesDe(id)).find((l) => l.id === ligne)).toEqual(premiere);
+    expect(premiere.marqueParId).toBe(admin.id);
+  });
+
+  it("clôt un numéro injoignable, sans reprise possible, et termine la campagne", async () => {
+    const { admin, id, ligne } = await preparer();
+    await expect(envois.signalerNumeroInjoignable(ligne.id)).resolves.toEqual({ ok: true });
+    await expect(envois.signalerNumeroInjoignable(ligne.id)).resolves.toEqual({ ok: true });
+    expect((await lignesDe(id))[0]).toMatchObject({
+      statut: "ECHEC",
+      erreur: NUMERO_INJOIGNABLE,
+      marqueParId: admin.id,
+      envoyeLe: null,
+    });
+    expect(await statutDe(id)).toBe("TERMINEE");
+    await expect(envois.marquerEnvoye(ligne.id)).resolves.toEqual({
+      ok: false,
+      erreurs: { _global: [MESSAGES_CAMPAGNE.DEJA_INJOIGNABLE] },
+    });
+    await expect(envois.reprendreEchecsCampagne({ campagneId: id })).resolves.toEqual({
+      ok: true,
+      repris: 0,
+    });
+    expect(await statutDe(id)).toBe("TERMINEE");
+  });
+
+  it("réserve le signalement aux administrateurs, habilités et à l'auteur", async () => {
+    const { ligne } = await preparer();
+    await seConnecter(await sansCommission());
+    await expect(envois.signalerNumeroInjoignable(ligne.id)).resolves.toMatchObject({ ok: false });
+    expect((await db.destinataireCampagne.findUniqueOrThrow({ where: { id: ligne.id } })).statut)
+      .toBe("A_ENVOYER");
+  });
+
+  it("écarte avec son motif une ligne dont une variable manque", async () => {
+    const { id, ligne } = await preparer();
+    await db.destinataireCampagne.update({
+      where: { id: ligne.id },
+      data: { variables: { ...(ligne.variables as object), prenom: null } },
+    });
+    await expect(envois.produireLienWhatsApp(ligne.id)).resolves.toMatchObject({ ok: false });
+    expect((await lignesDe(id))[0]).toMatchObject({
+      statut: "ECARTE",
+      motifEcart: "DONNEE_MANQUANTE",
+    });
+    expect(await statutDe(id)).toBe("TERMINEE");
+  });
 
   it("produit le lien à la demande puis marque une seule fois", async () => {
     const { admin, id, ligne } = await preparer({ corps: "Réunion & été {{prenom}}" });

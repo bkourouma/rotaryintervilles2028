@@ -34,7 +34,7 @@ communication ne la donne pas.
 
 | Fichier › fonction | Entrée | Succès |
 | --- | --- | --- |
-| `audiences` › `apercuAudience` | `{ cible, canal, categorie, objet?, corps? }` | `{ nombreDestinataires, nombreEcartes, ecartesParMotif, echantillon: { cle, nomAffiche }[] }` (100 au plus) |
+| `audiences` › `apercuAudience` | `{ cible, canal, categorie, objet?, corps? }` | `{ nombreDestinataires, nombreEcartes, ecartesParMotif, echantillon: { cle, nomAffiche }[], empreinte? }` (échantillon : 100 au plus) |
 | `audiences` › `apercuMessage` | `{ cible, canal, categorie, objet?, corps, destinataire? }` | `{ destinataire, rendu }` |
 | `modeles` › `listerModeles()` | | `{ modeles: Modele[] }` (installe les modèles fournis à la première lecture) |
 | `modeles` › `lireModele` | `id` | `{ modele }` |
@@ -48,11 +48,12 @@ communication ne la donne pas.
 | `campagnes` › `lireCampagne` | `campagneId` | `{ campagne: DetailCampagne }` (statistiques, `droits: { gerer, voirDestinataires, exporter }`) |
 | `campagnes` › `listerDestinatairesCampagne` | `{ campagneId, statut?, motifEcart?, page?, parPage? }` | `Page<LigneDestinataire>` |
 | `envois` › `envoyerEssaiCampagne` | `campagneId` | `{ lien }` : lien wa.me (WhatsApp par lien), sinon `null` (envoyé) |
-| `envois` › `lancerCampagne` | `{ campagneId, planifieeLe? }` (date future) | `{ statut, destinataires, ecartes }` |
+| `envois` › `lancerCampagne` | `{ campagneId, planifieeLe?, empreinte? }` (date future) | `{ statut, destinataires, ecartes }` |
 | `envois` › `annulerCampagne` | `{ campagneId, motif? }` | |
 | `envois` › `reprendreEchecsCampagne` | `{ campagneId, inclureIssuesInconnues? }` | `{ repris }` |
 | `envois` › `produireLienWhatsApp` | `destinataireId` | `{ lien }` |
 | `envois` › `marquerEnvoye` | `destinataireId` | |
+| `envois` › `signalerNumeroInjoignable` | `destinataireId` | |
 | `desinscriptions` › `listerDesinscriptions` | `{ page?, parPage? }` | `Page<{ email, telephone, desabonneLe }>` : une adresse OU un numéro par ligne, l'autre est `null` |
 | `desinscriptions` › `desabonnerContact` | `{ contact }` : une adresse ou un numéro | |
 | `desinscriptions` › `retablirContact` | `{ contact, motif }` | |
@@ -60,8 +61,25 @@ communication ne la donne pas.
 | `habilitations` › `listerHabilitesCommunication()` | | `{ comptes }` |
 | `desabonnement` › `seDesabonner` (**publique**) | `jeton` | `{ message }`, le même pour tout jeton |
 
+- `empreinte` : celle qu'`apercuAudience` a rendue pour le texte et la cible de la campagne
+  (absente sans `corps`). Elle couvre le canal, la catégorie, l'objet, le corps et TOUTES les
+  clés de destinataires ; pas les valeurs des variables. Différente de l'état recalculé dans la
+  transaction : refus `_global` « Les destinataires ou le texte ont changé… », rien n'est
+  écrit. Absente : aucun contrôle. Pour une planification, le contrôle a lieu à la
+  planification seulement ; l'audience est refigée à l'échéance sans contrôle.
+- Une campagne enregistrée en `INFORMATION` ne peut plus passer `PRATIQUE`
+  (`modifierCampagne`, erreur sur `categorie`).
+- WhatsApp par lien : `signalerNumeroInjoignable` (administrateur, habilité ou auteur, parmi
+  ceux qui peuvent gérer la campagne) clôt la ligne : `statut` `ECHEC`, `erreur`
+  `NUMERO_INJOIGNABLE` (libellé `LIBELLE_NUMERO_INJOIGNABLE`, `constantes.ts`, à afficher à la
+  place de « Échec »). Aucune reprise : `reprendreEchecsCampagne` rend `repris: 0`.
+  Il n'y a pas de réservation : deux membres peuvent ouvrir la même personne ; le second est
+  prévenu au marquage (« Déjà marqué comme envoyé par un autre membre. », rien n'est réécrit).
+  Le même geste répété par le même membre reste sans effet.
+- `produireLienWhatsApp` : une ligne dont une variable manque passe `ECARTE` /
+  `DONNEE_MANQUANTE`, avec un refus.
 - Sans `modeleId`, `canal`, `categorie` et `corps` sont obligatoires. Un e-mail exige `objet`
-  (200 caractères) ; corps : 4 000. `modeWhatsApp` : `LIEN` (défaut) ou `API`.
+  (200 caractères) ; corps : 4 000, comptés après conversion des retours à la ligne. `modeWhatsApp` : `LIEN` (défaut) ou `API`.
 - `motif` d'annulation : 300 caractères. `motif` de rétablissement : obligatoire, de 3 à 300
   caractères, sans adresse ni numéro (il est conservé dans le journal). Sont aussi refusées les
   adresses déguisées (« [at] », « (.) », « arobase … point … ») et toute suite de 8 chiffres ou

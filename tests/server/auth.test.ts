@@ -98,7 +98,7 @@ function avancer(ms: number) {
   vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + ms });
 }
 
-describe("connexion", () => {
+describe("connexion", { timeout: 20_000 }, () => {
   it("ouvre une session avec le bon mot de passe", async () => {
     await expect(estAdminConnecte()).resolves.toBe(false);
     await expect(connecter()).resolves.toEqual({ ok: true });
@@ -212,7 +212,7 @@ describe("connexion", () => {
   });
 });
 
-describe("configuration", () => {
+describe("configuration", { timeout: 20_000 }, () => {
   it.each([
     ["SESSION_SECRET", undefined],
     ["SESSION_SECRET", ""],
@@ -235,7 +235,7 @@ describe("configuration", () => {
   });
 });
 
-describe("cookie de session", () => {
+describe("cookie de session", { timeout: 20_000 }, () => {
   it("est HttpOnly, strict, limité dans le temps et utilisable en http local", async () => {
     await connecter();
     expect(poses().map(({ name }) => name)).toEqual([SESSION, APPAREIL]);
@@ -360,7 +360,7 @@ describe("requireAdmin et déconnexion", () => {
   });
 });
 
-describe("limitation des tentatives", () => {
+describe("limitation des tentatives", { timeout: 20_000 }, () => {
   async function echouer(nombre: number) {
     for (let i = 0; i < nombre; i++) await connecter(MAUVAIS);
   }

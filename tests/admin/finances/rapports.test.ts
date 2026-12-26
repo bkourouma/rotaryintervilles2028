@@ -14,6 +14,7 @@ import {
   BoutonImprimer,
   EnTeteImpression,
 } from "@/components/admin/finances/rapports/Impression";
+import { espacer } from "@/components/ui/Texte.typo";
 import {
   estVide,
   groupesDepenses,
@@ -223,7 +224,7 @@ describe("page et impression", () => {
       const html = texte(
         renderToStaticMarkup(createElement(EnTeteImpression, { titre: "Titre", detail: "Détail" })),
       );
-      expect(html).toContain(evenement.nom);
+      expect(html).toContain(espacer(evenement.nom));
       expect(html).toContain("Édité le 1er\u00A0septembre 2027 à\u00A010\u00A0h\u00A005");
     } finally {
       vi.useRealTimers();

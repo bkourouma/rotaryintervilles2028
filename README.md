@@ -11,7 +11,7 @@ Site construit avec Next.js, Prisma (SQLite) et Vitest.
 
 1. Installer les dépendances : `npm install` (le client Prisma est généré au passage).
 2. Copier `.env.example` vers `.env`.
-3. Créer la base locale : `npm run db:migrate`.
+3. Créer la base locale : `npm run db:migrate` (développement uniquement ; pour la mise en ligne, voir « Mise en ligne »).
 
 ## Commandes
 
@@ -23,10 +23,23 @@ Site construit avec Next.js, Prisma (SQLite) et Vitest.
 | `npm run lint` | Vérifier le code avec ESLint |
 | `npm run typecheck` | Vérifier les types TypeScript |
 | `npm test` | Exécuter les tests (dossier `tests/`) |
-| `npm run db:migrate` | Appliquer les migrations et en créer si le schéma a changé |
+| `npm run db:migrate` | Appliquer les migrations et en créer si le schéma a changé (développement uniquement) |
 | `npm run db:generate` | Régénérer le client Prisma |
 
-Après une modification de `prisma/schema.prisma`, lancer `npm run db:migrate` puis `npm run db:generate`.
+En développement, après une modification de `prisma/schema.prisma`, lancer `npm run db:migrate` puis `npm run db:generate`.
+
+## Mise en ligne
+
+`npm run db:migrate` lance `prisma migrate dev` : il est réservé au développement et ne doit jamais être utilisé en production.
+
+1. Appliquer les migrations avant de démarrer le nouveau code : `npx prisma migrate deploy`.
+2. Démarrer l’application : `npm run build` puis `npm run start`.
+3. Stockage persistant : la base SQLite (`DATABASE_URL`) et le dossier `STORAGE_DIR` doivent être conservés hors de ce qui est remplacé à chaque déploiement. Les sauvegarder ensemble, au même moment.
+4. Premier compte administrateur : `npm run comite:creer-compte -- <email> "<nom>" administrateur`. Le mot de passe est demandé au terminal, jamais passé en argument ; `DATABASE_URL` doit être renseignée.
+5. Planificateur externe : appeler `POST /api/planificateur` avec l’en-tête `Authorization: Bearer <CRON_SECRET>`, une fois par heure. Appeler aussi `POST /api/communication/file`, avec le même en-tête, toutes les 1 à 5 minutes si des campagnes sont utilisées.
+6. Instance unique, en HTTPS : les limites de débit et le verrou de la base sont tenus en mémoire, par processus. HTTPS est exigé en production pour `APP_URL`.
+
+Le détail des routes planifiées (réponses, limites, fréquences) est dans la section « Exploitation » de `src/server/README.md`. Les variables d’environnement sont décrites dans la section « Variables d’environnement » du même fichier.
 
 ## Adresse publique
 

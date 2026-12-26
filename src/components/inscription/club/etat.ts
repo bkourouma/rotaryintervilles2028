@@ -1,5 +1,6 @@
 // Logique de l’inscription d’un club : saisie, mémoire de session, validation, envoi.
 import { appelerAction } from "@/components/inscription/commun/appel";
+import { cleDEnvoi, oublierCle } from "@/components/inscription/commun/cle";
 import {
   lireDossierCree,
   memoriserCreation,
@@ -133,7 +134,9 @@ export async function envoyerClub(
   const locales = validerClub(saisie);
   if (Object.keys(locales).length) return { type: "erreur", erreurs: locales };
 
-  const resultat = await appelerAction(() => creer(versEntree(saisie)));
+  const entree = versEntree(saisie);
+  const cleIdempotence = cleDEnvoi("club", entree);
+  const resultat = await appelerAction(() => creer({ ...entree, cleIdempotence }));
   if (!resultat.ok) {
     return { type: "erreur", erreurs: regrouperErreurs(resultat.erreurs, CHAMPS_CLUB) };
   }
@@ -144,9 +147,11 @@ export async function envoyerClub(
     email: saisie.email.trim().toLowerCase(),
     montantFcfa: resultat.montantFcfa,
     statut: resultat.statut,
+    virementRequis: resultat.virementRequis,
   };
   memoriserCreation(dossier);
   effacerSaisie();
+  oublierCle("club");
   return { type: "cree", dossier };
 }
 

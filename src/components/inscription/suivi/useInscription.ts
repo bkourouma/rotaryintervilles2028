@@ -22,6 +22,7 @@ function memoriser({ vue, email }: Consultation) {
     email,
     montantFcfa: montantDe(vue),
     statut: vue.statut,
+    virementRequis: vue.virementRequis === true,
   });
 }
 

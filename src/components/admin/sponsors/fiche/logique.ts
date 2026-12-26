@@ -101,6 +101,18 @@ export function consequenceLogo({ etape, masqueeDuSite, aUnLogo }: Affichable): 
 
 // --- Logo ---
 
+/** Mesure du serveur à l’envoi ; absente sur un logo ancien : on invite alors à vérifier. */
+export function avertissementLogo({
+  logoTresClair,
+}: {
+  logoTresClair?: boolean;
+}): string | null {
+  if (logoTresClair === false) return null;
+  return logoTresClair
+    ? "Ce logo est très clair\u00A0: sur le site, il sera posé sur une plaque sombre. Si vous avez une version foncée, envoyez-la de préférence."
+    : "S’il est invisible ou à peine lisible, remplacez-le par une version foncée ou en couleurs.";
+}
+
 /** Pourquoi ce fichier serait refusé, et quoi faire ; `null` s’il peut être envoyé. */
 export function refusLogo(nom: string, taille: number): string | null {
   const extension = /\.([a-z0-9]+)$/i.exec(nom.trim())?.[1].toLowerCase() ?? "";
@@ -248,36 +260,6 @@ export function aValiderParMoi<T extends VersementControle>(versements: readonly
 /** Tant qu’il en reste un, l’engagement ne se supprime pas et reste en numéraire. */
 export const versementsOuverts = (versements: readonly Pick<VersementLu, "etat">[]) =>
   versements.filter(({ etat }) => etat !== "ANNULE").length;
-
-/**
- * Ce que le compte a lu avant de confirmer : une différence suspend l’action, le moteur ne
- * vérifiant que l’état du versement.
- */
-export function empreinteVersement({
-  etat,
-  montantAttenduFcfa,
-  montantRecuFcfa,
-  dateReception,
-  moyen,
-  justificatifs,
-}: Pick<
-  VersementLu,
-  | "etat"
-  | "montantAttenduFcfa"
-  | "montantRecuFcfa"
-  | "dateReception"
-  | "moyen"
-  | "justificatifs"
->): string {
-  return JSON.stringify([
-    etat,
-    montantAttenduFcfa,
-    montantRecuFcfa,
-    dateReception,
-    moyen,
-    justificatifs.map(({ id }) => id),
-  ]);
-}
 
 /** Totaux du moteur, dans l’ordre de lecture. Un reste négatif se dit « trop-perçu ». */
 export function lignesTotaux({

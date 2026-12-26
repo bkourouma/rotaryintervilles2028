@@ -48,9 +48,13 @@ export function Logos({
       style={colonnes}
       aria-labelledby={nommePar}
     >
-      {sponsors.map(({ nom, logo, siteWeb }, rang) => {
+      {sponsors.map(({ nom, logo, siteWeb, logoTresClair }, rang) => {
         const plaque = (
-          <span className={styles.plaque}>
+          <span
+            className={
+              logoTresClair === true ? `${styles.plaque} ${styles.plaqueSombre}` : styles.plaque
+            }
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logo.src}

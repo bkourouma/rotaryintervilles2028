@@ -2,8 +2,7 @@
 import { db } from "@/server/db";
 import { trouverCible } from "@/server/inscriptions/cible";
 import { ErreurMetier } from "@/server/inscriptions/executer";
-import { choisirPrestataire } from "@/server/paiement/configuration";
-import { refuseEnLigne } from "@/server/paiement/plafond";
+import { indicationVirement } from "@/server/inscriptions/virement";
 import type {
   CodeFormule,
   Hebergement,
@@ -94,11 +93,6 @@ function vuesPaiements(
   paiements: (Omit<VuePaiement, "date"> & { createdAt: Date })[],
 ): VuePaiement[] {
   return paiements.map(({ createdAt, ...p }) => ({ ...p, date: createdAt }));
-}
-
-/** Champ absent quand le paiement en ligne n'oppose rien. */
-function indicationVirement(montantFcfa: number): { virementRequis?: true } {
-  return refuseEnLigne(choisirPrestataire(), montantFcfa) ? { virementRequis: true } : {};
 }
 
 export async function consulterInscription({
