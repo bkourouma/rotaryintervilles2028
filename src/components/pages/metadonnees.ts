@@ -7,6 +7,19 @@ export const titreSite = "45e Intervilles Rotary · Daloa 2028";
 export const descriptionSite = `${evenement.nom}, à Daloa, en février 2028. ${evenement.signature}.`;
 
 /**
+ * Image de l’aperçu de partage : un fichier public, en JPEG non progressif, servi avec sa taille.
+ * Les lecteurs d’aperçus les plus stricts (WhatsApp) s’en accommodent mieux que d’une image
+ * générée par une route.
+ */
+export const imagePartage = {
+  url: "/partage/intervilles-daloa-2028.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: `${evenement.nom}, Daloa, février 2028. ${evenement.signature}`,
+};
+
+/**
  * Métadonnées de l’accueil : celles de la racine, plus l’adresse de la page. Sans `og:url`,
  * WhatsApp n’affiche ni le titre ni l’image de l’aperçu de partage.
  */
@@ -20,7 +33,7 @@ export const metadonneesAccueil: Metadata = {
     description: descriptionSite,
     url: "/",
     // Un `openGraph` de page remplace celui de la racine : l’image est redonnée ici.
-    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }],
+    images: [imagePartage],
   },
 };
 
@@ -47,7 +60,7 @@ export function metadonneesPage({
       description,
       url: chemin,
       // Un `openGraph` de page remplace celui de la racine : l’image est redonnée ici.
-      images: [{ url: "/opengraph-image.jpg" }],
+      images: [imagePartage],
     },
   };
 }

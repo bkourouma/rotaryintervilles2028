@@ -2,7 +2,11 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
 
-import { descriptionSite as description, titreSite as titre } from "@/components/pages/metadonnees";
+import {
+  descriptionSite as description,
+  imagePartage,
+  titreSite as titre,
+} from "@/components/pages/metadonnees";
 import { evenement } from "@/content/evenement";
 
 import "@/styles/tokens.css";
@@ -60,6 +64,7 @@ export const metadata: Metadata = {
     siteName: evenement.nomCourt,
     title: titre,
     description,
+    images: [imagePartage],
   },
   twitter: { card: "summary_large_image" },
 };
