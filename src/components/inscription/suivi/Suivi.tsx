@@ -7,7 +7,7 @@ import { lireDossierMemorise, oublierDossier } from "@/components/inscription/co
 import { SansScript } from "@/components/inscription/commun/SansScript";
 import { ReferenceTete, Tete } from "@/components/inscription/commun/Tete";
 import { BlocPaiement } from "@/components/inscription/paiement/BlocPaiement";
-import { reglementPossible, type ModePaiement } from "@/components/inscription/paiement/mode";
+import { modeSelonMontant, reglementPossible, type ModePaiement } from "@/components/inscription/paiement/mode";
 import { Capsule } from "@/components/ui/Capsule";
 import { ListeFaits } from "@/components/ui/ListeFaits";
 import { Texte } from "@/components/ui/Texte";
@@ -179,13 +179,17 @@ export function Suivi({ mode }: { mode: ModePaiement }) {
           <Statut
             statut={vue.statut}
             etat={etat}
-            suite={texteSituation(etat, reglementPossible(mode)).suite}
+            suite={
+              texteSituation(etat, reglementPossible(modeSelonMontant(mode, vue.virementRequis)))
+                .suite
+            }
             motif={etat ? motifEchec(etat, vue.paiements) : null}
           />
           {aPayer ? (
             <BlocPaiement
               key={`paiement-${vue.reference}`}
               mode={mode}
+              virementRequis={vue.virementRequis}
               auSuivi
               genre={vue.genre}
               reference={vue.reference}
@@ -232,9 +236,11 @@ export function Suivi({ mode }: { mode: ModePaiement }) {
               key={`participants-${vue.reference}`}
               vue={vue}
               email={consultation.email}
-              onChangement={(id, formule, total) =>
-                remplacer(appliquerFormule(vue, id, formule, total))
-              }
+              onChangement={(id, formule, total) => {
+                remplacer(appliquerFormule(vue, id, formule, total));
+                // Le nouveau total peut changer le moyen de règlement : relu au serveur.
+                void consulter(consultation);
+              }}
             />
           ) : null}
 

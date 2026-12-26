@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
 
 import { appelerAction } from "@/components/inscription/commun/appel";
 import { BarreActions } from "@/components/inscription/commun/BarreActions";
+import { cleDEnvoi, oublierCle } from "@/components/inscription/commun/cle";
 import { focaliserPremiereErreur } from "@/components/inscription/commun/champs";
 import { ErreurGenerale } from "@/components/inscription/commun/ErreurGenerale";
 import {
@@ -216,7 +217,8 @@ export function ParcoursActif({ mode }: { mode: ModePaiement }) {
     setErreurs({});
     setAnnonce("Enregistrement de votre inscription…");
     const entree = versEntree(saisie);
-    const resultat = await appelerAction(() => creerDossier(entree));
+    const cleIdempotence = cleDEnvoi("dossier", entree);
+    const resultat = await appelerAction(() => creerDossier({ ...entree, cleIdempotence }));
     verrou.rendre();
     setEnCours(false);
     if (!resultat.ok) {
@@ -233,6 +235,7 @@ export function ParcoursActif({ mode }: { mode: ModePaiement }) {
     // Écrit tout de suite : la référence est gardée même si la page a été quittée.
     memoriserCreation(cree);
     effacerParcours();
+    oublierCle("dossier");
     setDossier(cree);
     agir({ type: "reinitialiser" });
     setErreurs({});

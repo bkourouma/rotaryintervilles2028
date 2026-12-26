@@ -9,7 +9,7 @@ import { SansScript } from "@/components/inscription/commun/SansScript";
 import { ReferenceTete, Tete } from "@/components/inscription/commun/Tete";
 import { BlocPaiement } from "@/components/inscription/paiement/BlocPaiement";
 import { Confirmation } from "@/components/inscription/paiement/Confirmation";
-import { reglementPossible, type ModePaiement } from "@/components/inscription/paiement/mode";
+import { modeSelonMontant, reglementPossible, type ModePaiement } from "@/components/inscription/paiement/mode";
 import { Capsule } from "@/components/ui/Capsule";
 import { ListeFaits } from "@/components/ui/ListeFaits";
 import { Texte } from "@/components/ui/Texte";
@@ -127,7 +127,7 @@ export function Retour({
   }
 
   const motif = motifEchec(etat, vue.paiements);
-  const reglement = reglementPossible(mode);
+  const reglement = reglementPossible(modeSelonMontant(mode, vue.virementRequis));
   return (
     <div ref={racine} className={styles.page}>
       {/* Le titre dit le statut : la suite n’a pas à le répéter. */}
@@ -142,6 +142,7 @@ export function Retour({
       {vue.statut === "EN_ATTENTE_PAIEMENT" ? (
         <BlocPaiement
           mode={mode}
+          virementRequis={vue.virementRequis}
           genre={vue.genre}
           reference={vue.reference}
           email={consultation.email}
