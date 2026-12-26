@@ -118,6 +118,40 @@
   }
 }
 
+/* Écran bas pour sa largeur (375 × 553, p. ex.) : le resserrement ne suffit plus. « S’inscrire »
+   prend la place de la première capsule de lieu, et les lieux descendent dessous. */
+@media (max-width: 37.4375rem) and (min-aspect-ratio: 3/5) {
+  .scene {
+    --decalage: calc(64 * var(--u) + 0.75rem);
+
+    height: calc(704 * var(--u) - 0.88 * var(--manque) + var(--decalage));
+  }
+  .actions {
+    top: calc(426 * var(--u) - 0.53 * var(--manque));
+  }
+  .hotel {
+    top: calc(426 * var(--u) - 0.53 * var(--manque) + var(--decalage));
+  }
+  .plage {
+    top: calc(484 * var(--u) - 0.564 * var(--manque) + var(--decalage));
+  }
+  .village {
+    top: calc(579 * var(--u) - 0.845 * var(--manque) + var(--decalage));
+  }
+}
+
+/* Les deux capsules y sont l’une sous l’autre : les lieux descendent d’autant. */
+@media (max-width: 22.375rem) and (min-aspect-ratio: 3/5) {
+  .scene {
+    --decalage: 8rem;
+
+    margin-bottom: 0;
+  }
+  .actions {
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 37.5rem) {
   .scene {
     --u: calc(100vw / 768);

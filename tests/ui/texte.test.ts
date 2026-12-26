@@ -22,14 +22,36 @@ describe("espacer", () => {
     );
   });
 
+  it("garde une insécable après un ordinal comme 45e", () => {
+    expect(espacer("la 45e Réunion")).toBe("la 45e\u00A0Réunion");
+  });
+
   it("met une espace fine devant les points doubles", () => {
     expect(espacer("Qui ? Vous !")).toBe("Qui\u202F? Vous\u202F!");
+  });
+
+  it("n’ajoute pas d’espace après « ni avant » quand une insécable est déjà là", () => {
+    expect(espacer("«\u00A0Cité\u00A0»")).toBe("«\u00A0Cité\u00A0»");
+    expect(espacer("«\u202FCité\u202F»")).toBe("«\u202FCité\u202F»");
+    expect(espacer("«\u00A0\u00A0»")).toBe("«\u00A0»");
+  });
+
+  it("n’ajoute pas d’espace devant les points doubles quand une insécable est déjà là", () => {
+    expect(espacer("Qui\u00A0? Vous\u202F!")).toBe("Qui\u00A0? Vous\u202F!");
+    expect(espacer("Vraiment\u00A0: oui\u202F; non\u202F!")).toBe("Vraiment\u00A0: oui\u202F; non\u202F!");
+  });
+
+  it("pose l’espace insécable devant « : » et l’espace fine devant ; ! ? sans double", () => {
+    expect(espacer("Vraiment : oui ; non !")).toBe("Vraiment\u00A0: oui\u202F; non\u202F!");
+    expect(espacer("« Cité » : 70\u00A0000 FCFA")).toBe(
+      "«\u00A0Cité\u00A0»\u00A0: 70\u00A0000\u00A0FCFA",
+    );
   });
 });
 
 describe("typographier", () => {
   it("met l’ordinal en exposant", () => {
-    expect(lire(typographier("45e Réunion"))).toBe("45[e] Réunion");
+    expect(lire(typographier("45e Réunion"))).toBe("45[e]\u00A0Réunion");
   });
 
   it("laisse les mots intacts", () => {

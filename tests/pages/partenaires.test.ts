@@ -79,6 +79,32 @@ describe("disposition des logos", () => {
   });
 });
 
+describe("plaque des logos", () => {
+  // Une plaque par logo : son attribut class n’a une classe de plus que si le logo est très clair.
+  const classesPlaques = (html: string) =>
+    [...html.matchAll(/<span class="([^"]*)"><img /g)].map(([, classes]) => classes.split(" "));
+
+  it("garde la plaque blanche sans champ ou avec false", () => {
+    const sansChamp = classesPlaques(rendre([{ format: null, sponsors: [sponsor(1)] }]));
+    const faux = classesPlaques(
+      rendre([{ format: null, sponsors: [{ ...sponsor(2), logoTresClair: false }] }]),
+    );
+    expect(sansChamp).toHaveLength(1);
+    expect(sansChamp[0]).toHaveLength(1);
+    expect(faux[0]).toHaveLength(1);
+  });
+
+  it("pose un logo très clair sur la plaque sombre, en plus de la plaque", () => {
+    const vraiment = classesPlaques(
+      rendre([{ format: null, sponsors: [{ ...sponsor(3), logoTresClair: true }] }]),
+    );
+    expect(vraiment[0]).toHaveLength(2);
+    expect(readFileSync("src/components/pages/partenaires/Logos.module.css", "utf8")).toMatch(
+      /\.plaqueSombre \{\s*background: var\(--encre\);/,
+    );
+  });
+});
+
 describe("page partenaires", () => {
   it("sans sponsor, garde sa présentation, sans section vide", () => {
     const html = rendre([]);

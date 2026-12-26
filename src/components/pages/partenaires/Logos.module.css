@@ -31,6 +31,10 @@
   aspect-ratio: var(--forme);
   background: var(--blanc);
 }
+/* Logo très clair : invisible sur le blanc, il se pose sur la plaque sombre (jeton encre). */
+.plaqueSombre {
+  background: var(--encre);
+}
 .galet0 .plaque {
   border-radius: 2rem 2.25rem 1.75rem 2.25rem / 2.25rem 1.75rem 2.25rem 1.75rem;
 }
