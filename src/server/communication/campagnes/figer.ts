@@ -8,6 +8,7 @@ import type { CanalMessage, ModeWhatsApp } from "../constantes";
 import { variablesInconnues, variablesUtilisees } from "../modeles/rendu";
 import { cibleAudienceSchema } from "../validation/audiences";
 import { obtenirWhatsApp } from "../whatsapp";
+import { empreinteEnvoi } from "./empreinte";
 import { MESSAGES_CAMPAGNE } from "./messages";
 import { preparerMessage, type ContenuCampagne } from "./rendu";
 
@@ -70,6 +71,8 @@ export async function calculerLignes(
   lignes: Prisma.DestinataireCampagneCreateManyInput[];
   destinataires: number;
   ecartes: number;
+  /** Voir `empreinteEnvoi` : texte et clés des destinataires retenus. */
+  empreinte: string;
 }> {
   const { canal, categorie, modeWhatsApp, objet, corps } = campagne;
   const cible = cibleAudienceSchema.parse(campagne.filtres);
@@ -77,13 +80,13 @@ export async function calculerLignes(
   const audience = await calculerAudience(cible, { canal, categorie, requises }, tx);
 
   const lignes = new Map<string, Prisma.DestinataireCampagneCreateManyInput>();
-  let destinataires = 0;
+  const retenues: string[] = [];
   const statut = canal === "WHATSAPP" && modeWhatsApp === "LIEN" ? "A_ENVOYER" : "EN_ATTENTE";
   for (const destinataire of audience.destinataires) {
     const { cle, source, nomAffiche, email, telephone, variables } = destinataire;
     if (lignes.has(cle)) continue;
     const rendu = await preparerMessage(campagne, destinataire, tx);
-    if (rendu.ok) destinataires += 1;
+    if (rendu.ok) retenues.push(cle);
     lignes.set(cle, {
       campagneId: campagne.id,
       cle,
@@ -109,8 +112,14 @@ export async function calculerLignes(
       motifEcart: motif,
     });
   }
+  const destinataires = retenues.length;
   if (destinataires === 0) throw new ErreurMetier(MESSAGES_CAMPAGNE.AUCUN_DESTINATAIRE);
-  return { lignes: [...lignes.values()], destinataires, ecartes: lignes.size - destinataires };
+  return {
+    lignes: [...lignes.values()],
+    destinataires,
+    ecartes: lignes.size - destinataires,
+    empreinte: empreinteEnvoi(campagne, retenues),
+  };
 }
 
 /** Le figeage peut calculer un lien par destinataire : délai large. */

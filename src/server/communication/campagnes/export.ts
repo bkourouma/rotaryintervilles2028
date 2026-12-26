@@ -4,9 +4,11 @@ import type { Export } from "@/server/admin/export";
 import { db } from "@/server/db";
 
 import {
+  LIBELLE_NUMERO_INJOIGNABLE,
   LIBELLES_MOTIF_ECART,
   LIBELLES_STATUT_DESTINATAIRE,
   LIBELLES_STATUT_LIVRAISON,
+  NUMERO_INJOIGNABLE,
 } from "../constantes";
 
 const ENTETES = [
@@ -34,7 +36,7 @@ export async function exporterResultats(campagneId: string): Promise<Export> {
     LIBELLES_STATUT_DESTINATAIRE[l.statut],
     l.motifEcart && LIBELLES_MOTIF_ECART[l.motifEcart],
     l.tentatives,
-    l.erreur,
+    l.erreur === NUMERO_INJOIGNABLE ? LIBELLE_NUMERO_INJOIGNABLE : l.erreur,
     dateCsv(l.envoyeLe),
     l.statutLivraison && LIBELLES_STATUT_LIVRAISON[l.statutLivraison],
     dateCsv(l.livraisonLe),

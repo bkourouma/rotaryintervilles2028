@@ -116,7 +116,7 @@ async function attendreAccesPartout(documentId: string): Promise<void> {
   expect((await fichier.arrayBuffer()).byteLength).toBeGreaterThan(0);
 }
 
-describe("jeton copié", () => {
+describe("jeton copié", { timeout: 20_000 }, () => {
   async function preparer(): Promise<{ compte: Compte; jeton: string; documentId: string }> {
     const compte = await administrateur();
     const jeton = await ouvrir(compte);

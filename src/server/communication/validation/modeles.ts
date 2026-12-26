@@ -32,8 +32,13 @@ const objetSchema = z
   .refine((v) => !/[\p{Cc}\u2028\u2029]/u.test(v), { error: MESSAGES_CONTENU.OBJET_UNE_LIGNE })
   .pipe(texte(1, LONGUEUR_MAX_OBJET));
 
-const corpsSchema = texte(1, LONGUEUR_MAX_CORPS)
+/** Les retours à la ligne sont convertis AVANT de compter : « \r\n » vaut un caractère. */
+export const corpsBorne = z
+  .string({ error: erreurDeType() })
   .transform((corps) => corps.replace(/\r\n?/g, "\n"))
+  .pipe(texte(1, LONGUEUR_MAX_CORPS));
+
+const corpsSchema = corpsBorne
   .refine((corps) => !/(?![\n\t])\p{Cc}/u.test(corps), { error: MESSAGES_CONTENU.CORPS_CONTROLE });
 
 export const champsContenu = {

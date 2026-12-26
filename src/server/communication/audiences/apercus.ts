@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { ErreurMetier } from "@/server/inscriptions/executer";
 import { exiger } from "@/server/projet/droits";
 
+import { empreinteEnvoi } from "../campagnes/empreinte";
 import { MOTIFS_ECART, type MotifEcart } from "../constantes";
 import { cibleDroits, peutEcrire, type Profil } from "../droits";
 import { rendreMessage, variablesUtilisees, type RenduMessage } from "../modeles/rendu";
@@ -22,6 +23,11 @@ export interface ApercuAudience {
   ecartesParMotif: Record<MotifEcart, number>;
   /** Les premiers destinataires, pour choisir celui de l'aperçu du message. */
   echantillon: { cle: string; nomAffiche: string }[];
+  /**
+   * À rendre à `lancerCampagne` : il refuse si le texte ou les destinataires ont changé.
+   * Absente sans `corps`.
+   */
+  empreinte?: string;
 }
 
 export interface ApercuMessage {
@@ -71,6 +77,12 @@ export async function apercuAudience(
     echantillon: retenus
       .slice(0, TAILLE_ECHANTILLON)
       .map(({ cle, nomAffiche }) => ({ cle, nomAffiche })),
+    ...(corps !== undefined && {
+      empreinte: empreinteEnvoi(
+        { canal, categorie, objet: objet ?? null, corps },
+        retenus.map((d) => d.cle),
+      ),
+    }),
   };
 }
 

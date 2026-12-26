@@ -14,7 +14,7 @@ import {
   TYPES_CIBLE,
 } from "../constantes";
 import { cibleAudienceSchema } from "./audiences";
-import { LONGUEUR_MAX_CORPS, LONGUEUR_MAX_OBJET } from "./modeles";
+import { corpsBorne, LONGUEUR_MAX_OBJET } from "./modeles";
 
 const objet = facultatif(
   texte(1, LONGUEUR_MAX_OBJET).regex(/^[^\u0000-\u001f\u007f\u0085\u2028\u2029]*$/, {
@@ -41,7 +41,7 @@ export const creationCampagneSchema = z.strictObject(
     modeleId: facultatif(identifiantSchema),
     canal: facultatif(choix(CANAUX_MESSAGE)),
     categorie: facultatif(choix(CATEGORIES_MESSAGE)),
-    corps: facultatif(texte(1, LONGUEUR_MAX_CORPS)),
+    corps: facultatif(corpsBorne),
   },
   { error: erreurDeType() },
 );
@@ -53,7 +53,7 @@ export const modificationCampagneSchema = z.strictObject(
     ...champs,
     canal: choix(CANAUX_MESSAGE),
     categorie: choix(CATEGORIES_MESSAGE),
-    corps: texte(1, LONGUEUR_MAX_CORPS),
+    corps: corpsBorne,
   },
   { error: erreurDeType() },
 );
@@ -63,6 +63,8 @@ export const lancementCampagneSchema = z.strictObject(
   {
     campagneId: identifiantSchema,
     planifieeLe: facultatif(z.coerce.date({ error: "La date saisie n’est pas valide." })),
+    /** `empreinte` rendue par `apercuAudience` ; absente : aucun contrôle. */
+    empreinte: facultatif(texte(1, 128)),
   },
   { error: erreurDeType() },
 );

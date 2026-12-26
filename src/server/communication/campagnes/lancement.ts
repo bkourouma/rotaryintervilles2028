@@ -44,12 +44,20 @@ function verifierDesabonnementMeta({ canal, modeWhatsApp, categorie, corps }: Ca
   }
 }
 
+/** `attendue` : celle de l'aperçu que l'auteur a vu ; absente : aucun contrôle. */
+function verifierEmpreinte(attendue: string | undefined, actuelle: string): void {
+  if (attendue !== undefined && attendue !== actuelle) {
+    throw new ErreurMetier(MESSAGES_CAMPAGNE.APERCU_PERIME);
+  }
+}
+
 /** Passage de statut gardé, puis lignes créées dans la même transaction. */
 async function figer(
   campagne: Campagne,
   depuis: "BROUILLON" | "PLANIFIEE",
   acteur: string,
   tx: Prisma.TransactionClient,
+  attendue?: string,
 ) {
   const { count } = await tx.campagne.updateMany({
     where: { id: campagne.id, statut: depuis },
@@ -58,7 +66,9 @@ async function figer(
   if (count === 0) throw new ErreurMetier(MESSAGES_CAMPAGNE.PAS_BROUILLON);
   verifierContenu(campagne);
   verifierDesabonnementMeta(campagne);
-  const { lignes, destinataires, ecartes } = await calculerLignes(campagne, tx);
+  const { lignes, destinataires, ecartes, empreinte } = await calculerLignes(campagne, tx);
+  // Le refus annule la transaction, passage de statut compris.
+  verifierEmpreinte(attendue, empreinte);
   await tx.destinataireCampagne.createMany({ data: lignes });
   await journaliser(
     {
@@ -79,7 +89,11 @@ export interface Lancement {
 }
 
 export async function lancer(
-  { campagneId, planifieeLe }: { campagneId: string; planifieeLe?: Date },
+  {
+    campagneId,
+    planifieeLe,
+    empreinte,
+  }: { campagneId: string; planifieeLe?: Date; empreinte?: string },
   profil: Profil,
 ): Promise<Lancement> {
   if (planifieeLe && planifieeLe.getTime() <= Date.now()) {
@@ -90,16 +104,19 @@ export async function lancer(
     if (campagne.statut !== "BROUILLON") {
       throw new ErreurMetier(MESSAGES_CAMPAGNE.PAS_BROUILLON);
     }
-    if (!planifieeLe) return figer(campagne, "BROUILLON", profil.id, tx);
+    if (!planifieeLe) return figer(campagne, "BROUILLON", profil.id, tx, empreinte);
 
     verifierContenu(campagne);
     verifierDesabonnementMeta(campagne);
     // Calcul à blanc : l'audience définitive sera figée à l'échéance.
-    const { destinataires, ecartes } = await calculerLignes(campagne, tx);
-    await tx.campagne.update({
-      where: { id: campagneId },
+    const calcul = await calculerLignes(campagne, tx);
+    verifierEmpreinte(empreinte, calcul.empreinte);
+    const { destinataires, ecartes } = calcul;
+    const { count } = await tx.campagne.updateMany({
+      where: { id: campagneId, statut: "BROUILLON" },
       data: { statut: "PLANIFIEE", planifieeLe },
     });
+    if (count === 0) throw new ErreurMetier(MESSAGES_CAMPAGNE.PAS_BROUILLON);
     await journaliser(
       {
         acteur: profil.id,
@@ -233,6 +250,8 @@ export async function reprendreEchecs(
       throw new ErreurMetier(MESSAGES_CAMPAGNE.REPRISE_IMPOSSIBLE);
     }
     verifierCanal(campagne);
+    // Par lien, un échec est un numéro signalé injoignable : rien ne saurait le renvoyer.
+    if (campagne.modeWhatsApp === "LIEN") return { repris: 0 };
     const { count } = await tx.destinataireCampagne.updateMany({
       where: {
         campagneId,

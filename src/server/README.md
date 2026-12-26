@@ -827,6 +827,9 @@ Avec `curl -f`, le corps d'un 500 n'est pas affiché ; préférer `--fail-with-b
 | Rappels du projet | sans doublon ; chaque appel retente les courriels en échec (5 tentatives au plus, puis abandon) | 100 courriels tentés, arrêt après 3 échecs d'affilée |
 | File de la communication | au plus un envoi par destinataire, même avec deux appels simultanés ; reprises après 5 puis 30 minutes (3 tentatives) | un lot : `COMMUNICATION_TAILLE_LOT` (20 par défaut, 100 au plus) |
 
+Les échecs remis en file par `reprendreEchecsCampagne` sont traités au passage suivant du
+planificateur (`POST /api/planificateur`, ou la route de la file seule), par lots.
+
 Ne pas appeler `/api/planificateur` toutes les quelques minutes : les 5 tentatives d'un
 rappel seraient épuisées pendant une courte panne SMTP. Les routes `/api/projet/rappels` et
 `/api/sponsors/rappels` restent disponibles ; inutile de les planifier en plus.

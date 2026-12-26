@@ -14,6 +14,7 @@ import {
   lancerCampagne,
   reprendreEchecsCampagne,
 } from "@/server/communication/actions/envois";
+import { POST as planificateur } from "@/app/api/planificateur/route";
 import { exporterResultats } from "@/server/communication/campagnes/export";
 import { traiterFile, tailleLot } from "@/server/communication/file";
 import { definirWhatsApp, ErreurWhatsApp } from "@/server/communication/whatsapp";
@@ -139,6 +140,22 @@ describe("file d'envoi", () => {
       repris: 0,
     });
     expect(envoyer).toHaveBeenCalledTimes(2);
+  });
+
+  it("traite une reprise au passage suivant du planificateur", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    envoyer.mockRejectedValueOnce(echec({ responseCode: 550 }));
+    const { id } = await lancer();
+    await reprendreEchecsCampagne({ campagneId: id });
+    const reponse = await planificateur(
+      new Request("http://localhost/api/planificateur", {
+        method: "POST",
+        headers: { authorization: `Bearer ${SECRET}` },
+      }),
+    );
+    expect(reponse.status).toBe(200);
+    expect((await lignesDe(id))[0].statut).toBe("ENVOYE");
+    expect(await statutDe(id)).toBe("TERMINEE");
   });
 
   it("ne renvoie une issue inconnue que sur demande explicite", async () => {
