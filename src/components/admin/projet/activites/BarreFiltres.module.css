@@ -1,0 +1,90 @@
+/* Une rangée : raccourcis, puis le volet, qui prend toute la largeur une fois ouvert. */
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+  min-width: 0;
+}
+.raccourcis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+.bascule {
+  font-size: 1.125rem;
+}
+.volet[open],
+.actifs {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.volet summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: var(--cible);
+  font-size: 1.125rem;
+  cursor: pointer;
+  list-style: none;
+}
+.volet summary::-webkit-details-marker {
+  display: none;
+}
+/* Pastille à signe plus, moins quand le volet est ouvert (comme les autres listes). */
+.volet summary::before {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    linear-gradient(var(--eau) 0 0) center / var(--trait) 0.875rem no-repeat,
+    var(--encre);
+  content: "";
+}
+.volet[open] summary::before {
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    var(--encre);
+}
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--espace-3);
+  padding-block: var(--espace-3) var(--espace-4);
+}
+.commandes {
+  grid-column: 1 / -1;
+}
+.actifs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+}
+.actifs p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 64rem) {
+  .barre {
+    display: contents;
+  }
+  .volet[open],
+  .actifs {
+    order: 1;
+  }
+}
+@media (min-width: 37.5rem) {
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,226 @@
+.calendrier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+}
+.notes {
+  display: grid;
+  gap: var(--espace-2);
+}
+.notes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+.retards,
+.sansDate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+}
+
+.mois,
+.semaine,
+.jour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.semaine {
+  gap: var(--espace-5);
+}
+.jour:focus {
+  outline: none;
+}
+.jour:focus-visible {
+  outline: var(--trait) solid var(--encre);
+  outline-offset: 0.375rem;
+}
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3) var(--espace-5);
+}
+.deplacement {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+.deplacement a {
+  font-size: 1.125rem;
+}
+.rien {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.rien a {
+  padding-block: 0.375rem;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+/* Jalons et réunions : une ligne de texte, pas une carte. */
+.lignes,
+.sansJour ul {
+  display: grid;
+  gap: var(--espace-2);
+}
+.sansJour {
+  display: grid;
+  gap: var(--espace-1);
+}
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espace-3);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.ligne a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  font-size: 1.125rem;
+  line-height: 1.1;
+}
+
+/* Téléphone et tablette : la semaine seule, et les jalons du mois s’il y en a. */
+.grille {
+  display: none;
+}
+@media (max-width: 63.99rem) {
+  .mois[data-vide],
+  .mois nav {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .grille {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: var(--espace-1);
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+  .grille th {
+    padding-bottom: var(--espace-1);
+    text-align: left;
+  }
+  .grille td {
+    height: 6rem;
+    padding: var(--espace-1);
+    border: 0.125rem solid var(--encre);
+    border-radius: 1.0625rem;
+    vertical-align: top;
+  }
+  /* Jours des mois voisins : lisibles, sans contour. */
+  .grille td[data-hors] {
+    border-color: transparent;
+  }
+  /* Semaine détaillée sous la grille. */
+  .grille tr[data-montree] td {
+    background: var(--lilas);
+  }
+}
+
+.date {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: var(--cible);
+  text-decoration: none;
+}
+.numero {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--rayon-capsule);
+}
+a.date .numero {
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+}
+.numero[data-aujourdhui] {
+  background: var(--encre);
+  color: var(--eau);
+}
+.compte {
+  padding-inline: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.entrees {
+  display: none;
+}
+.reste {
+  padding-inline: 0.375rem;
+}
+
+/* Cases assez larges pour les titres ; en dessous, le compte suffit. */
+@media (min-width: 80rem) {
+  .compte {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .entrees {
+    display: grid;
+    gap: var(--espace-1);
+  }
+  .entree {
+    display: grid;
+    align-content: center;
+    min-height: var(--cible);
+    padding: 0.25rem 0.5rem;
+    border: 0.125rem solid transparent;
+    border-radius: 1.0625rem;
+    background: var(--eau);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .intitule {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .nature::after {
+    content: "\00a0:";
+  }
+  .entree[data-ton="alerte"] {
+    background: var(--corail);
+  }
+  .entree[data-ton="cours"] {
+    background: var(--bleu);
+  }
+  .entree[data-ton="clos"] {
+    background: var(--terre);
+  }
+  .entree[data-ton="jalon"] {
+    background: var(--jaune);
+  }
+  .entree[data-ton="attente"],
+  .entree[data-ton="reunion"] {
+    border-color: var(--encre);
+  }
+}
+@media (min-width: 80rem) and (hover: hover) {
+  .entree:hover .intitule {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+  }
+}

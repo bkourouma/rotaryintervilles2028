@@ -1,0 +1,51 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-7);
+  max-width: 48rem;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  min-width: 0;
+}
+.section p {
+  margin: 0;
+}
+.liste {
+  display: grid;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  overflow-wrap: anywhere;
+}
+/* Lue : contour pointillé, en plus de la marque écrite. */
+.fiche[data-lue="true"] {
+  border-style: dashed;
+}
+.fiche h3 {
+  margin: 0;
+  font-size: var(--texte-l);
+  line-height: 1.1;
+}
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}

@@ -1,0 +1,16 @@
+.outils {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin-bottom: var(--espace-5);
+}
+
+/* Une seule rangée ; le volet des filtres ouvert et leur rappel passent dessous. */
+@media (min-width: 64rem) {
+  .outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-3) var(--espace-4);
+  }
+}
