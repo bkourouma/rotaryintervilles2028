@@ -1,0 +1,20 @@
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.situation {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+  margin-bottom: var(--espace-6);
+}
+.situation p {
+  max-width: 70ch;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}

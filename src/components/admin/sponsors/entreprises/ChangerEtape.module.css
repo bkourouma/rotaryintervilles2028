@@ -1,0 +1,11 @@
+.etape p {
+  margin: 0;
+  font-size: 1rem;
+}
+/* Sans JavaScript aussi : le motif et l’avertissement suivent le choix coché. Un navigateur
+   sans `:has` montre tout. */
+.etape:not(:has(input:is([value="REFUSE"], [value="SANS_SUITE"]):checked))
+  div:has(> textarea),
+.etape:not(:has(input[value="CONFIRME"]:checked)) p[data-pour="CONFIRME"] {
+  display: none;
+}

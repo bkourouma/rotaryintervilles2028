@@ -1,0 +1,6 @@
+.liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin-block-end: var(--espace-6);
+}

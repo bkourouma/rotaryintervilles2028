@@ -13,8 +13,12 @@ import { toutesLesDepenses } from "@/components/admin/finances/budget/depenses";
 import { LienFichier } from "@/components/admin/finances/budget/LienFichier";
 import { SyntheseMontants } from "@/components/admin/finances/budget/Synthese";
 import { etatDepense, MarqueDepense } from "@/components/admin/finances/etat";
+import { CHEMIN_RECETTES } from "@/components/admin/finances/recettes/logique";
+import { VueEnsemble } from "@/components/admin/finances/recettes/VueEnsemble";
 import { Capsule } from "@/components/ui/Capsule";
 import { Titre } from "@/components/ui/Titre";
+import { lireTableauDeBordBudget } from "@/server/budget/actions/rapports";
+import { peutSaisirRecette } from "@/server/budget/droits";
 import { syntheseBudget } from "@/server/projet/actions/budget";
 import {
   peutImporterBudget,
@@ -26,13 +30,15 @@ export const metadata: Metadata = { title: "Budget" };
 
 export default async function PageBudget() {
   await exigerCompte();
-  const { commissions, global } = exigerResultat(await syntheseBudget());
+  const { commissions } = exigerResultat(await syntheseBudget());
+  const tableau = exigerResultat(await lireTableauDeBordBudget());
   const profil = await profilConnecte();
   const importer = profil !== null && peutImporterBudget(profil);
   const regler = profil !== null && peutReglerSeuilApprobation(profil);
   const aApprouver = (await toutesLesDepenses({ enAttente: true })).filter(
     ({ droits }) => droits.valider,
   );
+  const gereRecettes = profil !== null && peutSaisirRecette(profil);
   const sansLigne = commissions.every(({ lignes }) => lignes.length === 0);
   const [suivies, sansBudget] = separerCommissions(commissions);
 
@@ -40,7 +46,7 @@ export default async function PageBudget() {
     <>
       <EnTetePage
         titre="Budget"
-        description="Prévu, engagé, payé et reste, commission par commission."
+        description="Recettes, dépenses et soldes, puis le détail par commission."
       />
       <BandeauResultat />
       <div className={styles.page}>
@@ -91,6 +97,15 @@ export default async function PageBudget() {
         ) : null}
 
         <nav aria-label="Actions sur le budget" className={styles.commandes}>
+          <Capsule href={CHEMIN_RECETTES} couleur="lilas" taille="s">
+            Recettes
+          </Capsule>
+          <Capsule href="/admin/finances/tresorerie" couleur="lilas" taille="s">
+            Trésorerie
+          </Capsule>
+          <Capsule href="/admin/finances/rapports" couleur="lilas" taille="s">
+            Rapports
+          </Capsule>
           <Capsule href="/admin/finances/depenses" couleur="lilas" taille="s">
             Toutes les dépenses
           </Capsule>
@@ -121,22 +136,7 @@ export default async function PageBudget() {
           </EtatVide>
         ) : null}
 
-        {global ? (
-          <section aria-labelledby="titre-total" className={styles.section}>
-            <Titre niveau={2} taille="s" id="titre-total">
-              Total général
-            </Titre>
-            <div className={styles.fiche}>
-              <SyntheseMontants montants={global} />
-              {global.annuleFcfa > 0 ? (
-                <p className={styles.note}>
-                  Dépenses annulées, hors totaux{"\u00A0"}:{" "}
-                  <Montant valeur={global.annuleFcfa} />
-                </p>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
+        <VueEnsemble tableau={tableau} gereRecettes={gereRecettes} />
 
         {suivies.length > 0 ? (
           <section

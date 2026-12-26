@@ -1,0 +1,208 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  margin-top: var(--espace-4);
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.note {
+  font-size: 1rem;
+}
+
+.barre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+}
+.recherche,
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: end;
+}
+/* Recherche et bouton sur la même ligne, à toutes les largeurs. */
+.recherche {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espace-2);
+}
+.envoyer {
+  justify-self: start;
+  margin-bottom: 0.25rem;
+}
+.filtres summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.grille {
+  padding-top: var(--espace-3);
+}
+.grille .commandes {
+  grid-column: 1 / -1;
+}
+.enCours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  overflow-wrap: anywhere;
+}
+.enCours p {
+  min-width: 0;
+}
+
+.liste td,
+.liste th {
+  vertical-align: middle;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--cible);
+  overflow-wrap: anywhere;
+}
+.double {
+  display: grid;
+  justify-items: start;
+}
+.second {
+  font-size: 1rem;
+}
+
+/* Tableau par étape. */
+.choix ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+.colonnes,
+.colonne,
+.fiches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espace-3);
+}
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--espace-3);
+}
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-3) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  overflow-wrap: anywhere;
+}
+.fiche h3 {
+  font-size: var(--texte-l);
+  line-height: 1.1;
+}
+.commandesFiche {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Formulaires de création et d’import. */
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  max-width: 40rem;
+}
+.formulaire > * {
+  width: 100%;
+}
+.formulaire .envoyer {
+  width: auto;
+  line-height: 1.1;
+  white-space: normal;
+}
+.formulaire input[type="file"] {
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--espace-2);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-ligne);
+  font: inherit;
+  cursor: pointer;
+}
+.formulaire input[type="file"]::file-selector-button {
+  min-height: var(--cible);
+  margin-right: var(--espace-3);
+  padding: 0 var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+}
+.depli {
+  min-height: var(--cible);
+  padding-block: 0.625rem;
+  cursor: pointer;
+}
+.colonnesCsv {
+  display: grid;
+  gap: var(--espace-1);
+  max-width: 65ch;
+  padding-left: 1.5rem;
+}
+.rapport {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .recherche {
+    grid-template-columns: minmax(0, 32rem) auto;
+  }
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Une colonne à la fois. */
+@media (max-width: 63.99rem) {
+  .colonne:not([data-ouverte]) {
+    display: none;
+  }
+}
+/* Toutes les colonnes, sur autant de rangées qu’il faut : jamais de défilement horizontal. */
+@media (min-width: 64rem) {
+  .choix {
+    display: none;
+  }
+  .colonnes {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--espace-5) var(--espace-3);
+  }
+  .commandesFiche details > div {
+    padding: var(--espace-2) 0 0;
+    border: 0;
+    border-radius: 0;
+  }
+}

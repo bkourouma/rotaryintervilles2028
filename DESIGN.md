@@ -528,3 +528,17 @@ Deux outils de la version « outil », sans nouveau jeton ni nouvelle forme.
 - **Consulter avant de modifier.** La fiche d’un document montre les versions d’abord ; l’ajout d’une version et la modification du titre sont repliés, et rouverts en cas d’erreur.
 - **Bibliothèque.** En tuiles, l’espace commun et les espaces qui ont des documents ; les autres dans « Autres espaces ». Un document lié à une dépense se présente à part, avec la mention « ne vaut pas justificatif ».
 - **Annonces.** Elles suivent « Action et annonce » (version outil).
+
+## Sponsors, recettes et rapports (espace du comité)
+
+Mêmes règles que la version outil, sans nouveau jeton.
+
+- **Indicateur et détail.** Un compte non habilité voit le nombre de sponsors confirmés et la part de l’objectif, sans nom ni montant. Entreprises, contacts, montants et noms dans les comptes rendus sont réservés aux administrateurs et aux comptes habilités « sponsoring ».
+- **Double regard.** La règle se dit avant l’action : qui saisit la réception ou touche au justificatif ne valide pas. Sans le droit de valider, pas de bouton, mais la raison écrite.
+- **Commandes.** La capsule qui ouvre un dépliant est lilas (jaune pour l’action attendue) ; le corail ne porte que la confirmation. « Annuler le versement » se tient à part. La tête de la fiche redit reçu, promis et reste, puis une ligne par chose en attente.
+- **Logos.** Toujours sur une plaque blanche cernée d’encre, comme sur le site.
+- **Affichage public.** Quatre états, en marque et en phrase : visible, pas encore confirmé, sans logo, retiré.
+- **Tableaux de montants.** `TableauMontants` : groupe en bande lilas, lignes en retrait, total. En place étroite, une fiche par ligne et une rubrique par ligne, montant à droite. Rien n’est recalculé à l’écran.
+- **Trésorerie.** Les barres sont décoratives (cachées aux lecteurs d’écran) et doublées du tableau « Détail par mois » ; plein pour les encaissements, rayé pour les décaissements.
+- **Impression.** Compte rendu et arrêtés s’impriment en noir sur blanc, sans coque ni commandes, avec un en-tête daté ; l’en-tête des tableaux se répète.
+- **Arrêtés.** Copie immuable : ni modification ni suppression. Un arrêté altéré s’annonce en erreur.
