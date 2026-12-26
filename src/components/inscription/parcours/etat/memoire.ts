@@ -53,9 +53,20 @@ function participantValide(valeur: unknown): boolean {
   });
 }
 
+/** Un accord absent ou illisible vaut « non » ; un brouillon qui n’en a pas reste lisible. */
+function avecAccord(valeur: unknown): unknown {
+  return estObjet(valeur)
+    ? { ...valeur, accordInformation: valeur.accordInformation === true }
+    : valeur;
+}
+
 function lireSaisie(valeur: unknown): Saisie | null {
   if (!estObjet(valeur)) return null;
-  const { type, payeur, payeurParticipe, participants, consentement, prochaineCle } = valeur;
+  const { type, payeurParticipe, consentement, prochaineCle } = valeur;
+  const payeur = avecAccord(valeur.payeur);
+  const participants = Array.isArray(valeur.participants)
+    ? valeur.participants.map(avecAccord)
+    : null;
   if (type !== "" && !(TYPES_DOSSIER as readonly unknown[]).includes(type)) return null;
   if (!estObjet(payeur) || !CHAMPS_IDENTITE.every((c) => typeof payeur[c] === "string")) {
     return null;

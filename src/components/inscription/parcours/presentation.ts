@@ -25,7 +25,7 @@ import {
   type Saisie,
 } from "./etat";
 
-export function nomPersonne(identite: Identite, repli: string): string {
+export function nomPersonne(identite: Pick<Identite, "nom" | "prenoms">, repli: string): string {
   return `${identite.prenoms.trim()} ${identite.nom.trim()}`.trim() || repli;
 }
 
@@ -93,7 +93,10 @@ export function sortieAvantArrivee(p: ParticipantSaisie): boolean {
   return p.sortieAgroforesterie && (p.jourArrivee === "VENDREDI" || p.jourArrivee === "SAMEDI");
 }
 
-const CHAMPS_PARTICIPANT = Object.keys(participantVierge(0)).filter((c) => c !== "cle");
+const CHAMPS_PARTICIPANT = Object.keys(participantVierge(0)).filter(
+  // La case d’accord n’affiche pas d’erreur : la sienne irait à l’erreur générale.
+  (c) => c !== "cle" && c !== "accordInformation",
+);
 const CLE_PARTICIPANT = /^participants\.(\d+)\.(\w+)$/;
 
 function aUnChamp(cle: string): boolean {

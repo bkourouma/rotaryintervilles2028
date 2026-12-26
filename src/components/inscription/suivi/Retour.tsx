@@ -126,7 +126,7 @@ export function Retour({
     );
   }
 
-  const motif = motifEchec(vue.paiements);
+  const motif = motifEchec(etat, vue.paiements);
   const reglement = reglementPossible(mode);
   return (
     <div ref={racine} className={styles.page}>

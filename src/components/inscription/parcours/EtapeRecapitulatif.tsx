@@ -195,6 +195,9 @@ function Contact({ identite }: { identite: Identite }) {
     <>
       <p className={styles.detail}>{identite.email.trim()}</p>
       <p className={styles.detail}>{telephoneLisible(identite.telephone)}</p>
+      <p className={styles.detail}>
+        {`Actualités par e-mail ou WhatsApp\u00A0: ${identite.accordInformation ? "oui" : "non"}`}
+      </p>
     </>
   );
 }

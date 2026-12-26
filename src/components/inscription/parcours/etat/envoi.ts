@@ -17,11 +17,13 @@ export interface EntreeDossier {
 /** L'objet attendu par `creerDossier`. Aucun montant. */
 export function versEntree(saisie: Saisie): EntreeDossier {
   const inscrits = participantsInscrits(saisie);
-  const { nom, prenoms, email, telephone } =
+  // Payeur et participant d’une même personne : même source, donc même accord (le serveur
+  // ne les réunit que s’ils sont égaux).
+  const { nom, prenoms, email, telephone, accordInformation } =
     saisie.type === "GROUPE" ? saisie.payeur : inscrits[0];
   return {
     type: saisie.type,
-    payeur: { nom, prenoms, email, telephone },
+    payeur: { nom, prenoms, email, telephone, accordInformation },
     // Champs nommés un à un : rien d'autre ne part.
     participants: inscrits.map((p) => ({
       nom: p.nom,
@@ -40,6 +42,7 @@ export function versEntree(saisie: Saisie): EntreeDossier {
       besoinNavette: p.besoinNavette,
       sortieAgroforesterie: p.sortieAgroforesterie,
       apresMidiBogats: p.apresMidiBogats,
+      accordInformation: p.accordInformation,
     })),
   };
 }

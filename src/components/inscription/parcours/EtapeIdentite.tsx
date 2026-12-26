@@ -40,6 +40,13 @@ export function EtapeIdentite(props: PropsEtape) {
             [`participants.0.${champ}`],
           )
         }
+        surAccord={(accordInformation) =>
+          modifier({
+            type: "modifierParticipant",
+            cle: personne.cle,
+            champs: { accordInformation },
+          })
+        }
       />
       <Rotary {...props} participant={personne} rang={0} soi />
     </>
@@ -115,6 +122,7 @@ function IdentiteGroupe(props: PropsEtape) {
           surChange={(champ, valeur) =>
             modifier({ type: "modifierPayeur", champ, valeur }, [`payeur.${champ}`])
           }
+          surAccord={(valeur) => modifier({ type: "definirAccordPayeur", valeur })}
         />
         <ChoixCapsules
           type="checkbox"
@@ -182,6 +190,13 @@ function IdentiteGroupe(props: PropsEtape) {
                       },
                       [`participants.${rang}.${champ}`],
                     )
+                  }
+                  surAccord={(accordInformation) =>
+                    modifier({
+                      type: "modifierParticipant",
+                      cle: personne.cle,
+                      champs: { accordInformation },
+                    })
                   }
                 />
                 <Rotary {...props} participant={personne} rang={rang} soi={false} />

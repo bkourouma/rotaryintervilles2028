@@ -180,7 +180,7 @@ export function Suivi({ mode }: { mode: ModePaiement }) {
             statut={vue.statut}
             etat={etat}
             suite={texteSituation(etat, reglementPossible(mode)).suite}
-            motif={motifEchec(vue.paiements)}
+            motif={etat ? motifEchec(etat, vue.paiements) : null}
           />
           {aPayer ? (
             <BlocPaiement

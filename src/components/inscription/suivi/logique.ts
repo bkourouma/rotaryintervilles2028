@@ -61,10 +61,12 @@ export function situation(vue: {
   return dernier?.statut === "INITIE" ? "ouvert" : "attente";
 }
 
-/** Motif du dernier paiement échoué, s’il y en a un à montrer. */
+/** Motif du dernier paiement échoué, montré seulement si l’écran dit un échec ou un refus. */
 export function motifEchec(
+  etat: Situation,
   paiements: readonly Pick<VuePaiement, "statut" | "motifRefus">[],
 ): string | null {
+  if (etat !== "echec" && etat !== "refuse") return null;
   return paiements[0]?.statut === "ECHOUE" ? paiements[0].motifRefus : null;
 }
 
@@ -106,7 +108,11 @@ export function texteSituation(etat: Situation, reglement: Reglement): TexteSitu
         suite: "Ne payez pas. Pour toute question, adressez-vous au comité.",
       };
     case "attente":
-      return { titre: "Paiement en attente", suite: SUITE_ATTENTE[reglement] };
+      return {
+        // Rien à régler et aucun paiement ouvert : ne pas annoncer un paiement attendu.
+        titre: reglement === "a-venir" ? "Inscription enregistrée" : "Paiement en attente",
+        suite: SUITE_ATTENTE[reglement],
+      };
     case "ouvert":
       return {
         titre: "Paiement en attente",
