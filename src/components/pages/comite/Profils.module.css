@@ -1,0 +1,397 @@
+/* --- Les visages : tout le comité d’un coup d’œil --- */
+.visages {
+  margin-top: var(--espace-3);
+}
+.visages ul {
+  display: grid;
+  grid-template-columns: repeat(var(--telephone), minmax(0, 1fr));
+  gap: 0.375rem;
+}
+/* Posés comme des îles, pas comme un damier. */
+.visages li:nth-child(even) {
+  transform: translateY(9%);
+}
+.visages li:nth-child(3n) {
+  transform: translateY(-5%);
+}
+.visage {
+  display: block;
+  border-radius: 50%;
+}
+.visage:is(:focus-visible, :active) svg {
+  fill: var(--encre);
+}
+@media (hover: hover) {
+  .visage:hover svg {
+    fill: var(--encre);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Les îles affleurent l’une après l’autre ; les photos, elles, sont là dès le départ. */
+  .visages li svg {
+    animation: affleurer var(--duree) var(--courbe-pose) backwards;
+    animation-delay: calc(var(--rang) * 18ms);
+  }
+}
+@keyframes affleurer {
+  from {
+    transform: rotate(var(--tour)) scale(0.72);
+  }
+}
+
+.passer {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0 var(--espace-5);
+  border-radius: var(--rayon-capsule);
+  background: var(--encre);
+  color: var(--eau);
+  text-decoration: none;
+}
+.passer:not(:focus) {
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sommaire {
+  margin-top: var(--espace-5);
+}
+.sommaire ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+.sommaire li {
+  max-width: 100%;
+}
+/* Les noms de pôle sont longs : la capsule passe à la ligne plutôt que de déborder. */
+.entree {
+  padding-block: 0.4375rem 0.5rem;
+  border-radius: var(--rayon-tuile);
+  line-height: var(--interligne-serre);
+  white-space: normal;
+}
+
+/* --- Un pôle : un cap porte son nom, les gens sont sur l’eau --- */
+.pole {
+  padding-bottom: var(--espace-8);
+}
+.cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 92%;
+  min-height: 11rem;
+  padding: 2.5rem 18% 2.75rem var(--marge);
+  isolation: isolate;
+}
+.capDroit {
+  margin-left: auto;
+  padding: 2.5rem var(--marge) 2.75rem 20%;
+}
+.trace {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.commissions {
+  display: grid;
+  gap: var(--espace-8);
+  padding: var(--espace-6) var(--marge) 0;
+}
+.commission,
+.gens {
+  display: grid;
+  gap: var(--espace-6);
+}
+.commission,
+.gens,
+.commissions > * {
+  min-width: 0;
+}
+
+/* --- Un membre --- */
+.membres {
+  display: grid;
+  gap: var(--espace-7);
+}
+.membre {
+  --cote: min(7rem, 29vw);
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: var(--cote) minmax(0, 1fr);
+  gap: var(--espace-2) var(--espace-4);
+  scroll-margin-top: var(--espace-7);
+}
+.portrait {
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+/* Avec la commande, au moins la hauteur du portrait : la biographie s’ouvre dessous. */
+.identite {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--espace-2);
+  min-width: 0;
+  min-height: calc(var(--cote) - var(--cible) - var(--espace-2));
+  overflow-wrap: anywhere;
+}
+.nom {
+  font-size: var(--texte-l);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+/* Le membre choisi parmi les visages : un contour encre suit son île. Un aplat d’encre se
+   confondrait avec une photo sombre. */
+.membre:target .portrait svg {
+  stroke: var(--encre);
+  stroke-width: var(--trait);
+}
+
+.biographie {
+  grid-column: 2;
+  min-width: 0;
+}
+.commande {
+  list-style: none;
+}
+.commande::-webkit-details-marker {
+  display: none;
+}
+.commande svg {
+  transition: transform var(--duree) var(--courbe-pose);
+}
+/* Dépliée : la pastille passe à l’avant, comme pour toute capsule active. */
+.biographie[open] > .commande {
+  & > span:last-child {
+    right: calc(100% - var(--bout) - var(--bord));
+  }
+  & > span:first-child {
+    transform: translateX(calc(var(--retrait) - var(--depart)));
+  }
+  & svg {
+    transform: rotate(180deg);
+  }
+}
+/* La biographie reprend la largeur de la fiche, portrait compris. */
+.texte {
+  margin-left: calc(-1 * (var(--cote) + var(--espace-4)));
+  padding-top: var(--espace-4);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .biographie {
+    interpolate-size: allow-keywords;
+  }
+  .biographie::details-content {
+    height: 0;
+    /* En hauteur seulement : le texte déborde à gauche, sous le portrait. */
+    overflow: visible clip;
+    transition:
+      height var(--duree) var(--courbe-sortie),
+      content-visibility var(--duree) allow-discrete;
+  }
+  .biographie[open]::details-content {
+    height: auto;
+  }
+}
+
+/* --- Un membre déjà présenté ailleurs --- */
+.renvois {
+  display: grid;
+  gap: var(--espace-3);
+}
+.renvoi {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: center;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.nomRenvoi,
+.nomRenvoi + span {
+  display: block;
+}
+.nomRenvoi {
+  margin-bottom: var(--espace-1);
+  text-decoration: underline;
+  text-decoration-thickness: var(--trait);
+  text-underline-offset: 0.18em;
+}
+.renvoi:hover svg {
+  fill: var(--encre);
+}
+
+.retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  margin-top: var(--espace-2);
+}
+
+/* --- Trois membres au plus : de grands portraits --- */
+/* Empilés sur téléphone : portrait, nom, biographie. */
+.rare .membre,
+.moyenne .responsable {
+  --cote: 0rem;
+
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+}
+:is(.rare .membre, .moyenne .responsable) > * {
+  grid-row: auto;
+  grid-column: 1;
+}
+:is(.rare .membre, .moyenne .responsable) .texte {
+  margin-left: 0;
+}
+.rare .portrait {
+  width: min(82%, 24rem);
+}
+.rare .membre:nth-child(even) .portrait {
+  justify-self: end;
+}
+.rare .nom {
+  font-size: var(--titre-m);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+}
+
+/* --- Jusqu’à quinze : le portrait des responsables prend de la place --- */
+.moyenne .responsable .portrait {
+  width: min(62%, 16rem);
+}
+.dense .responsable {
+  --cote: min(8.75rem, 34vw);
+}
+.dense .membres {
+  row-gap: var(--espace-6);
+}
+
+@media (min-width: 48rem) {
+  .visages ul {
+    grid-template-columns: repeat(var(--tablette), minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .cap {
+    width: min(74%, 62rem);
+    min-height: 15rem;
+    padding: 3.5rem 14% 3.75rem var(--marge);
+  }
+  .capDroit {
+    padding: 3.5rem var(--marge) 3.75rem 17%;
+  }
+  .membres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-7) var(--espace-6);
+  }
+  .renvois {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-4) var(--espace-6);
+  }
+
+  /* Le responsable ouvre la commission ; sa biographie s’ouvre sous son nom. */
+  .responsable.responsable {
+    --cote: 11rem;
+
+    grid-template-rows: auto 1fr;
+    grid-template-columns: var(--cote) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: var(--espace-3) var(--espace-6);
+  }
+  .moyenne .responsable.responsable {
+    --cote: 13rem;
+  }
+  .responsable.responsable .portrait {
+    grid-row: 1 / span 2;
+    width: 100%;
+  }
+  .responsable.responsable > :not(.portrait) {
+    grid-column: 2;
+  }
+  .responsable.responsable .texte {
+    margin-left: 0;
+  }
+  .responsable.responsable .identite {
+    min-height: 0;
+    padding-top: var(--espace-4);
+  }
+
+  .rare .membres {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--espace-8);
+  }
+  .rare .membre.membre {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 5fr 7fr;
+    column-gap: 7%;
+  }
+  .rare .membre.membre .portrait {
+    grid-row: 1 / span 2;
+    width: min(100%, 27rem);
+  }
+  .rare .membre.membre > :not(.portrait) {
+    grid-column: 2;
+  }
+  .rare .membre.membre .identite {
+    padding-top: var(--espace-6);
+  }
+  /* Une fois sur deux, le portrait passe à droite. */
+  .rare .membre.membre:nth-child(even) {
+    grid-template-columns: 7fr 5fr;
+  }
+  .rare .membre.membre:nth-child(even) .portrait {
+    grid-column: 2;
+  }
+  .rare .membre.membre:nth-child(even) > :not(.portrait) {
+    grid-column: 1;
+  }
+  .rare .membre.membre:nth-child(even) .identite {
+    grid-row: 1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .visages ul {
+    grid-template-columns: repeat(var(--ordinateur), minmax(0, 1fr));
+  }
+  .cap {
+    min-height: 19rem;
+  }
+  .membre {
+    --cote: 9rem;
+  }
+  .dense .responsable.responsable {
+    --cote: 13rem;
+  }
+  .moyenne .responsable.responsable {
+    --cote: 16rem;
+  }
+  /* Le nom de la commission accompagne la lecture. */
+  :is(.moyenne, .dense) .commission {
+    grid-template-columns: 3fr 9fr;
+    column-gap: 4%;
+    align-items: start;
+  }
+  :is(.moyenne, .dense) .nomCommission {
+    position: sticky;
+    top: var(--espace-6);
+  }
+}
