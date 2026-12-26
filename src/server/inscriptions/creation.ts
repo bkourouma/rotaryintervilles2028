@@ -7,6 +7,7 @@ import {
   genererReferenceClub,
   genererReferenceDossier,
 } from "@/server/reference";
+import { indicationVirement } from "@/server/inscriptions/virement";
 import { COTISATION_CLUB_FCFA, tarifDeFormule, totalParticipants } from "@/server/tarifs";
 import type { DonneesInscriptionClub } from "@/server/validation/club";
 import type { StatutDossier } from "@/server/validation/constantes";
@@ -16,12 +17,16 @@ export interface DossierCree {
   reference: string;
   montantTotalFcfa: number;
   statut: StatutDossier;
+  /** Présent et vrai si le paiement en ligne refuse ce montant : proposer le virement. */
+  virementRequis?: boolean;
 }
 
 export interface ClubCree {
   reference: string;
   montantFcfa: number;
   statut: StatutDossier;
+  /** Même sens que `DossierCree.virementRequis`. */
+  virementRequis?: boolean;
 }
 
 /** La clé est connue, mais pour une autre adresse : rien n'est révélé du dossier. */
@@ -41,7 +46,7 @@ async function dossierDejaCree(cle: string, email: string): Promise<DossierCree 
   if (!dossier) return null;
   exigerMemeEmail(dossier.payeurEmail, email);
   const { reference, montantTotalFcfa, statut } = dossier;
-  return { reference, montantTotalFcfa, statut };
+  return { reference, montantTotalFcfa, statut, ...indicationVirement(montantTotalFcfa) };
 }
 
 async function clubDejaCree(cle: string, email: string): Promise<ClubCree | null> {
@@ -52,7 +57,7 @@ async function clubDejaCree(cle: string, email: string): Promise<ClubCree | null
   if (!club) return null;
   exigerMemeEmail(club.contactEmail, email);
   const { reference, montantFcfa, statut } = club;
-  return { reference, montantFcfa, statut };
+  return { reference, montantFcfa, statut, ...indicationVirement(montantFcfa) };
 }
 
 /**
@@ -122,7 +127,12 @@ export async function enregistrerDossier(
     montantFcfa: montantTotalFcfa,
   });
 
-  return { reference: dossier.reference, montantTotalFcfa, statut: dossier.statut };
+  return {
+    reference: dossier.reference,
+    montantTotalFcfa,
+    statut: dossier.statut,
+    ...indicationVirement(montantTotalFcfa),
+  };
 }
 
 export async function enregistrerClub(
@@ -162,5 +172,10 @@ export async function enregistrerClub(
     montantFcfa,
   });
 
-  return { reference: club.reference, montantFcfa, statut: club.statut };
+  return {
+    reference: club.reference,
+    montantFcfa,
+    statut: club.statut,
+    ...indicationVirement(montantFcfa),
+  };
 }
