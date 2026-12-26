@@ -201,7 +201,7 @@ Deux compositions (premier écran, plan « À découvrir ») sont dessinées dan
 
 Sur un téléphone peu haut (barres du navigateur comprises), le premier écran se resserre selon la hauteur visible (`--manque`, calculé avec `svh`, dans `accueil/Ouverture.module.css`) : titre, textes, antilope et capsules de lieux remontent, la capsule « S'inscrire » garde sa taille.
 
-Sur tablette et ordinateur, les hauteurs et les corps du premier écran suivent une unité à part (`--v`), égale à `--u` tant que l'écran est assez haut puis resserrée pour que « S'inscrire » reste visible sans défiler ; le fond s'étire à la même mesure. À partir de 64rem, le premier écran se lit en trois temps : l'emblème officiel sur son île blanche à gauche, le titre au milieu, l'antilope à droite. En dessous, l'emblème reste au pied de page.
+Sur tablette et ordinateur, les hauteurs et les corps du premier écran suivent une unité à part (`--v`), égale à `--u` tant que l'écran est assez haut puis resserrée pour que « S'inscrire » reste visible sans défiler ; le fond s'étire à la même mesure. L'emblème officiel, sur son île blanche, figure dans le premier écran à toutes les tailles. Sur téléphone et tablette, il est en haut à droite, à côté des deux premières lignes d'un titre en quatre lignes. À partir de 64rem, le premier écran se lit en trois temps : l'emblème à gauche, le titre au milieu, l'antilope à droite.
 
 ## Elevation & Depth
 
