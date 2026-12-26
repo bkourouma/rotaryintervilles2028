@@ -1,0 +1,78 @@
+/* Feuille d’impression du compte rendu. Elle ne vaut que pour une page qui contient `.feuille`,
+   la racine de `VueCompteRendu` : chaque règle hors de `.enTete` commence par ce test, car une
+   feuille chargée reste en place quand on passe à un autre écran. Rien ici ne dépend des classes
+   de la coque : seul le contenu principal (`main`) est imprimé.
+   Un élément d’une page à ne pas imprimer porte `data-sans-impression`. */
+.enTete {
+  display: none;
+}
+
+@page compte-rendu {
+  margin: 15mm;
+}
+
+@media print {
+  :root:has(.feuille) {
+    background: #fff;
+  }
+  body:has(.feuille) {
+    --encre: #000;
+    --eau: #fff;
+    --terre: #fff;
+    --jaune: #fff;
+    --corail: #fff;
+    --bleu: #fff;
+    --lilas: #fff;
+    --texte-s: 10pt;
+    --texte-m: 10pt;
+    --texte-l: 11pt;
+    --titre-s: 12pt;
+    --titre-m: 14pt;
+    --titre-l: 18pt;
+
+    page: compte-rendu;
+    min-height: 0;
+    background: #fff;
+  }
+
+  /* La coque : tout ce qui entoure `main`. */
+  body:has(.feuille) :has(> main) > :not(main) {
+    display: none;
+  }
+  body:has(.feuille) main {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* Les commandes et les annonces de passage. Une erreur (`alert`) reste imprimée. */
+  body:has(.feuille) main nav,
+  body:has(.feuille) main form,
+  body:has(.feuille) main button,
+  body:has(.feuille) main details,
+  body:has(.feuille) main a[download],
+  body:has(.feuille) main [role="status"],
+  body:has(.feuille) main [data-sans-impression] {
+    display: none;
+  }
+
+  /* L’en-tête du papier remplace celui de l’écran ; sans lui, celui de l’écran reste. */
+  body:has(.feuille):has(.enTete) main header {
+    display: none;
+  }
+  .enTete {
+    display: block;
+    margin-bottom: 14pt;
+    padding-bottom: 8pt;
+    border-bottom: 2pt solid #000;
+  }
+  .enTete > * {
+    max-width: none;
+  }
+  .enTete .titre {
+    margin-block: 4pt;
+    font-size: 20pt;
+    line-height: 1.05;
+    letter-spacing: var(--approche-titre);
+  }
+}

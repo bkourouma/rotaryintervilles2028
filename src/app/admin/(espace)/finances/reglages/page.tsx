@@ -11,20 +11,33 @@ import {
 import { ReserveAdministrateurs } from "@/components/admin/ReserveAdministrateurs";
 import { Marque } from "@/components/admin/Statut";
 import { Montant } from "@/components/admin/Valeurs";
+import { FormulaireAction } from "@/components/admin/FormulaireAction";
+import { CHEMIN_REGLAGES } from "@/components/admin/finances/arretes/chemins";
+import { FormulaireExercice } from "@/components/admin/finances/arretes/FormulaireExercice";
+import { valeursExercice } from "@/components/admin/finances/arretes/logique";
 import styles from "@/components/admin/finances/budget/Budget.module.css";
 import { messageApprobateurs } from "@/components/admin/finances/budget/calculs";
 import { FormulaireChamps } from "@/components/admin/finances/budget/FormulaireChamps";
 import { Bandeau } from "@/components/ui/Bandeau";
 import { Texte } from "@/components/ui/Texte";
 import { Titre } from "@/components/ui/Titre";
+import { lireParametresBudget } from "@/server/budget/actions/parametres";
 import { listerComptesProjet } from "@/server/projet/actions/appartenances";
 import { lireSeuilApprobation } from "@/server/projet/actions/budget";
 
-import { accorder, enregistrerSeuil, retirer } from "./actions";
+import {
+  accorder,
+  changerActivation,
+  creerCategorie,
+  enregistrerExercice,
+  enregistrerSeuil,
+  renommerCategorie,
+  retirer,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Réglages des finances" };
 
-const CHEMIN = "/admin/finances/reglages";
+const CHEMIN = CHEMIN_REGLAGES;
 
 export default async function PageReglages() {
   const moi = await exigerCompte();
@@ -32,6 +45,7 @@ export default async function PageReglages() {
 
   const { seuilFcfa } = exigerResultat(await lireSeuilApprobation());
   const { comptes } = exigerResultat(await listerComptesProjet());
+  const { exercice, categories } = exigerResultat(await lireParametresBudget());
   const alerte = messageApprobateurs(comptes);
   // Un compte désactivé ne figure que s’il garde une habilitation à retirer.
   const affiches = comptes.filter(
@@ -42,7 +56,7 @@ export default async function PageReglages() {
     <>
       <EnTetePage
         titre="Réglages des finances"
-        description="Seuil de seconde approbation et comptes de trésorerie."
+        description="Approbations, comptes de trésorerie, exercice et catégories de recettes."
         parent={{ href: "/admin/finances", libelle: "Budget" }}
       />
       <BandeauResultat />
@@ -162,6 +176,106 @@ export default async function PageReglages() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="titre-exercice" className={styles.section}>
+          <Titre niveau={2} taille="s" id="titre-exercice">
+            Dates de l’exercice
+          </Titre>
+          <Texte>
+            La trésorerie couvre cette période par défaut. Un champ laissé vide efface la date.
+          </Texte>
+          <FormulaireExercice
+            action={enregistrerExercice}
+            retour={CHEMIN}
+            initiales={valeursExercice(exercice)}
+          />
+        </section>
+
+        <section aria-labelledby="titre-categories" className={styles.section}>
+          <Titre niveau={2} taille="s" id="titre-categories">
+            Catégories de recettes
+          </Titre>
+          <Texte>
+            Elles classent les recettes saisies à la main. Une catégorie ne se supprime pas{"\u00A0"}:
+            elle se désactive.
+          </Texte>
+          {categories.length === 0 ? (
+            <Texte>Aucune catégorie. Créez la première ci-dessous.</Texte>
+          ) : (
+            <ul role="list" className={styles.liste}>
+              {categories.map((categorie) => (
+                <li key={categorie.id} className={styles.fiche}>
+                  <Titre niveau={3} taille="s">
+                    {categorie.libelle}
+                  </Titre>
+                  <div>
+                    {categorie.active ? (
+                      <Marque ton="terre" signe="coche">
+                        Active
+                      </Marque>
+                    ) : (
+                      <Marque ton="barre" signe="barre">
+                        Désactivée
+                      </Marque>
+                    )}
+                  </div>
+                  <div className={styles.commandes}>
+                    <FormulaireChamps
+                      action={renommerCategorie}
+                      retour={CHEMIN}
+                      champs={{ categorieId: categorie.id }}
+                      saisies={[
+                        {
+                          nom: "libelle",
+                          label: "Nouveau nom",
+                          initiale: categorie.libelle,
+                          maxLength: 80,
+                          required: true,
+                        },
+                      ]}
+                      envoyer="Renommer"
+                      depliant={{
+                        ancre: `renommer-${categorie.id}`,
+                        libelle: "Renommer",
+                        precision: `la catégorie ${categorie.libelle}`,
+                      }}
+                    />
+                    <ConfirmationAction
+                      ancre={`activation-${categorie.id}`}
+                      libelle={categorie.active ? "Désactiver" : "Réactiver"}
+                      precision={`la catégorie ${categorie.libelle}`}
+                      couleurLibelle="lilas"
+                      action={changerActivation}
+                      retour={CHEMIN}
+                      champs={{ categorieId: categorie.id, active: categorie.active ? "non" : "oui" }}
+                      envoyer={categorie.active ? "Confirmer la désactivation" : "Confirmer la réactivation"}
+                      enCours="Enregistrement"
+                      couleur={categorie.active ? "corail" : "terre"}
+                    >
+                      <p>
+                        {categorie.active
+                          ? "Elle ne sera plus proposée pour une nouvelle recette. Ses recettes restent comptées."
+                          : "Elle sera de nouveau proposée pour les recettes."}
+                      </p>
+                    </ConfirmationAction>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Titre niveau={3} taille="s">
+            Créer une catégorie
+          </Titre>
+          <FormulaireAction
+            action={creerCategorie}
+            retour={CHEMIN}
+            saisies={[
+              { nom: "libelle", label: "Nom de la catégorie", maxLength: 80, required: true },
+            ]}
+            envoyer="Créer la catégorie"
+            enCours="Création"
+          />
         </section>
       </div>
     </>
