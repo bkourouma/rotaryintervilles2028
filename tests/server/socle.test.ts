@@ -181,6 +181,8 @@ describe("constantes", () => {
       constantes,
       await import("@/server/projet/constantes"),
       await import("@/server/documents/constantes"),
+      await import("@/server/communication/constantes"),
+      await import("@/server/profils/constantes"),
     ];
     const listes = modules
       .flatMap((module) => Object.values(module) as unknown[])

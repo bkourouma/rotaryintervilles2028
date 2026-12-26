@@ -26,7 +26,6 @@ import { z } from "zod";
 
 import * as enums from "@/generated/prisma/enums";
 import { db } from "@/server/db";
-import * as constantesDocuments from "@/server/documents/constantes";
 import { ERREUR_INATTENDUE } from "@/server/inscriptions/executer";
 import {
   AccesRefuseError,
@@ -46,7 +45,6 @@ import {
   profilConnecte,
 } from "@/server/projet/profil";
 import * as schemas from "@/server/projet/validation/commun";
-import * as constantesInscription from "@/server/validation/constantes";
 
 vi.mock("next/headers", async () => (await import("./helpers")).enTetesSimules);
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -105,14 +103,6 @@ describe("constantes", () => {
   it.each(PAIRES)("%s concorde avec Prisma", (nom, valeurs, libelles) => {
     expect([...valeurs]).toEqual(Object.values(enums[nom]));
     expect(Object.keys(libelles).sort()).toEqual([...valeurs].sort());
-  });
-
-  // Un nouvel enum sans constantes ni libellés fait échouer ce test.
-  it("couvre, avec les inscriptions et les documents, tous les enums Prisma", () => {
-    const listes = [constantesInscription, constantesDocuments].flatMap((module) =>
-      Object.values(module).filter((valeur) => Array.isArray(valeur)),
-    );
-    expect(Object.keys(enums)).toHaveLength(PAIRES.length + listes.length);
   });
 });
 
@@ -285,6 +275,7 @@ describe("profil", () => {
       role: "MEMBRE",
       actif: true,
       tresorerie: true,
+      communication: false,
       appartenances: [
         { commission: "finances", role: "MEMBRE" },
         { commission: "transport", role: "RESPONSABLE" },
