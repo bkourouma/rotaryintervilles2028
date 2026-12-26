@@ -10,6 +10,15 @@ export interface ConfigCinetPay {
   accepterSansMontant: boolean;
 }
 
+export interface ConfigPaySecureHub {
+  baseUrl: string;
+  apiKey: string;
+  merchantId: string;
+  appUrl: string;
+}
+
+const URL_PAYSECUREHUB = "https://rest-airtime.paysecurehub.com";
+
 const URLS_CINETPAY = {
   sandbox: "https://api.cinetpay.net",
   production: "https://api.cinetpay.co",
@@ -73,6 +82,26 @@ export function lireConfigCinetPay():
   };
 }
 
+/**
+ * Configuration PaySecureHub, ou la liste de ce qui empêche de l'utiliser. Le
+ * prestataire n'a pas de bac à sable : avec ses identifiants, tout paiement est réel.
+ */
+export function lireConfigPaySecureHub():
+  | { config: ConfigPaySecureHub; problemes?: undefined }
+  | { config?: undefined; problemes: string[] } {
+  const problemes: string[] = [];
+  const apiKey = variable("PAYSECUREHUB_API_KEY");
+  const merchantId = variable("PAYSECUREHUB_MERCHANT_ID");
+  const appUrl = originePublique();
+
+  if (!apiKey) problemes.push("PAYSECUREHUB_API_KEY absente");
+  if (!merchantId) problemes.push("PAYSECUREHUB_MERCHANT_ID absent");
+  if (!appUrl) problemes.push("APP_URL absente ou invalide (HTTPS exigé en production)");
+  if (problemes.length > 0 || !appUrl) return { problemes };
+
+  return { config: { baseUrl: URL_PAYSECUREHUB, apiKey, merchantId, appUrl } };
+}
+
 const avertissements = new Set<string>();
 
 function avertirUneFois(message: string): void {
@@ -101,6 +130,14 @@ export function choisirPrestataire(): Prestataire {
       if (!problemes) return "CINETPAY";
       avertirUneFois(
         `CinetPay inutilisable (${problemes.join(" ; ")}) : retombée sur « ${repli.toLowerCase()} ».`,
+      );
+      return repli;
+    }
+    case "paysecurehub": {
+      const { problemes } = lireConfigPaySecureHub();
+      if (!problemes) return "PAYSECUREHUB";
+      avertirUneFois(
+        `PaySecureHub inutilisable (${problemes.join(" ; ")}) : retombée sur « ${repli.toLowerCase()} ».`,
       );
       return repli;
     }

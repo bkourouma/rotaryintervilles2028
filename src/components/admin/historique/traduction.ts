@@ -27,7 +27,7 @@ export function libelleAction(code: string): string {
   return mots ? mots.charAt(0).toUpperCase() + mots.slice(1) : "Action non précisée";
 }
 
-const PRESTATAIRES = ["CINETPAY", "SIMULATION", "DECLARE"];
+const PRESTATAIRES = ["CINETPAY", "PAYSECUREHUB", "SIMULATION", "DECLARE"];
 
 export function nomActeur({
   acteur,
@@ -83,8 +83,8 @@ export function detailLisible(
       const nom = reperes.participants?.get(id);
       return nom ? `participant ${nom}` : tout;
     })
-    .replace(/ \((CINETPAY|SIMULATION|DECLARE)\)/g, (_, code: string) =>
-      code === "CINETPAY" ? " (en ligne)" : code === "SIMULATION" ? " (essai)" : "",
+    .replace(/ \((CINETPAY|PAYSECUREHUB|SIMULATION|DECLARE)\)/g, (_, code: string) =>
+      code === "SIMULATION" ? " (essai)" : code === "DECLARE" ? "" : " (en ligne)",
     );
 
   if (action === "PAIEMENT_DECLARE") texte = remplacerCodes(texte, LIBELLES_MOYEN_PAIEMENT);

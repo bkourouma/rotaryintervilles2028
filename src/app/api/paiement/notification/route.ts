@@ -5,7 +5,7 @@ const TAILLE_MAX = 20_000;
 const repondre = (status: number) =>
   new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Notification de CinetPay ; authentifiée par le jeton propre à la transaction. */
+/** Notification du prestataire de paiement : elle déclenche la relecture de la transaction. */
 export async function POST(request: Request): Promise<Response> {
   if (Number(request.headers.get("content-length") ?? 0) > TAILLE_MAX) return repondre(413);
   try {

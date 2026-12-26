@@ -1,10 +1,11 @@
 // Report de l'état lu chez le prestataire, et traitement de ses notifications.
 import { db } from "@/server/db";
-import type { StatutPaiement } from "@/server/validation/constantes";
+import type { Prestataire, StatutPaiement } from "@/server/validation/constantes";
 
-import { obtenirCinetPay } from ".";
+import { obtenirEnLigne } from ".";
 import { lireConfigCinetPay } from "./configuration";
 import { jetonValable, lireNotification } from "./prestataires/cinetpay";
+import { lireNotification as lireNotificationPaySecureHub } from "./prestataires/paysecurehub";
 import { enregistrerEchec, enregistrerSucces } from "./transitions";
 import type { EtatTransaction } from "./types";
 
@@ -28,6 +29,8 @@ export async function appliquerEtat(
   etat: EtatTransaction,
 ): Promise<StatutPaiement | null> {
   if (etat.etat === "REUSSIE") {
+    // Seul CinetPay peut taire le montant encaissé ; `acteur` vaut le prestataire
+    // ou le membre du comité qui a relancé la lecture.
     const accepter = lireConfigCinetPay().config?.accepterSansMontant ?? false;
     return enregistrerSucces(paiementId, acteur, etat, accepter);
   }
@@ -37,37 +40,55 @@ export async function appliquerEtat(
   return null;
 }
 
-/**
- * Traite une notification CinetPay et renvoie le code HTTP de la réponse. Le
- * corps reçu ne sert qu'à désigner et authentifier la transaction : statut et
- * montant sont relus auprès de CinetPay.
- */
-export async function traiterNotification(
-  corps: string,
-  typeContenu: string | null,
-): Promise<200 | 400 | 401 | 503> {
-  const notification = lireNotification(corps, typeContenu);
-  if (!notification) return 400;
+type CodeNotification = 200 | 400 | 401 | 503;
 
-  const paiement = await db.paiement.findUnique({
-    where: { transactionId: notification.transactionId, prestataire: "CINETPAY" },
-  });
-  // Même réponse si la transaction est inconnue ou si le jeton est faux.
-  if (!paiement || !jetonValable(notification.jeton, paiement.empreinteJeton)) return 401;
-
-  const cinetpay = obtenirCinetPay();
-  if (!cinetpay) {
-    console.error("[paiement] Notification reçue, mais CinetPay n'est pas configuré.");
+/** Relit l'état chez le prestataire qui a ouvert le paiement, puis le reporte. */
+async function relire(paiement: {
+  id: string;
+  transactionId: string;
+  prestataire: Prestataire;
+}): Promise<200 | 503> {
+  const prestataire = obtenirEnLigne(paiement.prestataire);
+  if (!prestataire) {
+    console.error("[paiement] Notification reçue, mais le prestataire n'est pas configuré.");
     return 503;
   }
-
   let etat: EtatTransaction;
   try {
-    etat = await cinetpay.consulter(paiement.transactionId);
+    etat = await prestataire.consulter(paiement.transactionId);
   } catch (erreur) {
     consignerIndisponibilite(paiement.transactionId, erreur);
     return 503;
   }
-  await appliquerEtat(paiement.id, "CINETPAY", etat);
+  await appliquerEtat(paiement.id, paiement.prestataire, etat);
   return 200;
+}
+
+/**
+ * Traite la notification d'un prestataire et renvoie le code HTTP de la réponse.
+ * Le corps reçu ne sert qu'à désigner la transaction (et, pour CinetPay, à
+ * l'authentifier) : statut et montant sont relus auprès du prestataire.
+ */
+export async function traiterNotification(
+  corps: string,
+  typeContenu: string | null,
+): Promise<CodeNotification> {
+  const cinetpay = lireNotification(corps, typeContenu);
+  if (cinetpay) {
+    const paiement = await db.paiement.findUnique({
+      where: { transactionId: cinetpay.transactionId, prestataire: "CINETPAY" },
+    });
+    // Même réponse si la transaction est inconnue ou si le jeton est faux.
+    if (!paiement || !jetonValable(cinetpay.jeton, paiement.empreinteJeton)) return 401;
+    return relire(paiement);
+  }
+
+  const transactionId = lireNotificationPaySecureHub(corps);
+  if (!transactionId) return 400;
+  const paiement = await db.paiement.findUnique({
+    where: { transactionId, prestataire: "PAYSECUREHUB" },
+  });
+  // Transaction inconnue : rien à relire, et rien à faire répéter au prestataire.
+  if (!paiement) return 200;
+  return relire(paiement);
 }

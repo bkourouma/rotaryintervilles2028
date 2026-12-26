@@ -305,7 +305,7 @@ Effets : crée un paiement `A_VERIFIER` ; l'inscription passe `PAIEMENT_A_VERIFI
 
 | Clé | Cas |
 |---|---|
-| `moyen` | Hors liste, ou autre que `VIREMENT` quand CinetPay est le prestataire actif (`VIREMENT_SEULEMENT`) |
+| `moyen` | Hors liste, ou autre que `VIREMENT` quand un paiement en ligne réel est actif (`VIREMENT_SEULEMENT`) |
 | `referenceTransaction` | Longueur ou caractères non admis |
 | `_global` | `INSCRIPTION_INTROUVABLE` ; `REFUS_PAIEMENT[statut]` ; seuil de débit atteint (section 1) |
 | `_global` | Erreur inattendue |
@@ -345,6 +345,31 @@ Effets : paiement `INITIE` passé à `ECHOUE`, motif « Paiement simulé refusé
 **Succès** : même forme que `obtenirPaiementSimule`.
 
 **Erreurs** : `SIMULATION_TERMINEE` si le paiement n'est ni `INITIE` ni `ECHOUE` ; `SIMULATION_INTROUVABLE` ; `SIMULATION_INDISPONIBLE`.
+
+#### PaySecureHub : à lire avant toute bascule
+
+L'adaptateur (`src/server/paiement/prestataires/paysecurehub.ts`) suit le guide d'intégration « Hub » du prestataire. Il n'a pas encore encaissé de paiement réel pour ce site : le prestataire n'a pas de bac à sable, le premier essai est donc un vrai paiement, à faire avec un petit montant.
+
+Déroulé :
+
+1. `demarrerPaiement` appelle `POST /api/payhub-ws/build-away` (en-têtes `ApiKey` et `MerchantId`) et renvoie au navigateur l'adresse de la page de paiement (`url`).
+2. Le payeur règle sur la page du prestataire, qui le ramène sur `/inscription/paiement/retour?reference=…`.
+3. Le prestataire notifie `POST /api/paiement/notification`. La notification n'est pas signée : seul `codePaiement` (notre identifiant de transaction, non devinable) en est retenu, et l'état est relu par `POST /api/airtime/status/transact` avec nos identifiants. Une transaction inconnue répond 200 sans rien faire ; un prestataire injoignable répond 503.
+
+Comportement :
+
+- seul `payments.state` fait foi : `SUCCESSFUL` confirme, tout état contenant `FAIL`, `CANCEL`, `REFUS`, `REJECT` ou `ABANDON` passe le paiement à `ECHOUE`, le reste (dont l'absence d'état) le laisse en cours. Un `code: 200` sans état ne confirme rien ;
+- le montant comparé au total dû est `payments.amount`. S'il diffère, le paiement passe « à vérifier » et attend le comité ;
+- un succès qui suit un échec de la même transaction est rattrapé (le prestataire annonce ce cas) ;
+- le prestataire n'annonce pas l'expiration de son lien : un paiement resté en cours plus d'une heure est tenu pour expiré quand le payeur relance, et un nouveau lien est ouvert. Un succès tardif de l'ancien lien reste rapproché ;
+- le téléphone du payeur n'est transmis que s'il s'agit d'un numéro ivoirien à dix chiffres ;
+- si la notification se perd, l'état est relu quand le payeur relance le paiement, ou quand le comité clique « Revérifier ».
+
+Points à vérifier au premier paiement réel :
+
+1. `payments.amount` est-il le montant demandé, ou le montant frais compris ? Dans le second cas, tout paiement passerait « à vérifier ».
+2. Le prestataire renvoie-t-il bien la notification à `Url_Callback` pour un succès comme pour un abandon ?
+3. Délais : 15 s à l'ouverture, 7 s à la consultation.
 
 #### CinetPay : à lire avant toute bascule
 
@@ -690,7 +715,9 @@ Source : `.env.example`, `src/server/auth/configuration.ts`, `src/server/paiemen
 | `SITE_URL` | Adresse publique du site : métadonnées, plan du site et `robots.txt`. Lue à la compilation des pages statiques. | non | vide (pas de `metadataBase`) ; `http://localhost:3000` pour `robots.txt` et le plan du site |
 | `STORAGE_DIR` | Dossier des pièces jointes de la gestion de projet, à sauvegarder avec la base. Refusé s’il est sous `public/` ou `.next/`. | non | `storage` (dossier `./storage`) |
 | `SESSION_SECRET` | Secret de signature des sessions, 32 caractères au moins. Le changer déconnecte tous les membres. | oui pour le comité | vide (espace du comité indisponible) |
-| `PAYMENT_PROVIDER` | `simulation`, `declare` ou `cinetpay` | non | vide : `simulation` en développement et test, `declare` sinon. Valeur inconnue, ou `simulation` hors développement, ou `cinetpay` mal configuré : repli avec avertissement en console. |
+| `PAYMENT_PROVIDER` | `simulation`, `declare`, `paysecurehub` ou `cinetpay` | non | vide : `simulation` en développement et test, `declare` sinon. Valeur inconnue, ou `simulation` hors développement, ou prestataire mal configuré : repli avec avertissement en console. |
+| `PAYSECUREHUB_API_KEY` | Clé API PaySecureHub | oui si `paysecurehub` | vide |
+| `PAYSECUREHUB_MERCHANT_ID` | Identifiant marchand PaySecureHub | oui si `paysecurehub` | vide |
 | `CINETPAY_API_KEY` | Identifiant marchand CinetPay | oui si `cinetpay` | vide |
 | `CINETPAY_API_PASSWORD` | Mot de passe marchand CinetPay | oui si `cinetpay` | vide |
 | `CINETPAY_ENVIRONNEMENT` | `sandbox` ou `production` | non | `sandbox`. `sandbox` refusé si `NODE_ENV=production` ; clé `sk_test_` refusée en `production`. |

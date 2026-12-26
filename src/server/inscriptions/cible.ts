@@ -8,6 +8,7 @@ export interface Cible {
   email: string;
   nom: string;
   prenoms: string;
+  telephone: string;
   montantFcfa: number;
   statut: StatutDossier;
 }
@@ -34,6 +35,7 @@ export async function trouverCible(
       email: d.payeurEmail,
       nom: d.payeurNom,
       prenoms: d.payeurPrenoms,
+      telephone: d.payeurTelephone,
       montantFcfa: d.montantTotalFcfa,
       statut: d.statut,
     };
@@ -49,6 +51,7 @@ export async function trouverCible(
       email: c.contactEmail,
       nom: c.contactNom,
       prenoms: c.contactPrenoms,
+      telephone: c.contactTelephone,
       montantFcfa: c.montantFcfa,
       statut: c.statut,
     };

@@ -10,6 +10,8 @@ export interface DemandePaiement {
   email: string;
   nom: string;
   prenoms: string;
+  /** Sert à préremplir la page de paiement, quand le prestataire le permet. */
+  telephone?: string;
 }
 
 export interface PaiementOuvert {
@@ -38,6 +40,11 @@ export interface PaymentProvider {
   readonly prestataire: Prestataire;
   /** `false` : rien à ouvrir en ligne, le payeur déclare son paiement. */
   readonly enLigne: boolean;
+  /**
+   * Durée de vie d'un lien de paiement, pour un prestataire qui n'annonce pas son
+   * expiration : au-delà, un paiement resté en cours est tenu pour expiré.
+   */
+  readonly validiteLienMs?: number;
   /** Identifiant unique, accepté par le prestataire et non devinable. */
   genererTransactionId(): string;
   /** Lève `PrestataireIndisponibleError` si le paiement n'a pas pu être ouvert. */

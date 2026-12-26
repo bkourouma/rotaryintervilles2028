@@ -71,4 +71,4 @@ ssh -t <serveur> docker exec -it rotaryintervilles2028-app npm run comite:creer-
 
 - `SMTP_*` : sans eux, aucun courriel ne part (confirmation d'inscription, rappels, campagnes).
 - Les coordonnées de règlement (`src/content/reglement.ts`).
-- `PAYMENT_PROVIDER=cinetpay` et ses clés, une fois le compte marchand ouvert.
+- `PAYMENT_PROVIDER=paysecurehub`, `PAYSECUREHUB_API_KEY` et `PAYSECUREHUB_MERCHANT_ID`, une fois le compte marchand ouvert. Le prestataire n'a pas de bac à sable : le premier essai est un vrai paiement, à faire avec un petit montant.

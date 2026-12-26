@@ -12,10 +12,9 @@ import type {
   DonneesDemarrerPaiement,
 } from "@/server/validation/paiement";
 
-import { obtenirPrestataire } from ".";
+import { encaisseEnLigne, obtenirPrestataire } from ".";
 import { choisirPrestataire } from "./configuration";
-import { refuseEnLigne } from "./plafond";
-import { MONTANT_MAX_FCFA, MONTANT_MIN_FCFA } from "./prestataires/cinetpay";
+import { bornesEnLigne, refuseEnLigne } from "./plafond";
 import { appliquerEtat, consignerIndisponibilite, MOTIF_ECHEC } from "./rapprochement";
 import {
   enregistrerDeclaration,
@@ -80,6 +79,7 @@ async function ouvrir(
       email: cible.email,
       nom: cible.nom,
       prenoms: cible.prenoms,
+      telephone: cible.telephone,
     });
   } catch (erreur) {
     consignerIndisponibilite(cible.reference, erreur);
@@ -108,8 +108,13 @@ export async function demarrer(donnees: DonneesDemarrerPaiement): Promise<Paieme
 
   if (!provider.enLigne) return { ...base, etape: "declaration" };
   if (refuseEnLigne(provider.prestataire, cible.montantFcfa)) {
+    const bornes = bornesEnLigne(provider.prestataire);
+    const accepte =
+      bornes && bornes.maxFcfa !== null
+        ? `les montants de ${formatFCFA(bornes.minFcfa)} à ${formatFCFA(bornes.maxFcfa)}`
+        : `les montants à partir de ${formatFCFA(bornes?.minFcfa ?? 0)}`;
     throw new ErreurMetier(
-      `Le paiement en ligne accepte les montants de ${formatFCFA(MONTANT_MIN_FCFA)} à ${formatFCFA(MONTANT_MAX_FCFA)}. Réglez par virement bancaire, puis déclarez votre paiement.`,
+      `Le paiement en ligne accepte ${accepte}. Réglez par virement bancaire, puis déclarez votre paiement.`,
     );
   }
 
@@ -141,7 +146,15 @@ export async function demarrer(donnees: DonneesDemarrerPaiement): Promise<Paieme
       consignerIndisponibilite(actuelle.reference, erreur);
       return redirection(paiement.urlPaiement);
     }
-    if (etat.etat === "EN_COURS") return redirection(paiement.urlPaiement);
+    if (etat.etat === "EN_COURS") {
+      // Le prestataire n'annonce pas toujours l'expiration de son lien : au-delà de
+      // sa durée de vie, un nouveau paiement est ouvert plutôt qu'un lien mort.
+      const age = Date.now() - paiement.createdAt.getTime();
+      if (provider.validiteLienMs === undefined || age <= provider.validiteLienMs) {
+        return redirection(paiement.urlPaiement);
+      }
+      etat = { etat: "EXPIREE" };
+    }
 
     const statut = await appliquerEtat(paiement.id, provider.prestataire, etat);
     if (statut === "CONFIRME") return { ...suite, etape: "confirme" };
@@ -157,9 +170,10 @@ export async function declarer(
   donnees: DonneesDeclarerPaiement,
 ): Promise<{ reference: string; montantFcfa: number; statut: "PAIEMENT_A_VERIFIER" }> {
   const cible = await exigerCible(donnees);
-  // Avec CinetPay, une déclaration Mobile Money doublerait un paiement en ligne.
-  if (choisirPrestataire() === "CINETPAY" && donnees.moyen !== "VIREMENT") {
-    const impose = refuseEnLigne("CINETPAY", cible.montantFcfa);
+  // Avec un vrai paiement en ligne, une déclaration Mobile Money le doublerait.
+  const actif = choisirPrestataire();
+  if (encaisseEnLigne(actif) && donnees.moyen !== "VIREMENT") {
+    const impose = refuseEnLigne(actif, cible.montantFcfa);
     throw new ErreurMetier(impose ? VIREMENT_IMPOSE : VIREMENT_SEULEMENT, "moyen");
   }
   const { reference, montantFcfa } = await enregistrerDeclaration(cible, {

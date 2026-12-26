@@ -128,12 +128,13 @@ export const LIBELLES_MOYEN_PAIEMENT: Record<MoyenPaiement, string> = {
   VIREMENT: "Virement bancaire",
 };
 
-export const PRESTATAIRES = ["SIMULATION", "DECLARE", "CINETPAY"] as const;
+export const PRESTATAIRES = ["SIMULATION", "DECLARE", "CINETPAY", "PAYSECUREHUB"] as const;
 export type Prestataire = (typeof PRESTATAIRES)[number];
 export const LIBELLES_PRESTATAIRE: Record<Prestataire, string> = {
   SIMULATION: "Simulation",
   DECLARE: "Paiement déclaré",
   CINETPAY: "CinetPay",
+  PAYSECUREHUB: "PaySecureHub",
 };
 
 export const FORMATS_INTERET = [

@@ -70,7 +70,7 @@ export function ActionsPaiement({ paiement, inscription, retour }: PropsActionsP
   const champs = { paiementId: id };
   const ancre = `paiement-${id}`;
 
-  if (statut === "INITIE" && prestataire === "CINETPAY") {
+  if (statut === "INITIE" && (prestataire === "CINETPAY" || prestataire === "PAYSECUREHUB")) {
     return (
       <div className={styles.actions}>
         <ConfirmationAction
