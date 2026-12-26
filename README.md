@@ -34,4 +34,4 @@ Après une modification de `prisma/schema.prisma`, lancer `npm run db:migrate` p
 
 ## Sources de marque
 
-Les visuels originaux fournis (cartouche, affiches) sont dans `assets/sources-marque/` et ne sont pas servis par le site. `public/brand/` ne contient que les versions `.webp` allégées et leur fichier `.json` de provenance.
+Les visuels originaux fournis (cartouche, affiches) sont dans `assets/sources-marque/` et ne sont pas servis par le site. `public/brand/` ne contient que les versions `.webp` allégées ; leurs fichiers `.json` de provenance sont aussi dans `assets/sources-marque/`.
