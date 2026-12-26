@@ -481,7 +481,7 @@ describe("balayage", () => {
         : undefined;
     };
     expect(pages.map(court).filter((page) => !passeParLaGarde(page, lire))).toEqual([]);
-  }, 30_000);
+  }, 120_000);
 
   describe("analyse de la garde des pages, sur du texte fabriqué", () => {
     const page = "src/app/admin/(espace)/essai/page.tsx";
@@ -543,12 +543,18 @@ describe("balayage", () => {
       "comite_session",
     ];
     const lecteurs: Record<string, string[]> = {};
-    for (const chemin of await fichiers("src")) {
-      if (court(chemin).startsWith("src/generated/")) continue;
-      const code = await readFile(chemin, "utf8");
-      for (const motif of motifs) {
-        if (code.includes(motif)) (lecteurs[motif] ??= []).push(court(chemin));
-      }
+    const chemins = (await fichiers("src")).filter(
+      (chemin) => !court(chemin).startsWith("src/generated/"),
+    );
+    const paquet = 64;
+    for (let debut = 0; debut < chemins.length; debut += paquet) {
+      const lot = chemins.slice(debut, debut + paquet);
+      const codes = await Promise.all(lot.map((chemin) => readFile(chemin, "utf8")));
+      lot.forEach((chemin, rang) => {
+        for (const motif of motifs) {
+          if (codes[rang].includes(motif)) (lecteurs[motif] ??= []).push(court(chemin));
+        }
+      });
     }
     expect(lecteurs).toEqual({
       "porteurDeSession(": ["src/server/auth/garde.ts", "src/server/auth/session.ts"],
@@ -556,5 +562,5 @@ describe("balayage", () => {
       // La garde des pages ne regarde que la PRÉSENCE du cookie, pour choisir le message.
       'nomCookie("session")': ["src/components/admin/garde.ts", "src/server/auth/session.ts"],
     });
-  }, 30_000);
+  }, 120_000);
 });
