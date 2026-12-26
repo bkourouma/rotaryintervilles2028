@@ -1,0 +1,13 @@
+.file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+  max-width: 76rem;
+}
+
+/* Libellé long : il passe à la ligne au lieu de déborder au téléphone. */
+.convertir {
+  white-space: normal;
+  padding-block: 0.5rem;
+  line-height: 1.1;
+}

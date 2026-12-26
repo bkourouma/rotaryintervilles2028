@@ -1,0 +1,148 @@
+@layer base, ui;
+
+@layer ui {
+  .groupe {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .legende {
+    max-width: 100%;
+    margin-bottom: var(--espace-3);
+    padding: 0;
+    line-height: var(--interligne-serre);
+  }
+
+  .aide {
+    margin-bottom: var(--espace-3);
+  }
+
+  .erreur {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--espace-3);
+  }
+
+  .choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espace-3) var(--espace-2);
+  }
+
+  .empile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .capsule {
+    --bout: 2rem;
+    --bord: 0.3125rem;
+    --depart: 1.125rem;
+    --retrait: calc(var(--bout) + var(--bord) + 0.625rem);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem var(--retrait) 0.5625rem var(--depart);
+    border: var(--trait) solid var(--encre);
+    /* Ronde sur une ligne ; reste lisible quand le libellé en prend plusieurs. */
+    border-radius: 1.5rem;
+    background: var(--eau);
+    line-height: var(--interligne-serre);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color var(--duree) var(--courbe-sortie);
+  }
+
+  /* Le contrôle natif couvre la capsule : clic, clavier et bulle de validation au bon endroit. */
+  .natif {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .libelle {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: transform var(--duree) var(--courbe-pose);
+  }
+
+  /* Repos : un point à droite. Coché : la pastille pleine, cochée, passée à gauche. */
+  .pastille {
+    position: absolute;
+    top: 50%;
+    right: var(--bord);
+    display: grid;
+    place-items: center;
+    width: var(--bout);
+    height: var(--bout);
+    margin-top: calc(var(--bout) / -2);
+    border-radius: 50%;
+    background: var(--encre);
+    color: var(--eau);
+    transform: scale(0.45);
+    transition:
+      right var(--duree) var(--courbe-pose),
+      transform var(--duree) var(--courbe-pose);
+  }
+
+  .pastille svg {
+    width: 56%;
+    height: 56%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity var(--duree) var(--courbe-sortie);
+  }
+
+  .capsule:has(:checked) {
+    background: var(--jaune);
+
+    & .pastille {
+      right: calc(100% - var(--bout) - var(--bord));
+      transform: none;
+    }
+    & .pastille svg {
+      opacity: 1;
+    }
+    & .libelle {
+      transform: translateX(calc(var(--retrait) - var(--depart)));
+    }
+  }
+
+  @media (hover: hover) {
+    .capsule:hover:not(:has(:checked, :disabled)) .pastille {
+      transform: scale(0.7);
+    }
+  }
+
+  .capsule:has(:focus-visible) {
+    outline: var(--trait) solid var(--encre);
+    outline-offset: 0.1875rem;
+  }
+
+  .capsule:has(:disabled) {
+    border-style: dashed;
+    background: var(--eau);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .pastille {
+      background: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+  }
+}

@@ -1,0 +1,75 @@
+/* Jetons du système. Mobile d’abord : les valeurs de base visent 360 à 390 px. */
+:root {
+  /* Aplats */
+  --terre: #8ed462;
+  --eau: #f5f1e4;
+  --encre: #2c2e2a;
+  --jaune: #f5e211;
+  --corail: #ff705d; /* étiquettes et libellés courts seulement */
+  --bleu: #2ba0ff; /* étiquettes et libellés courts seulement */
+  --lilas: #ebc1ff;
+  --blanc: #ffffff; /* île de l’emblème officiel seulement */
+
+  /* Type : une famille, une graisse, une chasse */
+  --police: var(--police-projet), "Repli Intervilles", "Arial Narrow", sans-serif;
+  --graisse: 600;
+  --chasse: 88%;
+  --texte-s: 1.0625rem;
+  --texte-m: clamp(1.25rem, 1.17rem + 0.35vw, 1.5rem);
+  --texte-l: clamp(1.375rem, 1.25rem + 0.55vw, 1.875rem);
+  --titre-s: clamp(1.75rem, 1.5rem + 1.1vw, 2.75rem);
+  --titre-m: clamp(2rem, 1.55rem + 2.4vw, 4.25rem);
+  --titre-l: clamp(2.25rem, 12.3vw, 3.5rem);
+  --titre-xl: clamp(2.75rem, 15.1vw, 5rem);
+  --interligne-titre: 0.95;
+  --interligne-serre: 1.09;
+  --interligne-texte: 1.24;
+  --approche-titre: -0.06em;
+  --mots-titre: 0.07em; /* compense l’approche serrée entre les mots */
+  --approche-texte: -0.025em;
+  --mesure: 34em;
+
+  /* Espacements */
+  --espace-1: 0.25rem;
+  --espace-2: 0.5rem;
+  --espace-3: 0.75rem;
+  --espace-4: 1rem;
+  --espace-5: 1.5rem;
+  --espace-6: 2rem;
+  --espace-7: 3rem;
+  --espace-8: 4.5rem;
+  --espace-9: 7rem;
+  --marge: max(1rem, 4.6vw); /* bord du cadre au texte */
+  --espace-section: clamp(3.5rem, 2.6rem + 5vw, 9rem);
+  --rive: clamp(5.75rem, 17vw, 18rem); /* hauteur d’un rivage */
+
+  /* Formes et commandes */
+  --rayon-capsule: 999px;
+  --rayon-tuile: 2rem;
+  --trait: 0.1875rem;
+  --cible: 2.75rem; /* cible tactile minimale, 44 px */
+
+  /* Mouvement : une seule durée, un léger dépassement avant la pose */
+  --duree: 0.4s;
+  --courbe-pose: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --courbe-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --hauteur-entete: 4.5rem;
+
+  /* Hauteur visible du téléphone, barres du navigateur comprises */
+  --ecran: 100vh;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --ecran: 100svh;
+  }
+}
+
+@media (min-width: 37.5rem) {
+  :root {
+    --titre-l: clamp(3.5rem, 1.1rem + 7.4vw, 12rem);
+    --titre-xl: clamp(5rem, 10.4vw, 17rem);
+    --hauteur-entete: 5.25rem;
+  }
+}

@@ -1,0 +1,21 @@
+// Envoi d’une nouvelle version sans JavaScript : voir `partage/relais.ts`.
+import { lienFiche } from "@/components/admin/documents/fiche/affichage";
+import { FAITS_DOCUMENTS } from "@/components/admin/documents/faits";
+import { relayer } from "@/components/admin/documents/partage/relais";
+import { recevoirVersion } from "@/server/documents/routes";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const { id } = await params;
+  return relayer(request, {
+    traiter: (envoi) => recevoirVersion(envoi, id),
+    // La page ouvre alors « Ajouter une version ».
+    retour: `${lienFiche(id)}?envoi=refuse`,
+    succes: () => ({
+      destination: lienFiche(id),
+      fait: FAITS_DOCUMENTS["version-envoyee"],
+    }),
+  });
+}

@@ -1,0 +1,109 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  max-width: 56rem;
+  margin-top: var(--espace-6);
+  overflow-wrap: anywhere;
+}
+.liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-2);
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.article > * {
+  max-width: 100%;
+}
+.article p {
+  max-width: var(--mesure);
+  margin: 0;
+}
+.texte {
+  white-space: pre-line;
+}
+.reperes,
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-3);
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  width: 100%;
+}
+/* Un formulaire sans dépliant (« Relance faite ») tient sa place parmi les commandes. */
+.commandes > .formulaire {
+  width: auto;
+}
+.anciens > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+  margin-bottom: var(--espace-3);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  width: 100%;
+  max-width: 40rem;
+}
+.formulaire > * {
+  width: 100%;
+  min-width: 0;
+}
+.formulaire .envoyer {
+  width: auto;
+  white-space: normal;
+  line-height: 1.1;
+}
+.cases {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cases legend {
+  padding: 0;
+  margin-bottom: var(--espace-2);
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+  cursor: pointer;
+}
+.case input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--encre);
+}

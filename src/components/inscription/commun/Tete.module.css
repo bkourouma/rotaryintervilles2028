@@ -1,0 +1,45 @@
+/* Mêmes places que la tête des étapes : le titre à gauche, le plan qui sort du cadre à droite. */
+.tete {
+  --fuite: max(var(--marge), (100vw - 44rem) / 2);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 26vw, 7rem);
+  align-items: center;
+  column-gap: var(--espace-2);
+}
+
+.textes {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+
+.titre:focus {
+  outline: none;
+}
+
+.reference {
+  font-size: var(--texte-s);
+  line-height: var(--interligne-serre);
+}
+.code {
+  display: block;
+  font-size: var(--texte-l);
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+@media (min-width: 37.5rem) {
+  .tete {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    column-gap: var(--espace-5);
+  }
+}
+
+/* Le repère avance au cœur de la presqu’île, plus longue ici qu’à côté des étapes. */
+@media (min-width: 64rem) {
+  .tete {
+    --pose: 4rem;
+  }
+}

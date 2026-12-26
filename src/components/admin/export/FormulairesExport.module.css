@@ -1,0 +1,45 @@
+.rappel {
+  display: grid;
+  gap: var(--espace-3);
+  padding: var(--espace-5) var(--espace-4);
+  border-radius: var(--rayon-tuile);
+  background: var(--lilas);
+}
+.rappel > * {
+  max-width: var(--mesure);
+}
+.rappel ul {
+  display: grid;
+  gap: var(--espace-1);
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.titre {
+  font-size: var(--titre-s);
+  line-height: 1.1;
+}
+.formulaires {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espace-7);
+}
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espace-4);
+}
+.commande {
+  justify-self: start;
+  margin-top: var(--espace-2);
+}
+
+@media (min-width: 48rem) {
+  .rappel {
+    padding: var(--espace-5) var(--espace-6);
+  }
+  .formulaires {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

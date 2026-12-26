@@ -1,0 +1,49 @@
+/* La section réserve la rive de la terre qui la suit. */
+.partenaires {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+  padding-bottom: calc(var(--rive) + var(--espace-5));
+}
+.titre {
+  padding-inline: var(--marge);
+}
+.groupe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+}
+.cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 90%;
+  min-height: 8.5rem;
+  padding: 2rem 18% 2.25rem var(--marge);
+  isolation: isolate;
+}
+.capDroit {
+  margin-left: auto;
+  padding: 2rem var(--marge) 2.25rem 20%;
+}
+.trace {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.logos {
+  padding-inline: var(--marge);
+}
+
+@media (min-width: 48rem) {
+  .cap {
+    width: min(66%, 56rem);
+    min-height: 9rem;
+    padding: 2rem 12% 2.25rem var(--marge);
+  }
+  .capDroit {
+    padding: 2rem var(--marge) 2.25rem 14%;
+  }
+}

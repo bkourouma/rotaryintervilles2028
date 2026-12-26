@@ -1,0 +1,245 @@
+/* La base est le vrai tableau : il sert au large et, toujours, sur le papier. */
+.cadre {
+  container-type: inline-size;
+  min-width: 0;
+}
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.15;
+  text-align: left;
+}
+.tableau th,
+.tableau td {
+  padding: var(--espace-2) var(--espace-3);
+  vertical-align: baseline;
+}
+.tableau tbody th {
+  overflow-wrap: anywhere;
+}
+.tableau thead th {
+  padding-top: 0;
+  font-size: 1rem;
+}
+.tableau td,
+.tableau thead th + th {
+  text-align: right;
+  white-space: nowrap;
+}
+.tableau tbody + tbody::before {
+  display: table-row;
+  height: var(--espace-2);
+  content: "";
+}
+
+.libelle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-3);
+}
+.detail {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 1rem;
+}
+.rubrique {
+  display: none;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  color: inherit;
+}
+/* Sous une ligne, sur toute la largeur : ses pièces. */
+.tableau .complement > td {
+  padding-block: 0;
+  padding-left: var(--espace-5);
+  text-align: left;
+  white-space: normal;
+}
+
+/* Bande à bouts ronds, comme les tableaux du site. */
+.groupe > * {
+  background: var(--lilas);
+}
+.groupe > :first-child {
+  border-radius: var(--rayon-ligne) 0 0 var(--rayon-ligne);
+}
+.groupe > :last-child {
+  border-radius: 0 var(--rayon-ligne) var(--rayon-ligne) 0;
+}
+.groupe th,
+.total {
+  font-size: 1.125rem;
+}
+.ligne th {
+  padding-left: var(--espace-5);
+}
+.ligne + .ligne > *,
+.complement + .ligne > * {
+  border-top: 1px solid var(--encre);
+}
+.total > * {
+  border-top: var(--trait) solid var(--encre);
+}
+
+@media screen {
+  /* Trop étroit pour des colonnes : une fiche par ligne, chaque montant sous sa rubrique. */
+  @container (max-width: 47.99rem) {
+    .tableau,
+    .tableau tbody {
+      display: block;
+    }
+    .tableau thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .tableau tbody + tbody {
+      margin-top: var(--espace-4);
+    }
+    .tableau tbody + tbody::before {
+      display: none;
+    }
+    .tableau tbody tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espace-1);
+      padding: var(--espace-3) var(--espace-4);
+    }
+    .tableau tbody th,
+    .tableau tbody td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+    }
+    /* Une rubrique par ligne : libellé à gauche, montant à droite. */
+    .tableau tbody td {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 var(--espace-3);
+    }
+    .tableau tbody td > :last-child {
+      margin-left: auto;
+      text-align: right;
+    }
+    .tableau tbody tr.ligne {
+      padding-left: var(--espace-6);
+    }
+    /* Cachée à l’œil, gardée dans la ligne : sans elle, les suivantes changeraient de colonne
+       pour un lecteur d’écran. */
+    .tableau tbody td[data-vide] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .rubrique {
+      display: block;
+      font-size: 1rem;
+    }
+    .groupe {
+      border-radius: var(--rayon-ligne);
+      background: var(--lilas);
+    }
+    .tableau .ligne + .ligne > * {
+      border: 0;
+    }
+    .ligne + .ligne,
+    .complement + .ligne {
+      border-top: 1px solid var(--encre);
+    }
+    .tableau .complement + .ligne > * {
+      border: 0;
+    }
+    .tableau tbody tr.complement {
+      padding-block: 0;
+      padding-left: var(--espace-6);
+    }
+    .tableau tbody .complement > td {
+      display: block;
+      padding: 0;
+    }
+    .total {
+      border-top: var(--trait) solid var(--encre);
+    }
+  }
+}
+
+@media print {
+  .cadre {
+    container-type: normal;
+  }
+  .tableau {
+    font-size: 9.5pt;
+  }
+  .tableau th,
+  .tableau td {
+    padding: 3pt 0 3pt 8pt;
+  }
+  .tableau tbody th,
+  .tableau thead th:first-child {
+    padding-left: 0;
+  }
+  .tableau .ligne th {
+    padding-left: 10pt;
+  }
+  .tableau thead th,
+  .detail {
+    font-size: 8.5pt;
+  }
+  .groupe th,
+  .total {
+    font-size: 10.5pt;
+  }
+  .tableau tbody + tbody::before {
+    display: none;
+  }
+
+  /* Noir sur blanc : des filets à la place des aplats, que l’imprimante ne rend pas. */
+  .groupe > * {
+    border-top: 1pt solid #000;
+    border-radius: 0;
+    background: none;
+  }
+  .groupe > :first-child,
+  .groupe > :last-child {
+    border-radius: 0;
+  }
+  .groupe + .ligne > *,
+  .ligne + .ligne > * {
+    border-top: 0.25pt solid #000;
+  }
+  .total > * {
+    border-top: 2pt solid #000;
+    border-bottom: 2pt solid #000;
+  }
+
+  /* L’en-tête de colonnes revient en haut de chaque page ; aucune ligne n’est coupée. Un groupe
+     ne se sépare pas de sa première ligne, ni la dernière ligne ou le total de ce qui précède. */
+  .tableau thead {
+    display: table-header-group;
+  }
+  .tableau tr {
+    break-inside: avoid;
+  }
+  .groupe:not(:last-child),
+  .tableau thead tr {
+    break-after: avoid;
+  }
+  .ligne:last-child,
+  .total {
+    break-before: avoid;
+  }
+}

@@ -1,0 +1,30 @@
+.orBrun {
+  display: grid;
+  gap: var(--espace-6);
+}
+.texte {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-4);
+}
+/* Positionnée pour passer devant le rivage qu’elle recouvre. */
+.cabosse {
+  position: relative;
+  width: 104%;
+  max-width: 30rem;
+  margin-left: 6%;
+}
+
+@media (min-width: 48rem) {
+  .orBrun {
+    grid-template-columns: 5fr 6fr;
+    gap: 7%;
+    align-items: center;
+  }
+  /* La cabosse déborde sur la rive et sur le bord du cadre. */
+  .cabosse {
+    width: calc(100% + var(--marge));
+    max-width: none;
+    margin: -7vw 0 0 calc(var(--marge) * -1);
+  }
+}

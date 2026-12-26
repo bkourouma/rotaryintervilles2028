@@ -1,0 +1,13 @@
+.contenu {
+  overflow-x: clip;
+}
+
+/* Marges par défaut des pages qui ne dessinent pas encore leurs lobes. */
+.contenu > :where(h1, h2, p, ul, ol, dl, section:not([class])) {
+  padding-inline: var(--marge);
+  margin-bottom: var(--espace-5);
+}
+
+.contenu:focus {
+  outline: none;
+}

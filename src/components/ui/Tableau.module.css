@@ -1,0 +1,141 @@
+@layer base, ui;
+
+@layer ui {
+  .cadre {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tableau {
+    display: block;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--texte-s);
+    line-height: var(--interligne-serre);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .legende {
+    display: block;
+    margin-bottom: var(--espace-4);
+    font-size: var(--texte-l);
+    text-align: left;
+  }
+
+  /* Téléphone : une fiche par ligne, l’en-tête de colonnes reste lu. */
+  .tete {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tableau tbody {
+    display: grid;
+    gap: var(--espace-2);
+  }
+
+  .tableau tbody tr {
+    display: grid;
+    gap: var(--espace-2);
+    padding: var(--espace-4);
+    border-radius: 1.25rem;
+    background: var(--eau);
+  }
+
+  .tableau tbody tr:nth-child(even) {
+    background: var(--lilas);
+  }
+
+  .tableau th,
+  .tableau td {
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .tableau .entete {
+    font-size: var(--texte-l);
+  }
+
+  .tableau tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--espace-1) var(--espace-4);
+  }
+
+  .valeur {
+    min-width: 0;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .nombre {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container (min-width: 40rem) {
+    .tableau {
+      display: table;
+    }
+
+    .legende {
+      display: table-caption;
+    }
+
+    .tete {
+      position: static;
+      display: table-header-group;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .tableau tbody {
+      display: table-row-group;
+    }
+
+    .tableau tbody tr {
+      display: table-row;
+    }
+
+    .tableau th,
+    .tableau tbody td {
+      display: table-cell;
+      padding: var(--espace-3) var(--espace-4);
+    }
+
+    /* Bandes alternées à bouts ronds, sans filet. */
+    .tableau tbody tr > :first-child {
+      border-radius: 1.25rem 0 0 1.25rem;
+      background: inherit;
+    }
+    .tableau tbody tr > :last-child {
+      border-radius: 0 1.25rem 1.25rem 0;
+    }
+
+    .tableau .entete {
+      font-size: var(--texte-s);
+    }
+
+    .rubrique {
+      display: none;
+    }
+
+    .valeur {
+      text-align: inherit;
+    }
+
+    .tableau .nombre {
+      text-align: right;
+    }
+  }
+}

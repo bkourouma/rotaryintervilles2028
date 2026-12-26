@@ -1,0 +1,49 @@
+/* Repère posé dans un coin du lien : hors flux, rien ne bouge quand il apparaît. */
+.repere {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 0.125rem solid var(--eau);
+  border-radius: 50%;
+  background: var(--encre);
+  opacity: 0;
+  pointer-events: none;
+}
+:has(> .repere) {
+  position: relative;
+}
+.repere[data-attente] {
+  opacity: 1;
+}
+
+.annonce {
+  position: fixed;
+  z-index: 10;
+  top: var(--espace-2);
+  left: 50%;
+  padding: var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon-capsule);
+  background: var(--encre);
+  color: var(--eau);
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.annonce:empty {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .repere[data-attente] {
+    animation: battement 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes battement {
+  to {
+    transform: scale(0.55);
+  }
+}

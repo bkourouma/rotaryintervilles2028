@@ -1,0 +1,136 @@
+.section.section {
+  padding: 0 0 calc(var(--rive) + var(--espace-5));
+}
+.haut {
+  display: grid;
+  gap: var(--espace-6);
+  padding-inline: var(--marge);
+}
+
+.liste {
+  display: grid;
+  gap: var(--espace-5);
+}
+.liste .formule {
+  --bout: clamp(3rem, 16.4vw, 4rem);
+  --bord: 0.75rem;
+  --depart: clamp(1.125rem, 7.2vw, 1.75rem);
+  --suite: 0.5rem;
+  --courbe-pose: cubic-bezier(0.34, 1.16, 0.64, 1);
+
+  display: flex;
+  min-height: 5.5rem;
+  padding-block: 0.5rem 0.625rem;
+  font-size: clamp(1.625rem, 7.4vw, 2.25rem);
+  letter-spacing: -0.05em;
+  /* La pastille garde sa place : un libellé trop long passe à la ligne. */
+  white-space: normal;
+}
+.ligne {
+  display: grid;
+  gap: 0.25rem;
+}
+.offre:nth-child(2) .formule {
+  width: 95%;
+}
+.offre:nth-child(n + 3) .formule {
+  width: 90%;
+}
+.inclus {
+  padding: 0.625rem 0 0 clamp(1.125rem, 7.2vw, 1.75rem);
+  line-height: var(--interligne-serre);
+}
+
+.commun {
+  display: grid;
+  gap: var(--espace-5);
+}
+.bloc {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-2);
+}
+
+.club {
+  margin-top: var(--espace-5);
+}
+.clubTexte {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-4);
+}
+.club .inscrireClub {
+  --bout: clamp(2.25rem, 11.3vw, 2.75rem);
+  --depart: clamp(1rem, 5.1vw, 1.25rem);
+
+  font-size: clamp(1.25rem, 7.2vw, 1.8125rem);
+}
+.montant {
+  font-size: clamp(2.75rem, 14.4vw, 5.25rem);
+  line-height: var(--interligne-titre);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+@media (min-width: 37.5rem) {
+  .liste {
+    gap: var(--espace-6);
+  }
+  .liste .formule {
+    --bout: clamp(4.5rem, 7vw, 8rem);
+    --bord: 1rem;
+    --depart: clamp(2rem, 3.4vw, 4rem);
+    --suite: 1.5rem;
+
+    min-height: clamp(6.5rem, 9.4vw, 11rem);
+    font-size: clamp(2.25rem, 4.7vw, 6rem);
+  }
+  .offre:nth-child(2) .formule {
+    width: 93%;
+  }
+  .offre:nth-child(n + 3) .formule {
+    width: 86%;
+  }
+  .inclus {
+    padding-left: clamp(2rem, 3.4vw, 4rem);
+  }
+  .commun {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espace-7);
+  }
+}
+
+/* Nom et tarif sur une seule ligne dès que les deux tiennent à côté de la pastille. */
+@media (min-width: 48rem) {
+  .liste .formule > span:first-child {
+    flex: 1;
+  }
+  .ligne {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .haut {
+    gap: var(--espace-7);
+  }
+  .offre:nth-child(2) .formule {
+    width: 88%;
+  }
+  .offre:nth-child(n + 3) .formule {
+    width: 76%;
+  }
+  .montant {
+    font-size: var(--titre-l);
+  }
+  .club {
+    width: 64%;
+    margin-top: var(--espace-6);
+    padding-block: 7rem;
+  }
+  .commun {
+    max-width: 76%;
+  }
+}

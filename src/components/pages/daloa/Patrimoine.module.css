@@ -1,0 +1,183 @@
+.tete {
+  display: grid;
+  gap: var(--espace-4);
+}
+.insecable {
+  white-space: nowrap;
+}
+.legende {
+  padding-top: var(--espace-5);
+}
+.legende ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+/* Sur téléphone, on longe l’archipel : les îles touchent tour à tour chaque bord. */
+.archipel {
+  display: grid;
+  gap: var(--espace-6);
+  margin: var(--espace-7) calc(var(--marge) * -1) 0;
+}
+.ile {
+  position: relative;
+  display: grid;
+  gap: var(--espace-7);
+  align-content: center;
+  width: 92%;
+  padding: 3.75rem 2.5rem 4.75rem 3.25rem;
+  isolation: isolate;
+  scroll-margin-top: var(--espace-5);
+}
+.ile:nth-child(odd) {
+  margin-left: -0.75rem;
+}
+.ile:nth-child(even) {
+  justify-self: end;
+  margin-right: -0.75rem;
+}
+.terre {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.terre path {
+  transition: fill var(--duree) var(--courbe-sortie);
+}
+/* L’île choisie dans la légende. */
+.ile:target .terre path {
+  fill: var(--jaune);
+}
+
+.lieu {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+.dessin {
+  width: min(100%, 13rem);
+  margin-bottom: var(--espace-2);
+}
+.dessin svg {
+  width: 100%;
+}
+.gbetitapea .dessin {
+  width: 8rem;
+}
+.zoukougbeu .dessin,
+.vavoua .dessin {
+  width: 10rem;
+}
+/* Le motif jaune reste visible quand l’île passe au jaune. */
+.ile:target .dessin :global([fill="var(--jaune)"]) {
+  fill: var(--lilas);
+}
+
+@media (min-width: 48rem) {
+  .archipel {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0;
+    padding-inline: calc(var(--marge) * 0.5);
+  }
+  .ile,
+  .ile:nth-child(n) {
+    justify-self: stretch;
+    width: auto;
+    margin: 0;
+    padding: 5.5vw 4vw 8vw 6.5vw;
+  }
+  .ile.gbetitapea {
+    grid-column: 1 / span 6;
+  }
+  .ile.vavoua {
+    grid-column: 7 / span 6;
+    margin-top: 9vw;
+  }
+  .ile.daloa {
+    grid-column: 1 / -1;
+    margin: 2vw 5vw 0 3vw;
+  }
+  .ile.brizeboua {
+    grid-column: 1 / span 7;
+    margin-top: 2vw;
+  }
+  .ile.zoukougbeu {
+    grid-column: 8 / span 5;
+    grid-row: 3;
+    margin-top: 7vw;
+  }
+  .ile.issia {
+    grid-column: 1 / -1;
+    margin: 2vw 0 0 6vw;
+  }
+  /* Deux lieux dans la même localité : côte à côte. */
+  .daloa,
+  .issia {
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: 1fr 1fr;
+    gap: 0 6%;
+  }
+  .daloa .lieu,
+  .issia .lieu {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: var(--espace-3);
+  }
+  .daloa .lieu > :not(p),
+  .issia .lieu > :not(p) {
+    align-self: end;
+  }
+}
+
+@media (min-width: 64rem) {
+  .archipel {
+    margin-top: 3vw;
+  }
+  .ile,
+  .ile:nth-child(n) {
+    padding: 4.4vw 3.6vw 6vw 5.2vw;
+  }
+  .ile.gbetitapea {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    margin-top: 4vw;
+  }
+  .ile.daloa {
+    grid-column: 5 / span 8;
+    grid-row: 1;
+    margin: 0 0 0 1vw;
+  }
+  .ile.vavoua {
+    grid-column: 1 / span 4;
+    grid-row: 2;
+    margin: 3vw -1vw 0 2vw;
+  }
+  .ile.brizeboua {
+    grid-column: 5 / span 4;
+    grid-row: 2;
+    margin: 6vw 0 0 3vw;
+  }
+  .ile.zoukougbeu {
+    grid-column: 9 / span 4;
+    grid-row: 2;
+    margin: 2vw 0 0 2vw;
+  }
+  .ile.issia {
+    grid-column: 2 / span 9;
+    grid-row: 3;
+    margin: 2vw 0 0;
+  }
+  .dessin {
+    width: 17vw;
+  }
+  .gbetitapea .dessin {
+    width: 11vw;
+  }
+  .zoukougbeu .dessin,
+  .vavoua .dessin {
+    width: 13vw;
+  }
+}

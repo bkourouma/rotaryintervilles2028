@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.db
+*.db-journal
+/storage/
+coverage/
+next-env.d.ts
+src/generated/
+*.tsbuildinfo

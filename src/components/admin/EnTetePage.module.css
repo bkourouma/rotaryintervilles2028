@@ -1,0 +1,39 @@
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3) var(--espace-5);
+  margin-bottom: var(--espace-5);
+}
+.parent {
+  font-size: 1.125rem;
+}
+.titres {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--espace-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.complement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+@media (min-width: 48rem) {
+  .titres {
+    flex-basis: 20rem;
+  }
+  .parent + .titres {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 64rem) {
+  .entete {
+    margin-bottom: var(--espace-6);
+  }
+}

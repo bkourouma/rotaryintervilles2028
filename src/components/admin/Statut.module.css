@@ -1,0 +1,48 @@
+.marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 0.125rem solid transparent;
+  border-radius: 1.0625rem;
+  font-size: var(--texte-s);
+  line-height: 1.1;
+  text-align: left;
+  overflow-wrap: normal;
+}
+.marque svg {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0.1875rem;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--eau);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.terre {
+  background: var(--terre);
+}
+.jaune {
+  background: var(--jaune);
+}
+.corail {
+  background: var(--corail);
+}
+.bleu {
+  background: var(--bleu);
+}
+.eau,
+.barre {
+  border-color: var(--encre);
+  background: var(--eau);
+}
+.barre {
+  border-style: dashed;
+}

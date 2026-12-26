@@ -1,0 +1,85 @@
+.partenaires {
+  display: grid;
+  gap: var(--espace-6);
+}
+.arguments {
+  display: grid;
+  gap: var(--espace-6);
+}
+.argument {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-2);
+}
+.suite {
+  justify-self: start;
+}
+.avecLogos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+}
+.vignettes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--espace-3);
+}
+.groupe {
+  display: contents;
+}
+/* Petite étiquette en tête de la première vignette de son format. */
+.etiquette {
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: var(--espace-1);
+  border-bottom: var(--trait) solid var(--encre);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: var(--interligne-serre);
+  text-align: center;
+}
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+.appel {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+  margin-top: var(--espace-4);
+}
+
+@media (min-width: 22.5rem) {
+  .vignettes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) {
+  .vignettes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--espace-5);
+  }
+}
+
+@media (min-width: 64rem) {
+  .vignettes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .partenaires {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 7%;
+    align-items: start;
+  }
+  .arguments {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-top: 0.75rem;
+  }
+  .argument {
+    grid-template-columns: 5fr 6fr;
+    column-gap: var(--espace-6);
+    align-items: baseline;
+  }
+}

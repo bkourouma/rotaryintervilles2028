@@ -1,0 +1,267 @@
+/* Le premier écran est un dessin : tout s’y place dans l’unité du plan (--u). */
+.scene {
+  --u: calc(100vw / 390);
+  /* Hauteur qui manque à l’écran pour montrer « S’inscrire » en entier : le plan se resserre
+     d’autant, chaque élément pour sa part, sans toucher à la capsule. Nulle à 390 × 844. */
+  --manque: clamp(
+    0px,
+    var(--hauteur-entete) + 697 * var(--u) + 0.75rem - var(--ecran),
+    117 * var(--u)
+  );
+
+  position: relative;
+  height: calc(704 * var(--u) - 0.88 * var(--manque));
+  margin-top: calc(-0.12 * var(--manque));
+}
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.planTablette,
+.planBureau {
+  display: none;
+}
+
+.titre {
+  position: absolute;
+  top: calc(29 * var(--u) - 0.1 * var(--manque));
+  left: calc(18 * var(--u));
+  font-size: calc(59 * var(--u) - 0.043 * var(--manque));
+  word-spacing: 0.05em;
+  white-space: nowrap;
+}
+.ligne {
+  display: block;
+}
+
+.quand,
+.signature {
+  position: absolute;
+  left: calc(18 * var(--u));
+  font-size: max(1.125rem, calc(22 * var(--u)));
+  line-height: var(--interligne-serre);
+  letter-spacing: -0.03em;
+}
+.quand span,
+.signature span {
+  display: block;
+}
+.quand {
+  top: calc(265 * var(--u) - 0.333 * var(--manque));
+}
+.signature {
+  top: calc(335 * var(--u) - 0.436 * var(--manque));
+}
+
+.antilope {
+  position: absolute;
+  top: calc(252 * var(--u) - 0.547 * var(--manque));
+  left: calc(195 * var(--u) + 0.162 * var(--manque));
+  width: calc(191 * var(--u) - 0.162 * var(--manque));
+  overflow: visible;
+}
+
+.lieux > li {
+  position: absolute;
+}
+.lieux .lieu {
+  --bout: 1.75rem;
+  --depart: 0.875rem;
+  --suite: 0.4375rem;
+
+  font-size: max(1.125rem, calc(22 * var(--u)));
+}
+.hotel {
+  top: calc(426 * var(--u) - 0.53 * var(--manque));
+  left: calc(18 * var(--u));
+}
+.plage {
+  top: calc(484 * var(--u) - 0.564 * var(--manque));
+  left: calc(26 * var(--u));
+}
+.village {
+  top: calc(579 * var(--u) - 0.845 * var(--manque));
+  left: calc(104 * var(--u));
+}
+
+.actions {
+  position: absolute;
+  top: calc(633 * var(--u) - 0.88 * var(--manque));
+  right: calc(18 * var(--u));
+  left: calc(18 * var(--u));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .antilope :global(.antilope-patte) {
+    transform-box: view-box;
+    transform-origin: 236px 292px;
+    animation: pas var(--duree) var(--courbe-pose) 0.5s backwards;
+  }
+}
+@keyframes pas {
+  from {
+    transform: rotate(26deg);
+  }
+}
+
+/* Très petits téléphones : « Inscrire mon club » passe juste dessous. */
+@media (max-width: 22.375rem) {
+  .scene {
+    margin-bottom: 3.5rem;
+  }
+  .actions {
+    margin-top: 0.25rem;
+  }
+}
+
+/* Écran bas pour sa largeur (375 × 553, p. ex.) : le resserrement ne suffit plus. « S’inscrire »
+   prend la place de la première capsule de lieu, et les lieux descendent dessous. */
+@media (max-width: 37.4375rem) and (min-aspect-ratio: 3/5) {
+  .scene {
+    --decalage: calc(64 * var(--u) + 0.75rem);
+
+    height: calc(704 * var(--u) - 0.88 * var(--manque) + var(--decalage));
+  }
+  .actions {
+    top: calc(426 * var(--u) - 0.53 * var(--manque));
+  }
+  .hotel {
+    top: calc(426 * var(--u) - 0.53 * var(--manque) + var(--decalage));
+  }
+  .plage {
+    top: calc(484 * var(--u) - 0.564 * var(--manque) + var(--decalage));
+  }
+  .village {
+    top: calc(579 * var(--u) - 0.845 * var(--manque) + var(--decalage));
+  }
+}
+
+/* Les deux capsules y sont l’une sous l’autre : les lieux descendent d’autant. */
+@media (max-width: 22.375rem) and (min-aspect-ratio: 3/5) {
+  .scene {
+    --decalage: 8rem;
+
+    margin-bottom: 0;
+  }
+  .actions {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 37.5rem) {
+  .scene {
+    --u: calc(100vw / 768);
+    --manque: 0px;
+
+    height: calc(940 * var(--u));
+  }
+  .planMobile {
+    display: none;
+  }
+  .planTablette {
+    display: block;
+  }
+  .titre {
+    top: calc(58 * var(--u));
+    left: calc(35 * var(--u));
+    font-size: calc(92 * var(--u));
+  }
+  .ligneCourte {
+    display: inline;
+  }
+  .quand,
+  .signature {
+    left: calc(35 * var(--u));
+    font-size: calc(31 * var(--u));
+  }
+  .quand {
+    top: calc(346 * var(--u));
+  }
+  .signature {
+    top: calc(446 * var(--u));
+  }
+  .antilope {
+    top: calc(240 * var(--u));
+    left: calc(420 * var(--u));
+    width: calc(308 * var(--u));
+  }
+  .lieux .lieu {
+    font-size: max(1.125rem, calc(26 * var(--u)));
+  }
+  .hotel {
+    top: calc(588 * var(--u));
+    left: calc(35 * var(--u));
+  }
+  .plage {
+    top: calc(660 * var(--u));
+    left: calc(60 * var(--u));
+  }
+  .village {
+    top: calc(762 * var(--u));
+    left: calc(448 * var(--u));
+  }
+  .actions {
+    top: calc(832 * var(--u));
+    right: auto;
+    left: calc(35 * var(--u));
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene {
+    --u: calc(100vw / 1440);
+
+    height: calc(780 * var(--u));
+  }
+  .planTablette {
+    display: none;
+  }
+  .planBureau {
+    display: block;
+  }
+  .titre {
+    top: calc(70 * var(--u));
+    left: calc(66 * var(--u));
+    font-size: calc(150 * var(--u));
+  }
+  .quand,
+  .signature {
+    font-size: max(1.125rem, calc(29 * var(--u)));
+  }
+  .quand {
+    top: calc(524 * var(--u));
+    left: calc(70 * var(--u));
+  }
+  .signature {
+    top: calc(524 * var(--u));
+    left: calc(396 * var(--u));
+  }
+  .antilope {
+    top: calc(196 * var(--u));
+    left: calc(1032 * var(--u));
+    width: calc(300 * var(--u));
+  }
+  .lieux .lieu {
+    font-size: max(1.125rem, calc(25 * var(--u)));
+  }
+  .hotel {
+    top: calc(492 * var(--u));
+    left: calc(826 * var(--u));
+  }
+  .plage {
+    top: calc(622 * var(--u));
+    left: calc(782 * var(--u));
+  }
+  .village {
+    top: calc(706 * var(--u));
+    left: calc(1010 * var(--u));
+  }
+  .actions {
+    top: calc(652 * var(--u));
+    left: calc(66 * var(--u));
+  }
+}

@@ -1,0 +1,12 @@
+@layer base, ui;
+
+@layer ui {
+  /* Deux classes : l’emporte sur .controle quel que soit l’ordre des feuilles. */
+  textarea.zone {
+    display: block;
+    padding: var(--espace-3) 1.25rem;
+    border-radius: var(--rayon-tuile);
+    line-height: var(--interligne-texte);
+    resize: vertical;
+  }
+}

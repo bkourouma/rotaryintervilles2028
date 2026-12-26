@@ -1,0 +1,78 @@
+.tete {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-4) var(--marge) calc(var(--rive) + var(--espace-4));
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.identite {
+  display: grid;
+  gap: var(--espace-6);
+}
+
+.collecte {
+  display: grid;
+  gap: var(--espace-8) 7%;
+}
+.formulaire {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+}
+/* Liste à puces, même tracé que les commissions du comité. */
+.donnees {
+  display: grid;
+  gap: var(--espace-3);
+}
+.donnees li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.donnees li::before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--encre);
+}
+
+.lecture {
+  display: grid;
+  gap: var(--espace-7);
+  padding-bottom: var(--espace-6);
+}
+.rubrique {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+@media (min-width: 48rem) {
+  .identite {
+    grid-template-columns: 3fr 8fr;
+    align-items: start;
+  }
+  .collecte {
+    grid-template-columns: 5fr 6fr;
+  }
+  .large {
+    grid-column: 1 / -1;
+  }
+  /* La colonne de lecture se décale vers la droite, les titres restant à sa gauche. */
+  .rubrique {
+    grid-template-columns: 4fr 7fr;
+    column-gap: var(--espace-7);
+  }
+  .rubrique > h2 {
+    grid-row: span 3;
+  }
+  .rubrique > p {
+    grid-column: 2;
+  }
+}

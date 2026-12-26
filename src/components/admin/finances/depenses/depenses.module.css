@@ -1,0 +1,278 @@
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  margin-bottom: var(--espace-3);
+}
+
+.formulaire,
+.champs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  max-width: 40rem;
+  min-width: 0;
+}
+.champs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.envoyer {
+  justify-self: start;
+}
+.champFichier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+}
+.champFichier input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--espace-2);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-ligne);
+  font: inherit;
+  cursor: pointer;
+}
+.champFichier input::file-selector-button {
+  min-height: var(--cible);
+  margin-right: var(--espace-3);
+  padding: 0 var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+}
+.progression {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  overflow-wrap: anywhere;
+}
+
+/* Filtres de la liste, dans l’adresse. */
+.filtres {
+  margin-bottom: var(--espace-3);
+}
+.filtres summary {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+  cursor: pointer;
+  list-style: none;
+}
+.filtres summary::-webkit-details-marker {
+  display: none;
+}
+/* Même dépliant que Documents et Dossiers : pastille à signe plus, moins quand ouvert. */
+.filtres summary::before {
+  content: "";
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    linear-gradient(var(--eau) 0 0) center / var(--trait) 0.875rem no-repeat,
+    var(--encre);
+}
+.filtres[open] summary::before {
+  background:
+    linear-gradient(var(--eau) 0 0) center / 0.875rem var(--trait) no-repeat,
+    var(--encre);
+}
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: end;
+  padding-top: var(--espace-3);
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+}
+.case input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--encre);
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  grid-column: 1 / -1;
+}
+@media (min-width: 48rem) {
+  .grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Sous 56rem de place (tablette, ou barre latérale dès 64rem), cinq colonnes coupaient des
+ * mots : le tableau est tenu sous son seuil de 40rem et reste en fiches.
+ */
+.liste {
+  container-type: inline-size;
+}
+@container (max-width: 55.99rem) {
+  .liste div:has(> table) {
+    max-width: 39.99rem;
+  }
+}
+/* En tableau, une colonne ne se resserre jamais au point de couper un mot. */
+.liste table,
+.liste table .lien {
+  overflow-wrap: break-word;
+}
+
+/*
+ * « Saisie par » et « Bénéficiaire » : sur les fiches seulement. Même seuil que
+ * `components/ui/Tableau` (conteneur le plus proche) ; en tableau, l’en-tête de colonne suffit.
+ */
+@container (min-width: 40rem) {
+  .prefixe {
+    display: none;
+  }
+}
+
+/*
+ * Commission et bénéficiaire : lus partout, masqués à l’écran sur le téléphone seul. `HorsFiche`
+ * les masquerait aussi sur les fiches de la tablette et du portable.
+ */
+@media (max-width: 40rem) {
+  .precision {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Fiche du téléphone : le libellé de la dépense est le titre, la ligne de budget passe
+ * dessous (l’inverse de l’ordre prévu par la liste dense).
+ */
+@container (max-width: 39.99rem) {
+  .liste table tbody tr > :nth-child(1) {
+    grid-area: nom;
+    font-size: var(--texte-l);
+    line-height: 1.1;
+  }
+  .liste table tbody tr > :nth-child(2) {
+    grid-area: reference;
+    font-size: 1rem;
+  }
+  /* L’état et « Saisie par » prennent chacun leur rangée : côte à côte, le nom se coupait. */
+  .liste table tbody tr:nth-child(n) {
+    grid-template-areas:
+      "nom montant"
+      "reference reference"
+      "statut statut"
+      "detail detail";
+  }
+  .liste table tbody tr > :nth-child(3) {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+/* Fiche */
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-7);
+  max-width: 56rem;
+  overflow-wrap: anywhere;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+.section > * {
+  max-width: 100%;
+}
+.decision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  min-width: 0;
+}
+/* Seul aplat fort de la fiche : l’état et le montant. */
+.resume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-ligne);
+  background: var(--lilas);
+}
+.montant {
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+@media (min-width: 48rem) {
+  .montant {
+    font-size: 2.75rem;
+  }
+}
+.barre {
+  text-decoration-thickness: var(--trait);
+}
+.etapes {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.ancienne {
+  text-decoration: line-through;
+}
+.pieces {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pieces li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  width: 100%;
+}

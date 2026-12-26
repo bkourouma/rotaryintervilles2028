@@ -1,0 +1,11 @@
+.portrait {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-inline-size: 100%;
+  block-size: auto;
+  border: 0.125rem solid var(--encre);
+  border-radius: 1.25rem;
+  object-fit: cover;
+  font-size: 1.375rem;
+}

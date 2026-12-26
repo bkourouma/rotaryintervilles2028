@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>45e Réunion Intervilles des Clubs Rotary de Côte d’Ivoire · Daloa, février 2028</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic:wdth,wght@88,600&display=swap">
+<style>
+  :root {
+    --terre: #8ED462;
+    --eau: #F5F1E4;
+    --encre: #2C2E2A;
+    --jaune: #F5E211;
+    --corail: #FF705D;
+    --bleu: #2BA0FF;
+    --lilas: #EBC1FF;
+    --x0: calc(50% - 195px);        /* origine du plan, calé sur 390 px */
+    --marge: calc(50% - 177px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--eau); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  /* Une linéale, une graisse. 22 px pour lire, 48 px et plus pour nommer. */
+  body {
+    font: 600 22px/1.09 "Special Gothic", "Arial Narrow", sans-serif;
+    font-stretch: 88%;
+    font-synthesis: none;
+    letter-spacing: -0.03em;
+    color: var(--encre);
+    background: var(--eau);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--encre); color: var(--jaune); }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  sup { font-size: .56em; line-height: 0; vertical-align: .62em; }
+  svg { display: block; }
+
+  .page { position: relative; max-width: 430px; margin: 0 auto; overflow: clip; }
+
+  h1, h2, h3 { font: inherit; font-size: 48px; line-height: .95; letter-spacing: -0.06em; word-spacing: .05em; }
+  h1 { font-size: 59px; }
+
+  /* ---------- Capsules : commandes et repères ---------- */
+  .capsule {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 6px 1px 16px;
+    border: 0; border-radius: 999px;
+    font: inherit; font-stretch: inherit; letter-spacing: inherit; line-height: 1;
+    white-space: nowrap; color: var(--encre); background: var(--jaune);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .capsule .bout {
+    flex: none; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--encre); color: var(--eau);
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+  }
+  .capsule .bout svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .capsule:hover .bout { transform: translateX(3px); }
+  .capsule:active .bout { transform: scale(.86); }
+  .capsule:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+  .capsule .point { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--encre); }
+  .capsule.menu-ouvrir { gap: 7px; padding: 0 13px 1px 15px; }
+  .capsule.majeure { min-height: 64px; padding: 0 10px 2px 20px; gap: 11px; font-size: 29px; letter-spacing: -0.05em; }
+  .capsule.majeure .bout { width: 44px; height: 44px; }
+  .capsule.majeure .bout svg { width: 24px; height: 24px; }
+  .capsule.seconde { min-height: 52px; padding: 0 13px 1px; }
+
+  .corail { background: var(--corail); }
+  .bleu { background: var(--bleu); }
+  .lilas { background: var(--lilas); }
+
+  /* ---------- Premier écran : Daloa ---------- */
+  .daloa { position: relative; height: 776px; }
+  .plan { position: absolute; top: 0; left: 50%; width: 430px; height: 776px; margin-left: -215px; }
+
+  .barre { position: absolute; z-index: 2; inset: 14px var(--marge) auto; display: flex; justify-content: space-between; align-items: flex-start; }
+  .cartouche { line-height: 1; }
+  .cartouche span { display: block; white-space: nowrap; }
+
+  .daloa h1 { position: absolute; top: 101px; left: var(--marge); white-space: nowrap; }
+  .quand { position: absolute; top: 337px; left: var(--marge); }
+  .signature { position: absolute; top: 407px; left: var(--marge); }
+
+  .lieu { position: absolute; gap: 7px; padding: 0 6px 1px 14px; }
+  .lieu .bout { width: 28px; height: 28px; }
+  .hotel { top: 498px; left: calc(var(--x0) + 18px); }
+  .bogats { top: 556px; left: calc(var(--x0) + 26px); }
+  .village { top: 651px; left: calc(var(--x0) + 104px); }
+
+  .actions { display: flex; justify-content: space-between; align-items: center; }
+  .daloa .actions { position: absolute; left: var(--marge); right: var(--marge); top: 705px; }
+
+  .patte { transform-box: view-box; transform-origin: 214px 268px; animation: pas 2.6s cubic-bezier(.45, 0, .2, 1) .6s 2; }
+  @keyframes pas { 50% { transform: rotate(-7deg); } }
+
+  /* ---------- Menu ---------- */
+  .menu {
+    position: fixed; inset: 0 0 auto; width: 100%; max-width: 430px; margin: 0 auto; border: 0;
+    padding: 84px var(--marge) 40px; background: var(--jaune); color: var(--encre);
+    border-radius: 0 0 64px 120px / 0 0 48px 72px;
+  }
+  .menu a { display: flex; align-items: center; min-height: 60px; font-size: 40px; letter-spacing: -0.06em; }
+  .menu .capsule { position: absolute; top: 14px; right: var(--marge); }
+
+  /* ---------- Cinq jours ---------- */
+  .jours h2 { padding: 16px var(--marge) 0; white-space: nowrap; }
+  .semaine { position: relative; height: 806px; }
+  .semaine .plan { height: 806px; }
+  .semaine li { position: absolute; left: 0; right: 0; height: 100px; }
+  .semaine h3 { position: absolute; top: 50%; transform: translateY(-54%); left: calc(var(--x0) + var(--jx)); }
+  .semaine p { position: absolute; top: 50%; transform: translateY(-50%); left: calc(var(--x0) + var(--tx)); }
+
+  /* ---------- Repères chiffrés et inscription ---------- */
+  .rive { position: relative; height: 640px; }
+  .rive .plan { height: 640px; }
+  .rive li { position: absolute; left: calc(var(--x0) + var(--jx)); line-height: 1; }
+  .rive b { display: block; font: inherit; font-stretch: inherit; font-size: 128px; line-height: .8; letter-spacing: -0.06em; margin-bottom: 8px; }
+  .rive .actions { position: absolute; left: var(--marge); right: var(--marge); top: 512px; }
+
+  @media (max-width: 379px) { .page { zoom: .923; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .patte { animation: none; }
+    .capsule .bout { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fleche" viewBox="0 0 18 18"><path d="M3 9h12M10 4l5 5-5 5"/></symbol>
+  <symbol id="repere" viewBox="0 0 18 18"><path d="M9 16C5.500 12.200 4 9.800 4 7.200a5 5 0 0 1 10 0C14 9.800 12.500 12.200 9 16Z"/></symbol>
+  <symbol id="trait" viewBox="0 0 18 18"><path d="M3 6.200h12M3 11.800h12"/></symbol>
+  <symbol id="croix" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></symbol>
+</svg>
+
+<div class="page">
+
+  <header class="barre">
+    <p class="cartouche"><span>Rotary · Clubs de Côte d’Ivoire</span><span>Réunion Intervilles Côte d’Ivoire</span></p>
+    <button class="capsule bleu menu-ouvrir" type="button" popovertarget="menu">Menu <span class="point"></span></button>
+  </header>
+
+  <nav class="menu" id="menu" popover aria-label="Menu">
+    <button class="capsule lilas" type="button" popovertarget="menu" popovertargetaction="hide">Fermer <span class="bout"><svg aria-hidden="true"><use href="#croix"/></svg></span></button>
+    <a href="#jours">Cinq jours à Daloa</a>
+    <a href="#inscription">S’inscrire</a>
+    <a href="#inscription">Inscrire mon club</a>
+  </nav>
+
+  <main>
+    <section class="daloa">
+      <svg class="plan" viewBox="-20 0 430 776" aria-hidden="true">
+        <path fill="#8ED462" d="M-30 100C40 66 110 88 190 90C270 92 320 62 430 80L430 338C390 350 350 340 312 342C268 343 262 378 230 398C186 426 192 456 194 484C196 530 146 556 146 596C146 640 250 624 306 634C346 641 366 664 350 692C334 720 270 712 220 726C160 742 100 770 50 756C10 746 -10 754 -30 760Z"/>
+        <g transform="translate(178 337) scale(.7)">
+          <g fill="#2C2E2A">
+            <path class="patte" d="M200 250C222 262 248 276 259 290C264 297 262 305 257 312C252 326 250 340 249 350L255 368L236 368L240 349C240 334 241 322 243 310C226 302 206 294 192 284Z"/>
+            <path d="M48 198C32 202 25 222 27 254C36 248 41 238 42 222Z"/>
+            <path d="M224 90C208 80 192 80 180 88C190 102 206 108 222 104Z"/>
+            <path d="M222 88C238 86 252 96 262 108C272 118 286 124 290 132C293 140 286 147 277 147C264 147 252 146 243 148C236 152 232 160 231 170C229 195 232 215 226 238C222 256 214 268 206 276C204 300 202 320 201 340C200 365 199 395 200 418L207 436L187 436L189 418C188 390 186 365 186 342C184 320 178 300 170 284C145 292 120 288 98 276C94 300 84 315 78 335C76 350 78 380 78 418L85 436L65 436L67 418C66 390 64 365 60 345C58 322 52 305 44 285C34 262 30 235 36 212C40 196 56 188 76 188C110 186 140 196 168 190C186 184 196 160 202 136C205 116 210 96 222 88Z"/>
+            <path d="M242 96C242 70 226 46 240 2C246 38 262 62 256 100Z"/>
+            <path d="M223 92C221 62 196 42 200 -8C212 30 242 54 239 94Z"/>
+          </g>
+          <g fill="none" stroke="#F5F1E4" stroke-width="3.500" stroke-linecap="round">
+            <path d="M200 28L210 23M206 42L217 36M213 55L225 49M218 69L232 63M234 34L244 31M236 48L249 45M240 62L254 59"/>
+            <path d="M66 204C62 216 62 230 66 242M88 203C84 217 84 235 88 250M110 205C106 219 106 238 110 254M132 208C128 222 128 240 132 256M154 208C151 220 151 238 154 252" stroke-width="5"/>
+          </g>
+          <circle cx="250" cy="113" r="4.500" fill="#F5F1E4"/>
+        </g>
+      </svg>
+
+      <h1>45<sup>e</sup>&nbsp;Réunion<br>Intervilles<br>des Clubs Rotary<br>de Côte d’Ivoire</h1>
+      <p class="quand">Daloa · Février 2028<br>du mercredi au dimanche</p>
+      <p class="signature">L’or brun,<br>au cœur de la<br>cité des antilopes</p>
+
+      <a class="capsule lieu hotel" href="#jours">Hôtel La Grâce <span class="bout"><svg aria-hidden="true"><use href="#repere"/></svg></span></a>
+      <a class="capsule lieu bogats" href="#samedi">Bogats Beach <span class="bout"><svg aria-hidden="true"><use href="#repere"/></svg></span></a>
+      <a class="capsule lieu village" href="#jours">Village des Intervilles <span class="bout"><svg aria-hidden="true"><use href="#repere"/></svg></span></a>
+
+      <div class="actions">
+        <a class="capsule corail majeure" href="#inscription">S’inscrire <span class="bout"><svg aria-hidden="true"><use href="#fleche"/></svg></span></a>
+        <a class="capsule lilas seconde" href="#inscription">Inscrire mon club</a>
+      </div>
+    </section>
+
+    <section class="jours" id="jours">
+      <h2>Cinq jours à Daloa</h2>
+      <div class="semaine">
+        <svg class="plan" viewBox="-20 0 430 806" aria-hidden="true">
+          <path fill="#F5E211" d="M-30 24C40 2 120 12 168 36C214 60 216 118 176 142C130 168 40 146 -30 172Z"/>
+          <path fill="#8ED462" d="M430 146C350 158 290 152 240 180C188 210 186 270 226 298C270 328 360 300 430 326Z"/>
+          <path fill="#EBC1FF" d="M-30 336C40 312 90 318 142 334C208 356 222 418 180 450C136 482 50 456 -30 486Z"/>
+          <path fill="#FF705D" d="M430 458C380 472 300 464 246 494C194 524 192 588 232 612C280 642 360 614 430 642Z"/>
+          <path fill="#2BA0FF" d="M-30 648C30 622 110 630 164 656C216 684 210 746 166 768C120 790 40 770 -30 796Z"/>
+        </svg>
+        <ul>
+          <li style="top:36px;--jx:18px;--tx:226px"><h3>Mercredi</h3><p>Grande<br>Caravane<br>et dépistage</p></li>
+          <li style="top:190px;--jx:232px;--tx:18px"><h3>Jeudi</h3><p>Accueil,<br>agroforesterie,<br>cocktail<br>de bienvenue</p></li>
+          <li style="top:346px;--jx:18px;--tx:226px"><h3>Vendredi</h3><p>Formations<br>et Dîner Gala</p></li>
+          <li id="samedi" style="top:502px;--jx:232px;--tx:18px"><h3>Samedi</h3><p>Ouverture,<br>panels,<br>Bogats Beach</p></li>
+          <li style="top:660px;--jx:18px;--tx:226px"><h3>Dimanche</h3><p>Départ des<br>délégations</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="rive" id="inscription" aria-label="Inscription">
+      <svg class="plan" viewBox="-20 0 430 640" aria-hidden="true">
+        <path fill="#8ED462" fill-rule="evenodd" d="M-30 70C60 20 130 60 210 50C290 40 330 0 430 20L430 540C350 520 300 570 220 576C140 582 60 540 -30 580ZM176 226C130 236 112 290 140 330C170 372 230 350 290 362C346 372 378 330 366 280C354 226 300 240 256 232C226 226 204 220 176 226Z"/>
+      </svg>
+      <ul>
+        <li style="top:80px;--jx:18px"><b>400</b>délégués attendus</li>
+        <li style="top:241px;--jx:200px"><b style="font-size:96px">49</b>clubs</li>
+        <li style="top:384px;--jx:18px"><b style="font-size:96px">5</b>jours</li>
+      </ul>
+      <div class="actions">
+        <a class="capsule corail majeure" href="#inscription">S’inscrire <span class="bout"><svg aria-hidden="true"><use href="#fleche"/></svg></span></a>
+        <a class="capsule lilas seconde" href="#inscription">Inscrire mon club</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

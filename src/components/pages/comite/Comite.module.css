@@ -1,0 +1,148 @@
+.tete {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-4) var(--marge) calc(var(--rive) + var(--espace-4));
+}
+
+.sansRive {
+  padding-bottom: var(--espace-6);
+}
+
+.bureau,
+.sansCommission {
+  display: grid;
+  gap: var(--espace-6);
+}
+/* Le bureau : une colonne vertébrale qui relie les fonctions. */
+.fonctions li {
+  position: relative;
+  padding: 0 0 var(--espace-5) 2.5rem;
+}
+.fonctions li:last-child {
+  padding-bottom: 0;
+}
+.fonctions li::before,
+.etapes li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0.1875rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--encre);
+}
+.fonctions li:not(:last-child)::after,
+.etapes li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: -0.25rem;
+  left: 0.5rem;
+  width: var(--trait);
+  background: var(--encre);
+}
+
+.poles {
+  display: grid;
+  gap: var(--espace-4);
+  padding-inline: 0;
+}
+.suite {
+  padding-bottom: calc(var(--rive) + var(--espace-6));
+}
+.titrePoles {
+  padding-inline: var(--marge);
+  margin-bottom: var(--espace-3);
+}
+.pole {
+  display: grid;
+  gap: var(--espace-5);
+}
+.commissions {
+  display: grid;
+  gap: var(--espace-3);
+}
+.commissions li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.commissions li::before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--encre);
+}
+
+.route {
+  display: grid;
+  gap: var(--espace-6);
+}
+.etapes li {
+  position: relative;
+  display: grid;
+  gap: var(--espace-2);
+  padding: 0 0 var(--espace-6) 2.5rem;
+}
+.etapes li:last-child {
+  padding-bottom: 0;
+}
+.periode {
+  font-size: var(--titre-s);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+}
+.periode::first-letter {
+  text-transform: uppercase;
+}
+
+.fin {
+  display: grid;
+  gap: var(--espace-8);
+  padding-bottom: var(--espace-6);
+}
+.bloc {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+}
+.appuis {
+  display: grid;
+  gap: var(--espace-3);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-4);
+}
+
+@media (min-width: 48rem) {
+  .bureau {
+    grid-template-columns: 4fr 7fr;
+  }
+  .sansCommission {
+    row-gap: var(--espace-7);
+  }
+  .pole {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: var(--espace-6);
+  }
+  .route {
+    grid-template-columns: 4fr 7fr;
+    align-items: start;
+  }
+  .fin {
+    grid-template-columns: 7fr 5fr;
+    column-gap: 8%;
+  }
+  .large,
+  .actions {
+    grid-column: 1 / -1;
+  }
+}

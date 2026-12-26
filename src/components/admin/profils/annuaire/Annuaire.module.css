@@ -1,0 +1,123 @@
+.recherche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: end;
+  max-width: 44rem;
+  margin-bottom: var(--espace-3);
+}
+.envoyer {
+  justify-self: start;
+}
+.volet {
+  grid-column: 1 / -1;
+}
+.champs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  padding-top: var(--espace-3);
+}
+.resume {
+  margin-bottom: var(--espace-4);
+}
+.liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  overflow-wrap: anywhere;
+}
+.identite {
+  display: flex;
+  align-items: start;
+  gap: var(--espace-3);
+}
+.identite > :first-child {
+  flex: none;
+}
+.texte {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+/* Le nom entier se touche, sur au moins la hauteur d’une cible. */
+.nom {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.coordonnees {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+}
+.coordonnees dt,
+.coordonnees dd {
+  display: inline;
+  margin: 0;
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-5);
+  max-width: 56rem;
+  overflow-wrap: anywhere;
+}
+.rubriques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-6);
+  width: 100%;
+}
+.rubrique {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.commissions {
+  display: grid;
+  gap: var(--espace-1);
+}
+.biographie {
+  max-width: 68ch;
+  white-space: pre-line;
+}
+
+@media (min-width: 22.5rem) {
+  .recherche {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .envoyer {
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .champs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fiche {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+}

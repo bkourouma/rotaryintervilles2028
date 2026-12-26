@@ -1,0 +1,40 @@
+@layer base, ui;
+
+@layer ui {
+  .rivage {
+    overflow: visible;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .terre {
+    fill: var(--terre);
+  }
+  .eau {
+    fill: var(--eau);
+  }
+  .jaune {
+    fill: var(--jaune);
+  }
+  .lilas {
+    fill: var(--lilas);
+  }
+  .corail {
+    fill: var(--corail);
+  }
+  .bleu {
+    fill: var(--bleu);
+  }
+  .blanc {
+    fill: var(--blanc);
+  }
+
+  .miroir {
+    transform: scaleX(-1);
+  }
+
+  .signature {
+    fill: var(--encre);
+    letter-spacing: -0.005em;
+  }
+}

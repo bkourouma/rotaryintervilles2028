@@ -1,0 +1,19 @@
+@layer base, ui;
+
+@layer ui {
+  .texte {
+    max-width: var(--mesure);
+  }
+  .s {
+    font-size: var(--texte-s);
+  }
+  .m {
+    font-size: var(--texte-m);
+  }
+  .l {
+    font-size: var(--texte-l);
+  }
+  .serre {
+    line-height: var(--interligne-serre);
+  }
+}

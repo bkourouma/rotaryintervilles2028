@@ -1,0 +1,22 @@
+.page,
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-5);
+}
+.page {
+  /* La marge basse réserve la hauteur du rivage du pied de page. */
+  padding: var(--espace-4) var(--marge) calc(var(--rive) + var(--espace-7));
+}
+.formulaire {
+  max-width: var(--mesure);
+}
+/* Libellé long : il passe à la ligne au lieu de déborder à 320 px. */
+.bouton {
+  min-height: 3.5rem;
+  padding-block: var(--espace-3);
+  line-height: 1.15;
+  text-align: left;
+  white-space: normal;
+}

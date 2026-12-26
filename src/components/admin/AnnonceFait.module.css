@@ -1,0 +1,6 @@
+.annonce {
+  margin-bottom: var(--espace-5);
+}
+.annonce a {
+  min-height: 0;
+}

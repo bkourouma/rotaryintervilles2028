@@ -1,0 +1,61 @@
+.synthese {
+  display: grid;
+  gap: var(--espace-2);
+  min-width: 0;
+  container-type: inline-size;
+}
+.chiffres {
+  display: grid;
+  gap: var(--espace-1) var(--espace-4);
+  margin: 0;
+}
+.chiffres > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+}
+.chiffres dt {
+  font-size: 1rem;
+}
+.chiffres dd {
+  margin: 0 0 0 auto;
+  font-size: 1.125rem;
+}
+.barre {
+  overflow: hidden;
+  height: 0.875rem;
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+}
+.barre > span {
+  display: block;
+  height: 100%;
+  background: var(--encre);
+}
+.barre[data-depasse] > span {
+  background: var(--corail);
+}
+.lecture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-3);
+  font-size: 1rem;
+}
+
+@container (min-width: 40rem) {
+  .chiffres {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chiffres > div {
+    display: grid;
+    justify-content: start;
+  }
+  .chiffres dd {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
