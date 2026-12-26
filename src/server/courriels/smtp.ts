@@ -69,6 +69,43 @@ async function bornerEnvoi(envoi: Promise<unknown>): Promise<void> {
   }
 }
 
+/** DEFINITIVE : retenter ne servirait à rien. INCONNUE : le message est peut-être parti. */
+export type NatureEchec = "TEMPORAIRE" | "DEFINITIVE" | "INCONNUE";
+
+// Aucune donnée n'a encore été transmise au serveur quand ces échecs surviennent.
+const AVANT_ENVOI = new Set(["EDNS", "ETLS", "EAUTH"]);
+const DELAIS_AVANT_ENVOI = new Set(["CONNECT_TIMEOUT", "GREETING_TIMEOUT", "UPGRADE_TIMEOUT"]);
+
+/**
+ * Classe un échec d'envoi SMTP. `code` ne contient que la classe ou le code de l'erreur :
+ * son message peut citer une adresse.
+ */
+export function natureErreurSmtp(erreur: unknown): { nature: NatureEchec; code: string } {
+  if (erreur instanceof AdresseRefusee) return { nature: "DEFINITIVE", code: "ADRESSE_REFUSEE" };
+  if (erreur instanceof DelaiEnvoiDepasse) return { nature: "INCONNUE", code: "DELAI_DEPASSE" };
+  const { responseCode, code, originalCode, syscall, timeoutType } = (erreur ?? {}) as {
+    responseCode?: unknown;
+    code?: unknown;
+    originalCode?: unknown;
+    syscall?: unknown;
+    timeoutType?: unknown;
+  };
+  if (typeof responseCode === "number" && responseCode >= 400) {
+    return {
+      nature: responseCode >= 500 ? "DEFINITIVE" : "TEMPORAIRE",
+      code: `SMTP_${responseCode}`,
+    };
+  }
+  const nom = typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? code : "ERREUR";
+  const rienTransmis =
+    AVANT_ENVOI.has(nom) ||
+    (nom === "ETIMEDOUT" && DELAIS_AVANT_ENVOI.has(String(timeoutType))) ||
+    originalCode === "ECONNREFUSED" ||
+    syscall === "connect" ||
+    syscall === "getaddrinfo";
+  return { nature: rienTransmis ? "TEMPORAIRE" : "INCONNUE", code: nom };
+}
+
 export function creerMailerSmtp(configuration: ConfigurationSmtp): Mailer {
   const { hote, port, identifiant, motDePasse, expediteur } = configuration;
   const tlsImplicite = port === 465;

@@ -6,7 +6,8 @@ export type TypeCourriel =
   | "rappel-activite-attribuee"
   | "rappel-echeance-sept-jours"
   | "rappel-echeance-demain"
-  | "rappel-recapitulatif-retards";
+  | "rappel-recapitulatif-retards"
+  | "campagne";
 
 export interface Courriel {
   /** Seule information sur le message écrite au journal en production. */

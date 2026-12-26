@@ -276,6 +276,7 @@ describe("profil", () => {
       actif: true,
       tresorerie: true,
       sponsoring: false,
+      communication: false,
       appartenances: [
         { commission: "finances", role: "MEMBRE" },
         { commission: "transport", role: "RESPONSABLE" },

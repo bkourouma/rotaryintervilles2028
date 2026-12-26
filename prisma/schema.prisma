@@ -131,6 +131,8 @@ model DossierInscription {
   payeurPrenoms    String
   payeurEmail      String
   payeurTelephone  String
+  // Accord pour recevoir les messages d'information.
+  accordInformation Boolean @default(false)
   montantTotalFcfa Int
   statut           StatutDossier @default(EN_ATTENTE_PAIEMENT)
   createdAt        DateTime      @default(now())
@@ -165,6 +167,8 @@ model Participant {
   besoinNavette            Boolean            @default(false)
   sortieAgroforesterie     Boolean            @default(false)
   apresMidiBogats          Boolean            @default(false)
+  // Accord pour recevoir les messages d'information.
+  accordInformation Boolean @default(false)
 
   @@index([dossierId])
 }
@@ -179,6 +183,8 @@ model InscriptionClub {
   contactFonction  String
   contactEmail     String
   contactTelephone String
+  // Accord pour recevoir les messages d'information.
+  accordInformation Boolean @default(false)
   nombreDelegues   Int?
   montantFcfa      Int
   statut           StatutDossier @default(EN_ATTENTE_PAIEMENT)
@@ -266,6 +272,8 @@ model CompteComite {
   tresorerie          Boolean    @default(false)
   // Habilitation « sponsoring » : tout le module des sponsors, montants compris.
   sponsoring          Boolean    @default(false)
+  // Habilitation « communication » : écrire aux inscrits et aux clubs.
+  communication       Boolean    @default(false)
   // Préférence du compte : `false` coupe tous les rappels par e-mail.
   rappelsCourriel     Boolean    @default(true)
 
@@ -324,6 +332,7 @@ model CompteComite {
   recettesAnnulees        RecetteManuelle[]     @relation("RecetteAnnuleePar")
   exercicesBudgetModifies ExerciceBudget[]
   arretesComptes          ArreteComptes[]
+  profil ProfilComite?
 }
 
 // --- Gestion de projet du comité ---
@@ -1416,4 +1425,223 @@ model ArreteComptes {
   createdAt DateTime     @default(now())
 
   @@index([date, createdAt])
+}
+
+// ─── Communication et profils ───
+// Les valeurs des enums sont reprises dans `src/server/communication/constantes.ts` et
+// `src/server/profils/constantes.ts` ; les droits, dans le `droits.ts` de chaque module.
+// Un auteur est l'identifiant d'un compte, sans relation, comme `Paiement.validePar`.
+
+enum CanalMessage {
+  EMAIL
+  WHATSAPP
+}
+
+enum ModeWhatsApp {
+  LIEN
+  API
+}
+
+enum CategorieMessage {
+  PRATIQUE
+  INFORMATION
+}
+
+enum TypeCible {
+  INSCRITS
+  CLUBS
+  COMITE
+}
+
+enum StatutCampagne {
+  BROUILLON
+  PLANIFIEE
+  EN_COURS
+  TERMINEE
+  ANNULEE
+}
+
+enum StatutDestinataire {
+  EN_ATTENTE
+  ENVOYE
+  ECHEC
+  ECARTE
+  A_ENVOYER
+  MARQUE_ENVOYE
+  ANNULE
+}
+
+enum MotifEcart {
+  SANS_ACCORD
+  DESABONNE
+  CONTACT_MANQUANT
+  CONTACT_INVALIDE
+  DOUBLON
+  DONNEE_MANQUANTE
+  // Constaté juste avant l'envoi : une audience ne retient que des comptes actifs.
+  COMPTE_DESACTIVE
+}
+
+enum StatutLivraison {
+  ENVOYE
+  DISTRIBUE
+  LU
+  ECHEC
+}
+
+enum Civilite {
+  MADAME
+  MONSIEUR
+}
+
+// Un moyen de contact à qui un lien de désabonnement a été préparé : une adresse OU un
+// numéro, jamais les deux. `desabonneLe` renseignée : plus aucun message d'information.
+model ContactCommunication {
+  // Aléatoire : porté par le jeton de désabonnement à la place du contact.
+  id          String    @id @default(uuid())
+  // En minuscules, sans espace en bordure (`normaliserEmail`).
+  email       String?   @unique
+  // E.164 (`+…`).
+  telephone   String?   @unique
+  desabonneLe DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([desabonneLe])
+}
+
+model ModeleMessage {
+  id               String           @id @default(cuid())
+  nom              String
+  canal            CanalMessage
+  categorie        CategorieMessage
+  // E-mail seulement.
+  objet            String?
+  corps            String
+  // Modèle approuvé chez Meta : exigé pour l'envoi par l'API WhatsApp.
+  modeleMetaNom    String?
+  modeleMetaLangue String?
+  // Clé stable d'un modèle fourni : une seconde initialisation ne le recrée pas.
+  origine          String?          @unique
+  // Absent : modèle fourni.
+  auteurId         String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([canal])
+}
+
+// Le contenu est copié du modèle : modifier ou supprimer le modèle ne change rien ici.
+model Campagne {
+  id               String           @id @default(cuid())
+  // Intitulé interne, jamais envoyé.
+  nom              String
+  canal            CanalMessage
+  // Renseigné pour WHATSAPP, absent pour EMAIL (garanti par le code).
+  modeWhatsApp     ModeWhatsApp?
+  categorie        CategorieMessage
+  objet            String?
+  corps            String
+  modeleMetaNom    String?
+  modeleMetaLangue String?
+  typeCible        TypeCible
+  // Cible complète, à relire avec `cibleAudienceSchema`.
+  filtres          Json
+  // Commission à laquelle la cible est bornée (`commissionDeCible`) : les droits s'y fient.
+  commission       String?
+  statut           StatutCampagne   @default(BROUILLON)
+  planifieeLe      DateTime?
+  auteurId         String
+  // Audience figée et envoi commencé.
+  lanceeLe         DateTime?
+  termineeLe       DateTime?
+  annuleeLe        DateTime?
+  annuleeParId     String?
+  motifAnnulation  String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  destinataires DestinataireCampagne[]
+
+  @@index([statut, planifieeLe])
+  @@index([typeCible, createdAt])
+}
+
+// Créée au lancement, avec les coordonnées et les variables du moment. Restrict :
+// l'historique des envois n'est jamais perdu.
+model DestinataireCampagne {
+  id                   String             @id @default(cuid())
+  campagneId           String
+  campagne             Campagne           @relation(fields: [campagneId], references: [id], onDelete: Restrict)
+  // Adresse ou numéro normalisé ; pour un écarté, l'identifiant de sa source. Unique :
+  // jamais deux fois le même message au même destinataire.
+  cle                  String
+  // Fiche d'origine (« participant:<id> », « compte:<id> »…) : relue avant l'envoi.
+  source               String?
+  nomAffiche           String
+  email                String?
+  telephone            String?
+  variables            Json
+  statut               StatutDestinataire @default(EN_ATTENTE)
+  // Renseigné quand `statut` vaut ECARTE.
+  motifEcart           MotifEcart?
+  tentatives           Int                @default(0)
+  // Absente : dès que possible.
+  prochaineTentativeLe DateTime?
+  // Jeton du traitement qui a pris la ligne, et date : une réservation trop ancienne se
+  // reprend, deux traitements concurrents n'envoient jamais la même ligne.
+  reservation          String?
+  reserveeLe           DateTime?
+  // Classe de l'erreur seulement : le message d'un transport peut citer une adresse.
+  erreur               String?
+  envoyeLe             DateTime?
+  // WhatsApp par lien : compte qui a marqué la ligne comme envoyée.
+  marqueParId          String?
+  // Identifiant du message chez le prestataire, et dernier statut reçu par le webhook.
+  identifiantExterne   String?            @unique
+  statutLivraison      StatutLivraison?
+  livraisonLe          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@unique([campagneId, cle])
+  @@index([campagneId, statut])
+  @@index([statut, prochaineTentativeLe])
+}
+
+// Tout est facultatif : un profil se remplit petit à petit. Sa publication n'est PAS
+// enregistrée : elle se calcule à la lecture (complet, non masqué, compte actif).
+model ProfilComite {
+  id                String       @id @default(cuid())
+  compteId          String       @unique
+  compte            CompteComite @relation(fields: [compteId], references: [id], onDelete: Restrict)
+  civilite          Civilite?
+  nom               String?
+  prenoms           String?
+  fonctionComite    String?
+  clubRotary        String?
+  fonctionClub      String?
+  // Classification ou profession.
+  classification    String?
+  ville             String?
+  biographie        String?
+  anneeEntreeRotary Int?
+  distinctions      String?
+  // Réservé à l'administrateur. Absent : après les profils ordonnés.
+  ordreAffichage    Int?
+  // Coordonnées INTERNES : jamais dans une lecture publique.
+  telephone         String?
+  emailContact      String?
+  whatsapp          String?
+  // Identifiant public, non devinable, changé à chaque nouvelle photo.
+  photoId           String?      @unique
+  // Noms aléatoires dans STORAGE_DIR : ne jamais les renvoyer au navigateur.
+  photo160          String?
+  photo480          String?
+  photo960          String?
+  // Renseignés : profil retiré du site public par un administrateur.
+  masqueLe          DateTime?
+  masqueParId       String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 }

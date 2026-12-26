@@ -790,3 +790,5 @@ Limites lues dans le code (commentaires) ou constatées à la lecture.
 - Bibliothèque de documents du comité : `documents/README.md`.
 - Sponsors (actions, lectures, logos, routes, relances) : `sponsors/README.md`.
 - Budget (recettes, prévisions, rapports, arrêtés) : `budget/README.md`.
+- Communication (e-mail et WhatsApp) : `communication/README.md`.
+- Profils des membres du comité : `profils/README.md`.
