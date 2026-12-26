@@ -26,6 +26,7 @@ export function EtapePaiement({
         reference={dossier.reference}
         email={dossier.email}
         montantFcfa={dossier.montantFcfa}
+        virementRequis={dossier.virementRequis}
         onStatut={surStatut}
       />
     </>

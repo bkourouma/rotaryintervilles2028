@@ -9,6 +9,8 @@ export interface DossierMemorise {
   email: string;
   montantFcfa: number;
   statut: StatutDossier;
+  /** Le paiement en ligne refuse ce montant ; gardé pour le rechargement de la page. */
+  virementRequis?: boolean;
 }
 
 const CLE = "daloa2028.dossier";
@@ -42,9 +44,13 @@ function estDossier(valeur: unknown): valeur is DossierMemorise {
 }
 
 function ecrire(cle: string, dossier: DossierMemorise): void {
-  const { genre, reference, email, montantFcfa, statut } = dossier;
+  const { genre, reference, email, montantFcfa, statut, virementRequis } = dossier;
+  const garde = { genre, reference, email, montantFcfa, statut };
   try {
-    stockage()?.setItem(cle, JSON.stringify({ genre, reference, email, montantFcfa, statut }));
+    stockage()?.setItem(
+      cle,
+      JSON.stringify(virementRequis === true ? { ...garde, virementRequis } : garde),
+    );
   } catch {
     // Stockage plein ou refusé : le parcours continue sans mémoire.
   }
@@ -80,10 +86,15 @@ export function memoriserCreation(dossier: DossierMemorise): void {
  * sinon il ne devient pas « créé », et le dossier réellement créé reste intact.
  */
 export function memoriserDossier(dossier: DossierMemorise): void {
-  ecrire(CLE, dossier);
-  if (lireDossierCree(dossier.genre)?.reference === dossier.reference) {
-    ecrire(CLES_CREATION[dossier.genre], dossier);
-  }
+  const cree = lireDossierCree(dossier.genre);
+  const meme = cree?.reference === dossier.reference;
+  // Sans indication nouvelle, celle de la création vaut tant que le montant ne change pas.
+  const garde =
+    meme && dossier.virementRequis === undefined && cree.montantFcfa === dossier.montantFcfa
+      ? { ...dossier, virementRequis: cree.virementRequis }
+      : dossier;
+  ecrire(CLE, garde);
+  if (meme) ecrire(CLES_CREATION[dossier.genre], garde);
 }
 
 /** Dernier dossier vu, quelle que soit son origine. */

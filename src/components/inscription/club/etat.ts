@@ -147,6 +147,7 @@ export async function envoyerClub(
     email: saisie.email.trim().toLowerCase(),
     montantFcfa: resultat.montantFcfa,
     statut: resultat.statut,
+    virementRequis: resultat.virementRequis,
   };
   memoriserCreation(dossier);
   effacerSaisie();

@@ -68,6 +68,33 @@ export const OPTIONS_MOYEN = MOYENS_PAIEMENT.filter((valeur) => valeur !== "CART
   libelle: LIBELLES_MOYEN_PAIEMENT[valeur],
 }));
 
+/**
+ * Le moyen à déclarer. Quand le montant impose le virement, il n’y a rien à choisir : le serveur
+ * refuse les autres moyens. Le champ est alors transmis caché.
+ */
+export function ChoixMoyen({
+  virementRequis,
+  erreur,
+}: {
+  virementRequis: boolean;
+  erreur?: string;
+}) {
+  if (!virementRequis) {
+    return (
+      <ChoixCapsules legende="Moyen utilisé" name="moyen" options={OPTIONS_MOYEN} erreur={erreur} />
+    );
+  }
+  return (
+    <>
+      <input type="hidden" name="moyen" value="VIREMENT" />
+      <Texte>
+        Moyen utilisé : virement bancaire. Aucun autre moyen n’est accepté pour ce montant.
+      </Texte>
+      {erreur ? <Bandeau type="erreur">{erreur}</Bandeau> : null}
+    </>
+  );
+}
+
 function titreVue(vue: Vue, libelleMontant: string): string {
   switch (vue.nom) {
     case "declaration":
@@ -269,7 +296,11 @@ export function BlocPaiement({
           ) : null}
           {affichage.declaration ? (
             <>
-              <Texte taille="s">{affichage.declaration}</Texte>
+              <Texte taille="s">
+                {virementRequis
+                  ? "Virement envoyé ? Faites votre déclaration : le comité la vérifiera."
+                  : affichage.declaration}
+              </Texte>
               <BarreActions statique>
                 <Capsule
                   couleur="lilas"
@@ -293,16 +324,14 @@ export function BlocPaiement({
           noValidate
         >
           <Texte>
-            Ne déclarez qu’un paiement déjà envoyé : le comité le vérifiera. Les deux réponses sont
-            nécessaires.
+            {virementRequis
+              ? "Ne déclarez qu’un virement déjà envoyé : le comité le vérifiera. La référence de la transaction est nécessaire."
+              : "Ne déclarez qu’un paiement déjà envoyé : le comité le vérifiera. Les deux réponses sont nécessaires."}
           </Texte>
           <ErreurGenerale erreurs={erreurs} />
           {suivi}
-          <ChoixCapsules
-            legende="Moyen utilisé"
-            name="moyen"
-            options={OPTIONS_MOYEN}
-            defaultValue={virementRequis ? "VIREMENT" : undefined}
+          <ChoixMoyen
+            virementRequis={virementRequis}
             erreur={messageChoix(erreurs, "moyen", "moyen")}
           />
           <Champ

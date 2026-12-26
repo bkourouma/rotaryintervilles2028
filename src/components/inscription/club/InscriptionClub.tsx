@@ -14,6 +14,7 @@ import { BlocPaiement } from "@/components/inscription/paiement/BlocPaiement";
 import { Confirmation } from "@/components/inscription/paiement/Confirmation";
 import { creerVerrou } from "@/components/inscription/paiement/logique";
 import {
+  modeSelonMontant,
   reglementPossible,
   resteApresEnregistrement,
   type ModePaiement,
@@ -115,7 +116,12 @@ function Parcours({ mode }: { mode: ModePaiement }) {
       ) : dossier.statut === "EN_ATTENTE_PAIEMENT" ? (
         <>
           <Tete titre="Votre club est enregistré" scene="antilope">
-            <Texte serre>{resteApresEnregistrement(reglementPossible(mode), "club")}</Texte>
+            <Texte serre>
+              {resteApresEnregistrement(
+                reglementPossible(modeSelonMontant(mode, dossier.virementRequis)),
+                "club",
+              )}
+            </Texte>
           </Tete>
           <ReferenceAGarder reference={dossier.reference} email={dossier.email} />
           <BlocPaiement
@@ -125,6 +131,7 @@ function Parcours({ mode }: { mode: ModePaiement }) {
             reference={dossier.reference}
             email={dossier.email}
             montantFcfa={dossier.montantFcfa}
+            virementRequis={dossier.virementRequis}
             onStatut={(statut, montantFcfa) => setDossier({ ...dossier, statut, montantFcfa })}
           />
           {autre}

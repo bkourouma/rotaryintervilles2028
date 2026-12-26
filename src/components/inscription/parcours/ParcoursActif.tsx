@@ -16,6 +16,7 @@ import {
 import { Confirmation } from "@/components/inscription/paiement/Confirmation";
 import { creerVerrou } from "@/components/inscription/paiement/logique";
 import {
+  modeSelonMontant,
   reglementPossible,
   resteApresEnregistrement,
   type ModePaiement,
@@ -231,6 +232,7 @@ export function ParcoursActif({ mode }: { mode: ModePaiement }) {
       email: entree.payeur.email.trim().toLowerCase(),
       montantFcfa: resultat.montantTotalFcfa,
       statut: resultat.statut,
+      virementRequis: resultat.virementRequis,
     };
     // Écrit tout de suite : la référence est gardée même si la page a été quittée.
     memoriserCreation(cree);
@@ -271,7 +273,7 @@ export function ParcoursActif({ mode }: { mode: ModePaiement }) {
     );
   }
 
-  const reglement = reglementPossible(mode);
+  const reglement = reglementPossible(modeSelonMontant(mode, dossier?.virementRequis));
   const groupe = saisie.type === "GROUPE";
   const affichee: Etape = dossier ? 6 : etape;
   const { titre, chapo } = textes(affichee, groupe, reglement);
