@@ -449,3 +449,15 @@ L’espace `/admin` garde les jetons, la police et les capsules du site, au serv
 2. **L’en-tête** : `EnTetePage` porte le seul `<h1>` de la page.
 3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Un nouveau compteur s’ajoute à `CleCompteur` et reçoit son nombre dans `Coque`, lu par le layout. La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
 4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et finit par `conclure`.
+
+## Documents et dépenses (espace du comité)
+
+Deux outils de la version « outil », sans nouveau jeton ni nouvelle forme.
+
+- **La décision en tête.** La fiche d’une dépense s’ouvre sur un bloc qui réunit état, montant, commission et ligne, attente en cours (ou la raison pour laquelle ce compte ne peut pas approuver) et actions. Les faits, le parcours d’approbation et les justificatifs suivent. Sur la vue du budget, seule la file « À approuver par vous » porte l’aplat jaune.
+- **État d’une dépense.** `MarqueDepense` (`components/admin/finances/etat.tsx`) : en attente, seconde approbation attendue, approuvée, payée, annulée. L’annulation se teste avant le statut ; une dépense annulée reste visible, étiquetée et barrée.
+- **Montants.** Prévu, engagé, payé et reste en chiffres tabulaires, barre d’exécution, dépassement dit en toutes lettres et en corail. Les commissions sans budget passent après, en liste compacte sous « Sans budget ».
+- **Envoi de fichier.** `EnvoiFichier` (`components/admin/documents/partage/`) annonce les types et la limite avant l’envoi, montre la progression, et garde la saisie et le fichier choisi après un refus. Un refus dit quoi faire. Sans JavaScript, le formulaire part vers une route `relayer` de l’écran.
+- **Consulter avant de modifier.** La fiche d’un document montre les versions d’abord ; l’ajout d’une version et la modification du titre sont repliés, et rouverts en cas d’erreur.
+- **Bibliothèque.** En tuiles, l’espace commun et les espaces qui ont des documents ; les autres dans « Autres espaces ». Un document lié à une dépense se présente à part, avec la mention « ne vaut pas justificatif ».
+- **Annonces.** Les actions de ces écrans finissent par `conclureLot` et les pages d’arrivée posent `<BandeauLot />`, pendant de `BandeauResultat` à textes libres écrits par le serveur.
