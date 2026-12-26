@@ -19,7 +19,7 @@ export const ETATS_DEPENSE: readonly EtatDepense[] = [
 
 export const LIBELLES_ETAT_DEPENSE: Record<EtatDepense, string> = {
   attente: "En attente d’approbation",
-  seconde: "Seconde approbation attendue",
+  seconde: "En attente de la seconde approbation (administrateur)",
   approuvee: "Approuvée",
   payee: "Payée",
   annulee: "Annulée",

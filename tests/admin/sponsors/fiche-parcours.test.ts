@@ -28,7 +28,7 @@ import PageModifier from "@/app/admin/(espace)/sponsors/entreprises/[id]/modifie
 import PageFiche from "@/app/admin/(espace)/sponsors/entreprises/[id]/page";
 import { ReserveSponsoring } from "@/components/admin/sponsors/acces";
 import * as actions from "@/components/admin/sponsors/fiche/actions";
-import { controleValidation, empreinteVersement } from "@/components/admin/sponsors/fiche/logique";
+import { controleValidation } from "@/components/admin/sponsors/fiche/logique";
 import { consommerTemoin } from "@/components/admin/temoin";
 import { compteConnecte } from "@/server/auth/garde";
 import { db } from "@/server/db";
@@ -234,7 +234,7 @@ describe("actions de la fiche", () => {
     await joindre(auteur.id, versementId);
 
     // L’auteur force l’action sans passer par un bouton.
-    const empreinte = empreinteVersement((await lire(entrepriseId)).versements[0]);
+    const empreinte = (await lire(entrepriseId)).versements[0].empreinte!;
     const envoi = () => formulaire({ entrepriseId, versementId, empreinte });
     await expect(actions.validerLeVersement({}, envoi())).rejects.toThrow(fiche);
     expect(await annonce()).toMatchObject({
@@ -255,7 +255,7 @@ describe("actions de la fiche", () => {
     await seConnecter(auteur);
     await saisir(id, 400);
     await joindre(auteur.id, id);
-    const lu = empreinteVersement((await lire(societe.id)).versements[0]);
+    const lu = (await lire(societe.id)).versements[0].empreinte!;
     await saisir(id, 999);
     await seConnecter(second);
     await expect(
@@ -274,7 +274,7 @@ describe("actions de la fiche", () => {
     const envoi = (motif: string, empreinte: string) =>
       formulaire({ entrepriseId: societe.id, versementId: id, motif, empreinte });
     await seConnecter(auteur);
-    const empreinte = empreinteVersement((await lire(societe.id)).versements[0]);
+    const empreinte = (await lire(societe.id)).versements[0].empreinte!;
     await expect(actions.annulerLeVersement({}, envoi("Motif fictif", empreinte))).rejects.toThrow();
     expect((await annonce())?.type).toBe("erreur");
 

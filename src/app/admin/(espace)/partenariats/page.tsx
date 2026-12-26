@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { accorder, apostrophes } from "@/components/admin/format";
-import { exigerCompte } from "@/components/admin/garde";
 import { lireListe } from "@/components/admin/lecture";
 import { CarteMessage } from "@/components/admin/messages/CarteMessage";
 import { Pagination } from "@/components/admin/Pagination";
+import { exigerAccesSponsoring } from "@/components/admin/sponsors/acces";
+import { CHEMIN_DEMANDES } from "@/components/admin/sponsors/chemins";
 import {
   ACCUEIL_COMITE,
   construireLien,
@@ -16,6 +17,7 @@ import {
 import { Capsule } from "@/components/ui/Capsule";
 import { listerDemandesPartenariat } from "@/server/actions/admin";
 import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
+import { peutGererSponsors } from "@/server/sponsors/droits";
 import {
   FORMATS_INTERET,
   type FormatInteret,
@@ -40,7 +42,7 @@ export default async function PagePartenariats({
 }: {
   searchParams: Promise<ParametresUrl>;
 }) {
-  await exigerCompte();
+  const { profil } = await exigerAccesSponsoring();
   const parametres = await searchParams;
   const demandee = lirePage(parametres);
   const lister = (page: number) => listerDemandesPartenariat({ page, parPage: PAR_PAGE });
@@ -71,7 +73,13 @@ export default async function PagePartenariats({
             ? `${accorder(file.total, "demande de partenariat", "demandes de partenariat")}, de la plus récente à la plus ancienne.`
             : undefined
         }
-      />
+      >
+        {profil && peutGererSponsors(profil) ? (
+          <Capsule href={CHEMIN_DEMANDES} couleur="lilas" taille="s" className={styles.convertir}>
+            Convertir une demande en entreprise suivie
+          </Capsule>
+        ) : null}
+      </EnTetePage>
       {file.total === 0 ? (
         <EtatVide titre="Aucune demande de partenariat pour l’instant">
           Les demandes envoyées par le formulaire partenaires du site apparaîtront ici, de la plus

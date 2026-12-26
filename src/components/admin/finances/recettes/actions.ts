@@ -1,9 +1,10 @@
 "use server";
 
 // Actions des recettes et des prévisions. Session, droits et validation : le moteur.
-import { conclure } from "@/components/admin/conclure";
-import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
+import { annoncer, conclure } from "@/components/admin/conclure";
+import { CHAMP_RETOUR, type EtatFormulaire } from "@/components/admin/etatFormulaire";
 import { refusCsv } from "@/components/admin/finances/budget/importation";
+import { cheminRetour } from "@/components/admin/url";
 import {
   creerPrevision,
   importerPrevisions,
@@ -17,13 +18,12 @@ import {
   supprimerRecette,
   validerRecette,
 } from "@/server/budget/actions/recettes";
+import { RECETTE_MODIFIEE } from "@/server/budget/recettes";
 
 import { FAITS_RECETTES } from "./faits";
-import { lireRecette } from "./lecture";
 import {
   CHEMIN_PREVISIONS,
   CHEMIN_RECETTES,
-  empreinteRecette,
   lireCible,
 } from "./logique";
 
@@ -69,19 +69,14 @@ export async function valider(
   _: EtatFormulaire,
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
-  const recetteId = texte(formulaire, "recetteId");
-  // Introuvable ou déjà close : le moteur dit pourquoi.
-  const actuelle = await lireRecette(recetteId, "EN_ATTENTE");
-  if (actuelle && empreinteRecette(actuelle) !== texte(formulaire, "empreinte")) {
-    return {
-      erreurs: {
-        _global: [
-          "La recette a été modifiée depuis son affichage\u00A0: rien n’a été validé. Actualisez la page, relisez-la, puis validez.",
-        ],
-      },
-    };
+  const resultat = await validerRecette({
+    recetteId: texte(formulaire, "recetteId"),
+    empreinte: texte(formulaire, "empreinte"),
+  });
+  // La recette n’est plus celle qui a été lue : retour à la liste à jour.
+  if (!resultat.ok && resultat.erreurs._global?.includes(RECETTE_MODIFIEE)) {
+    await annoncer(cheminRetour(formulaire.get(CHAMP_RETOUR)), FAITS_RECETTES.changee);
   }
-  const resultat = await validerRecette({ recetteId });
   return conclure(resultat, formulaire, FAITS_RECETTES.validee);
 }
 

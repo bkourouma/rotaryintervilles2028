@@ -29,7 +29,6 @@ import { type ChampFiche, FormulaireFiche } from "./FormulaireFiche";
 import {
   consignesReception,
   controleValidation,
-  empreinteVersement,
   lignesTotaux,
   montantAffiche,
   trierVersements,
@@ -187,7 +186,7 @@ function Commandes({
   const { id, etat, permissions } = versement;
   const retour = lienEntreprise(entrepriseId);
   const champs = { entrepriseId, versementId: id };
-  const empreinte = empreinteVersement(versement);
+  const empreinte = versement.empreinte ?? "";
   const groupe = `versement-${id}`;
   const montant = espacer(formatFCFA(montantAffiche(versement)));
   const precision = `le versement de ${montant} prévu le ${formaterJour(versement.datePrevue)}`;

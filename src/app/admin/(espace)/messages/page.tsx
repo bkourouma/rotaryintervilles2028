@@ -12,7 +12,7 @@ import { listerMessagesContact } from "@/server/actions/admin";
 
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { title: "Messages" };
+export const metadata: Metadata = { title: "Messages reçus" };
 
 const CHEMIN = "/admin/messages";
 const PAR_PAGE = 15;
@@ -32,7 +32,7 @@ export default async function PageMessages({
   return (
     <>
       <EnTetePage
-        titre="Messages"
+        titre="Messages reçus"
         description={
           file.total > 0
             ? `${accorder(file.total, "message")}, du plus récent au plus ancien.`

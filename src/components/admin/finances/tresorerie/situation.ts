@@ -19,10 +19,12 @@ export function etatDepenseSituation({
   annulee,
   statut,
   validee,
-}: Pick<Depense, "annulee" | "statut" | "validee">): EtatDepense {
+  administrateurRequis,
+}: Pick<Depense, "annulee" | "statut" | "validee" | "administrateurRequis">): EtatDepense {
   if (annulee) return "annulee";
   if (statut === "PAYEE") return "payee";
-  return validee ? "approuvee" : "attente";
+  if (validee) return "approuvee";
+  return administrateurRequis ? "seconde" : "attente";
 }
 
 export function quatreChiffres(s: {

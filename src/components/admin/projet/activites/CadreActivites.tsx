@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Bandeau } from "@/components/ui/Bandeau";
 import { Capsule } from "@/components/ui/Capsule";
 
 import { EnTetePage } from "../../EnTetePage";
@@ -63,6 +64,12 @@ export function CadreActivites({
         ) : null}
         {reglage}
       </div>
+      {ecran.plafondAtteint ? (
+        <Bandeau type="information" titre="Liste incomplète">
+          Il y a trop d’activités pour les afficher toutes&nbsp;: seules les plus urgentes sont
+          lues. Ajoutez un filtre ou un mot recherché pour retrouver les autres.
+        </Bandeau>
+      ) : null}
       {children}
     </>
   );

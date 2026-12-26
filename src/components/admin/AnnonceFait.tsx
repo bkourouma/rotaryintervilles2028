@@ -21,10 +21,30 @@ interface PropsAnnonceFait {
   reference?: string;
 }
 
+/**
+ * Un formulaire envoyé rend l’annonce précédente caduque : elle se retire, pour ne pas rester à
+ * côté du refus de l’action suivante. Rend de quoi cesser l’écoute.
+ */
+export function ecouterEnvois(cible: EventTarget, retirer: () => void): () => void {
+  const capture = { capture: true };
+  cible.addEventListener("submit", retirer, capture);
+  return () => cible.removeEventListener("submit", retirer, capture);
+}
+
 /** Bandeau de résultat : prend le focus à son arrivée et ne revient pas une fois la page quittée. */
 export function AnnonceFait({ cle, fait, reference }: PropsAnnonceFait) {
   const bandeau = useRef<HTMLDivElement>(null);
   const [nouvelle] = useState(() => !dejaLues.has(cle));
+  const [retiree, setRetiree] = useState<string | null>(null);
+
+  useEffect(
+    () =>
+      ecouterEnvois(document, () => {
+        setRetiree(cle);
+        dejaLues.add(cle);
+      }),
+    [cle],
+  );
 
   useEffect(() => {
     bandeau.current?.focus();
@@ -34,7 +54,7 @@ export function AnnonceFait({ cle, fait, reference }: PropsAnnonceFait) {
     };
   }, [cle]);
 
-  if (!nouvelle) return null;
+  if (!nouvelle || retiree === cle) return null;
   return (
     <Bandeau
       ref={bandeau}

@@ -25,12 +25,12 @@ import {
   validerVersement,
 } from "@/server/sponsors/actions/engagements";
 import { lireEntreprise, modifierEntreprise } from "@/server/sponsors/actions/entreprises";
-import type { EtatVersement } from "@/server/sponsors/engagements/totaux";
+import { MESSAGES_VERSEMENT } from "@/server/sponsors/engagements";
 import type { Resultat } from "@/server/types";
 
 import { CHEMIN_ENTREPRISES, lienEntreprise } from "../chemins";
 import { FAITS_FICHE } from "./faits";
-import { empreinteVersement, estIdentifiant, estVisible } from "./logique";
+import { estIdentifiant, estVisible } from "./logique";
 
 const texte = (formulaire: FormData, nom: string) => {
   const valeur = formulaire.get(nom);
@@ -250,21 +250,9 @@ export async function saisirLaReception(
   });
 }
 
-/**
- * Arrête l’action si le versement n’est plus celui que le compte a lu. Dans un état `clos`,
- * le moteur refuse l’action et en donne la raison exacte.
- */
-async function exigerInchange(
-  entrepriseId: string,
-  versementId: string,
-  formulaire: FormData,
-  clos: readonly EtatVersement[],
-): Promise<void> {
-  const suivi = await lireEngagementSponsor(entrepriseId);
-  if (!suivi.ok) return refuser(entrepriseId, suivi);
-  const versement = suivi.versements.find(({ id }) => id === versementId);
-  if (versement && clos.includes(versement.etat)) return;
-  if (!versement || empreinteVersement(versement) !== texte(formulaire, "empreinte")) {
+/** Refus du moteur quand le versement n’est plus celui que le compte a lu : fiche à jour. */
+async function siChange(entrepriseId: string, resultat: Resultat): Promise<void> {
+  if (!resultat.ok && resultat.erreurs._global?.includes(MESSAGES_VERSEMENT.MODIFIE)) {
     await annoncer(fiche(entrepriseId), FAITS_FICHE["versement-change"]);
   }
 }
@@ -275,8 +263,8 @@ export async function validerLeVersement(
 ): Promise<EtatFormulaire> {
   const entrepriseId = texte(formulaire, "entrepriseId");
   const id = texte(formulaire, "versementId");
-  await exigerInchange(entrepriseId, id, formulaire, ["VALIDE", "ANNULE"]);
-  const resultat = await validerVersement(id);
+  const resultat = await validerVersement(id, texte(formulaire, "empreinte"));
+  await siChange(entrepriseId, resultat);
   if (!resultat.ok) return refuser(entrepriseId, resultat);
   return annoncer(fiche(entrepriseId), FAITS_FICHE["versement-valide"]);
 }
@@ -287,8 +275,12 @@ export async function annulerLeVersement(
 ): Promise<EtatFormulaire> {
   const entrepriseId = texte(formulaire, "entrepriseId");
   const id = texte(formulaire, "versementId");
-  await exigerInchange(entrepriseId, id, formulaire, ["ANNULE"]);
-  const resultat = await annulerVersement({ id, motif: texte(formulaire, "motif") });
+  const resultat = await annulerVersement({
+    id,
+    motif: texte(formulaire, "motif"),
+    empreinte: texte(formulaire, "empreinte"),
+  });
+  await siChange(entrepriseId, resultat);
   if (!resultat.ok && !corrigeable(resultat, ["motif"])) return refuser(entrepriseId, resultat);
   return conclure(resultat, formulaire, FAITS_FICHE["versement-annule"], {
     conserver: ["motif"],

@@ -262,24 +262,31 @@
     width: var(--lateral);
     background: var(--terre);
   }
-  /* La marque et le compte restent en place ; seul le menu défile. */
+  /* La marque et le compte restent en place ; seul le menu défile. Le conteneur ne défile
+     que si la fenêtre est trop basse même pour le menu réduit : rien n’est jamais coupé. */
   .defilant {
     display: flex;
     flex-direction: column;
     gap: var(--espace-4);
     height: 100%;
+    min-height: 0;
     overflow-y: auto;
     padding: var(--espace-4) 0.5rem var(--espace-4) 0.75rem;
   }
   .defilant > .marque {
     flex: none;
   }
+  /* Le menu prend la place restante, sans dépendre de sa hauteur naturelle : la barre
+     n’apparaît que si les entrées dépassent réellement. */
   .lateral .menu {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 6rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-block: 0.25rem;
+    /* Barre fine sur fond transparent : le menu défile dès que l’écran est bas. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
   }
   .riveLaterale {
     position: absolute;

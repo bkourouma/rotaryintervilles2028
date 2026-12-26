@@ -6,7 +6,7 @@ import {
   consequenceLogo,
   consignesReception,
   controleValidation,
-  empreinteVersement,
+  avertissementLogo,
   estIdentifiant,
   etatAffichage,
   libelleVersement,
@@ -212,21 +212,15 @@ describe("double regard", () => {
   });
 });
 
-describe("empreinte et totaux", () => {
-  it("change avec tout ce que le valideur a lu", () => {
-    const lue = empreinteVersement(versement());
-    expect(empreinteVersement(versement())).toBe(lue);
-    for (const change of [
-      { montantRecuFcfa: 901 },
-      { dateReception: "2027-06-14" },
-      { moyen: "CHEQUE" as const },
-      { justificatifs: [{ ...PIECE, id: "p2" }] },
-      { etat: "VALIDE" as const },
-    ]) {
-      expect(empreinteVersement(versement(change))).not.toBe(lue);
-    }
+describe("logo très clair", () => {
+  it("suit la mesure du serveur, et invite à vérifier quand elle manque", () => {
+    expect(avertissementLogo({ logoTresClair: true })).toContain("il sera invisible");
+    expect(avertissementLogo({ logoTresClair: false })).toBeNull();
+    expect(avertissementLogo({})).toContain("S’il est invisible");
   });
+});
 
+describe("totaux", () => {
   it("reprend les totaux du moteur et nomme un reste négatif", () => {
     const totaux = { promisFcfa: 10, encaisseFcfa: 4, enAttenteFcfa: 3, resteFcfa: 6 };
     expect(lignesTotaux(totaux).map(({ terme, valeur }) => [terme, valeur])).toEqual([

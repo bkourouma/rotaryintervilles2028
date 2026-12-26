@@ -34,6 +34,7 @@ import styles from "./Fiche.module.css";
 import {
   aValiderParMoi,
   avertissementConfirmation,
+  avertissementLogo,
   consequenceLogo,
   estVisible,
   etatAffichage,
@@ -208,11 +209,11 @@ export function SectionIdentite({
           <>
             <figure className={styles.vignette}>
               <PlaqueLogo src={logo} alt={`Logo de ${entreprise.raisonSociale}`} />
-              <figcaption>
-                Aperçu sur fond blanc, comme sur le site. S’il est invisible ou à peine lisible,
-                remplacez-le par une version foncée ou en couleurs.
-              </figcaption>
+              <figcaption>Aperçu sur fond blanc.</figcaption>
             </figure>
+            {avertissementLogo(entreprise) ? (
+              <p>{avertissementLogo(entreprise)}</p>
+            ) : null}
             <div className={styles.actions}>
               <Depliant ancre="logo-remplacer" libelle="Remplacer le logo">
                 {envoi}

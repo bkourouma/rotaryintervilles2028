@@ -542,3 +542,12 @@ Mêmes règles que la version outil, sans nouveau jeton.
 - **Trésorerie.** Les barres sont décoratives (cachées aux lecteurs d’écran) et doublées du tableau « Détail par mois » ; plein pour les encaissements, rayé pour les décaissements.
 - **Impression.** Compte rendu et arrêtés s’impriment en noir sur blanc, sans coque ni commandes, avec un en-tête daté ; l’en-tête des tableaux se répète.
 - **Arrêtés.** Copie immuable : ni modification ni suppression. Un arrêté altéré s’annonce en erreur.
+
+## Pages publiques branchées (comité, partenaires, désabonnement)
+
+Lues à chaque requête (`force-dynamic`), jamais mises en cache ; elles ne montrent que ce que le public peut savoir.
+
+- **Comité.** `lireProfilsPublics` : les membres publiés d’abord ; le bureau par fonctions et les pôles sans profil suivent, sans nom. Sans aucun profil, le comité se présente par fonctions.
+- **Partenaires.** `lireSponsorsPublics` : sponsors confirmés, par format, en `Logos` (une vignette par logo, ampleur selon le format). Logo entier sur plaque blanche ; un logo très clair (`logoTresClair`) se pose sur la plaque encre (contraste 13,7 : 1). Sans sponsor, aucune section vide. Demande : `FormulairePartenariat`.
+- **Accueil.** Même bloc, plafonné à 12 logos, avec un lien vers la page « Partenaires ».
+- **Désabonnement.** Le jeton vient de l’adresse du message ; sans jeton, la page renvoie vers le contact. Avec jeton : une explication et un seul bouton. L’envoi est une action serveur, donc sans JavaScript aussi ; la réponse reçoit le focus et une coupure réseau garde le bouton.

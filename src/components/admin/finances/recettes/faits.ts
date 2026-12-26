@@ -23,6 +23,12 @@ export const FAITS_RECETTES = declarerFaits("finances-recettes", {
     titre: "Recette validée",
     detail: "Elle compte maintenant dans les recettes réalisées.",
   },
+  changee: {
+    type: "erreur",
+    titre: "La recette a changé",
+    detail:
+      "Elle a été modifiée depuis son affichage\u00A0: rien n’a été validé. Relisez-la, puis validez.",
+  },
   annulee: {
     type: "succes",
     titre: "Recette annulée",

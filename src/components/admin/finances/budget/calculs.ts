@@ -3,38 +3,39 @@
 interface PrevuEngage {
   prevuFcfa: number;
   engageFcfa: number;
+  payeFcfa: number;
 }
 
 /**
- * Part engagée du prévu, en pour cent. `null` sans prévision. L’arrondi ne montre jamais 100 %
- * avant que tout soit engagé, ni 100 % quand le prévu est dépassé.
+ * Taux d’exécution : payé sur prévu, en pour cent. `null` sans prévision. L’arrondi ne montre
+ * jamais 100 % avant que tout soit payé, ni 100 % quand le prévu est dépassé.
  */
 export function tauxExecution({
   prevuFcfa,
-  engageFcfa,
+  payeFcfa,
 }: PrevuEngage): number | null {
   if (prevuFcfa <= 0) return null;
-  const taux = (engageFcfa * 100) / prevuFcfa;
-  return engageFcfa > prevuFcfa ? Math.ceil(taux) : Math.floor(taux);
+  const taux = (payeFcfa * 100) / prevuFcfa;
+  return payeFcfa > prevuFcfa ? Math.ceil(taux) : Math.floor(taux);
 }
 
 /** Ce qui est engagé au-delà du prévu ; 0 tant que le prévu suffit. */
 export function depassementFcfa({
   prevuFcfa,
   engageFcfa,
-}: PrevuEngage): number {
+}: Omit<PrevuEngage, "payeFcfa">): number {
   return Math.max(engageFcfa - prevuFcfa, 0);
 }
 
 /** Remplissage de la barre, de 0 à 100. */
 export function largeurBarre(montants: PrevuEngage): number {
   if (depassementFcfa(montants) > 0) return 100;
-  return tauxExecution(montants) ?? 0;
+  return Math.min(tauxExecution(montants) ?? 0, 100);
 }
 
 export function libelleExecution(montants: PrevuEngage): string {
   const taux = tauxExecution(montants);
-  if (taux !== null) return `Exécution\u00A0: ${taux}\u00A0%`;
+  if (taux !== null) return `Taux d’exécution\u00A0: ${taux}\u00A0%`;
   return montants.engageFcfa > 0
     ? "Dépenses sans montant prévu"
     : "Aucun montant prévu";

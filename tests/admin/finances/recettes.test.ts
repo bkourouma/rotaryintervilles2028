@@ -26,7 +26,6 @@ import { ListeRecettes } from "@/components/admin/finances/recettes/ListeRecette
 import { saisiesRecette } from "@/components/admin/finances/recettes/saisies";
 import {
   controleValidation,
-  empreinteRecette,
   lireCible,
   optionsCibles,
   optionsDocuments,
@@ -105,7 +104,7 @@ describe("saisie et double regard", () => {
     });
     const refus = await valider(
       {},
-      formulaire({ recetteId: mienne.id, empreinte: empreinteRecette(mienne) }),
+      formulaire({ recetteId: mienne.id, empreinte: mienne.empreinte! }),
     );
     expect(refus.erreurs?._global).toBeDefined();
     expect(await realise()).toBe(avant);
@@ -113,7 +112,7 @@ describe("saisie et double regard", () => {
     const autre = await lue(jeu.admin, saisie.libelle);
     expect(controleValidation(autre, true)?.possible).toBe(true);
     await expect(
-      valider({}, formulaire({ recetteId: autre.id, empreinte: empreinteRecette(autre) })),
+      valider({}, formulaire({ recetteId: autre.id, empreinte: autre.empreinte! })),
     ).rejects.toThrow("NEXT_REDIRECT");
     expect(await realise()).toBe(avant + 7000);
   });
@@ -122,15 +121,12 @@ describe("saisie et double regard", () => {
     const jeu = await jeuComplet();
     await recetteManuelle({ saisieParId: jeu.caisse.id, libelle: "Vente fictive modifiée" });
     const affichee = await lue(jeu.admin, "Vente fictive modifiée");
+    await db.recetteManuelle.update({ where: { id: affichee.id }, data: { montantFcfa: 1 } });
     const avant = await realise();
-    const refus = await valider(
-      {},
-      formulaire({
-        recetteId: affichee.id,
-        empreinte: empreinteRecette({ ...affichee, montantFcfa: 1 }),
-      }),
-    );
-    expect(refus.erreurs?._global?.[0]).toContain("modifiée depuis son affichage");
+    // Refus du moteur : retour à la liste à jour, avec l’annonce.
+    await expect(
+      valider({}, formulaire({ recetteId: affichee.id, empreinte: affichee.empreinte! })),
+    ).rejects.toThrow("NEXT_REDIRECT");
     expect(await realise()).toBe(avant);
   });
 

@@ -65,19 +65,6 @@ export function controleValidation(
   return { possible: true, raison: null };
 }
 
-/** Ce que le compte a lu avant de valider : la validation est refusée si cela a changé. */
-export function empreinteRecette(r: VueRecette): string {
-  return JSON.stringify([
-    r.categorieId,
-    r.libelle,
-    r.montantFcfa,
-    r.date,
-    r.aJustificatif,
-    r.documentId,
-    r.depenseRemboursee?.id ?? null,
-  ]);
-}
-
 // --- Saisie ---
 
 interface Option {
