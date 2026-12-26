@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import AccueilPage, { dynamic } from "@/app/(site)/page";
+import AccueilPage, { dynamic, metadata } from "@/app/(site)/page";
 import { Formules } from "@/components/site/accueil/Formules";
 import { Partenaires } from "@/components/site/accueil/Partenaires";
 import { MOYENS_PAIEMENT } from "@/content/formules";
@@ -36,6 +36,18 @@ const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\u00A0/g,
 const COORDONNEES: CoordonneeReglement[] = [
   { moyen: "WAVE", intitule: "Compte fictif", identifiant: "00 00", beneficiaire: "Fictif" },
 ];
+
+describe("aperçu de partage de l’accueil", () => {
+  it("donne l’adresse de la page, le titre, la description et l’image", () => {
+    expect(metadata.alternates?.canonical).toBe("/");
+    expect(metadata.openGraph).toMatchObject({
+      url: "/",
+      title: "45e Intervilles Rotary · Daloa 2028",
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }],
+    });
+    expect(metadata.openGraph?.description).toContain("Daloa");
+  });
+});
 
 describe("partenaires de l’accueil", () => {
   it("sans sponsor, garde les arguments", () => {
