@@ -96,6 +96,39 @@ describe("écrans du parcours", () => {
     }
   });
 
+  it("propose une case d’accord par personne, non cochée, à l’étape des coordonnées", () => {
+    navigateur();
+    sauvegarderParcours(saisie("INDIVIDUELLE"), 2);
+    const seul = rendre();
+    const cases = (html: string) => [...html.matchAll(/<input[^>]*name="[^"]*accordInformation"[^>]*>/g)];
+    expect(cases(seul)).toHaveLength(1);
+    expect(cases(seul)[0][0]).toContain('type="checkbox"');
+    expect(cases(seul)[0][0]).not.toMatch(/checked|required/);
+    expect(seul).toContain("J’accepte de recevoir les actualités");
+    expect(seul).toContain("Désabonnement possible à tout moment.");
+
+    // En groupe, le payeur participant n’a qu’une case ; la fiche ouverte en a une autre.
+    sauvegarderParcours(saisie("GROUPE"), 2);
+    const groupe = rendre();
+    expect(cases(groupe).map(([c]) => c).filter((c) => c.includes("payeur."))).toHaveLength(1);
+    expect(groupe).not.toContain('name="participants.0.accordInformation"');
+  });
+
+  it("reprend l’accord au récapitulatif", () => {
+    navigateur();
+    sauvegarderParcours(saisie("INDIVIDUELLE"), 5);
+    expect(rendre()).toContain("Actualités par e-mail ou WhatsApp\u00A0: non");
+    sauvegarderParcours(
+      reducteur(saisie("INDIVIDUELLE"), {
+        type: "modifierParticipant",
+        cle: "p1",
+        champs: { accordInformation: true },
+      }),
+      5,
+    );
+    expect(rendre()).toContain("Actualités par e-mail ou WhatsApp\u00A0: oui");
+  });
+
   it("ne montre la formule Rotaractien qu’aux Rotaractiens", () => {
     navigateur();
     sauvegarderParcours(saisie("INDIVIDUELLE"), 3);

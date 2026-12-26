@@ -122,7 +122,7 @@ describe("étapes et validation", () => {
 describe("groupe", () => {
   it("garde la saisie quand le type change", () => {
     const g = agir(seul(), { type: "choisirType", valeur: "GROUPE" });
-    expect(g.payeur).toEqual(identite);
+    expect(g.payeur).toEqual({ ...identite, accordInformation: false });
     expect(g.participants).toHaveLength(2);
     expect(participantsInscrits(g)[0]).toMatchObject({ ...identite, formule: "PACK_GALA" });
     expect(g.participants[1].club).toBe("Club Exemple");
@@ -284,5 +284,62 @@ describe("mémoire de session", () => {
       expect(() => effacerParcours(stockage)).not.toThrow();
     }
     expect(restaurerParcours()).toBeNull();
+  });
+});
+
+describe("accord aux messages d’information", () => {
+  const cocher = (s: Saisie, i: number, valeur = true) =>
+    modifier(s, i, { accordInformation: valeur });
+  const accords = (s: Saisie) => {
+    const entree = versEntree(s);
+    return [entree.payeur, ...entree.participants].map((p) => p.accordInformation);
+  };
+
+  it("n’est coché pour personne par défaut", () => {
+    expect(accords(seul())).toEqual([false, false]);
+    expect(accords(groupeDeTrois())).toEqual([false, false, false, false]);
+  });
+
+  it("part à l’identique dans le payeur et le participant quand c’est la même personne", () => {
+    expect(accords(cocher(seul(), 0))).toEqual([true, true]);
+    const g = agir(groupeDeTrois(), { type: "definirAccordPayeur", valeur: true });
+    expect(accords(g)).toEqual([true, true, false, false]);
+    // La case du participant qui paie n’existe pas : sa valeur locale est ignorée.
+    expect(accords(cocher(groupeDeTrois(), 0))).toEqual([false, false, false, false]);
+    expect(accords(cocher(g, 2))).toEqual([true, true, false, true]);
+    expect(dossierSchema.parse(versEntree(cocher(g, 2))).participants[2].accordInformation).toBe(
+      true,
+    );
+  });
+
+  it("suit un changement d’avis après retour en arrière", () => {
+    let s = agir(cocher(seul(), 0), { type: "choisirType", valeur: "GROUPE" });
+    expect(accords(s)).toEqual([true, true, false]);
+    s = agir(s, { type: "definirAccordPayeur", valeur: false });
+    s = agir(s, { type: "choisirType", valeur: "INDIVIDUELLE" });
+    expect(accords(s)).toEqual([false, false]);
+    s = agir(cocher(s, 0), { type: "choisirType", valeur: "GROUPE" });
+    expect(accords(s)).toEqual([true, true, false]);
+  });
+
+  it("ne passe jamais à une autre personne", () => {
+    // Coché avant toute saisie : il reste celui du payeur, pas d’un autre participant.
+    let s = agir(saisieInitiale(), { type: "choisirType", valeur: "INDIVIDUELLE" });
+    s = agir(cocher(s, 0), { type: "choisirType", valeur: "GROUPE" });
+    s = agir(s, { type: "definirPayeurParticipe", valeur: false });
+    expect(accords(s)).toEqual([true, false, false]);
+  });
+
+  it("est conservé par le brouillon, et vaut « non » s’il manque ou après effacement", () => {
+    const stockage = memoire();
+    const g = cocher(agir(groupeDeTrois(), { type: "definirAccordPayeur", valeur: true }), 1);
+    sauvegarderParcours(g, 2, stockage);
+    expect(accords(restaurerParcours(stockage)!.saisie)).toEqual([true, true, true, false]);
+    const ancien = JSON.parse(serialiser(g, 2));
+    delete ancien.saisie.payeur.accordInformation;
+    ancien.saisie.participants[1].accordInformation = "oui";
+    stockage.donnees.set(CLE_PARCOURS, JSON.stringify(ancien));
+    expect(accords(restaurerParcours(stockage)!.saisie)).toEqual([false, false, false, false]);
+    expect(accords(agir(g, { type: "reinitialiser" }))).toEqual([false, false]);
   });
 });

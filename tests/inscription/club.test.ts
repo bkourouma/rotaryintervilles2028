@@ -25,6 +25,7 @@ const valide: SaisieClub = {
   telephone: "07 00 00 00 00",
   nombreDelegues: "",
   consentement: true,
+  accordInformation: false,
 };
 
 const creation = async () => ({
@@ -58,6 +59,16 @@ describe("saisie du club", () => {
     expect(restaurerSaisie()).toEqual(saisieVierge());
     valeurs.set(CLE_CLUB, JSON.stringify({ nomClub: 4, consentement: "oui" }));
     expect(restaurerSaisie()).toEqual(saisieVierge());
+  });
+
+  it("transmet et garde l’accord du contact, « non » par défaut", () => {
+    expect(saisieVierge().accordInformation).toBe(false);
+    expect(versEntree(valide).contact.accordInformation).toBe(false);
+    expect(versEntree({ ...valide, accordInformation: true }).contact.accordInformation).toBe(true);
+    sauvegarderSaisie({ ...valide, accordInformation: true });
+    expect(restaurerSaisie().accordInformation).toBe(true);
+    valeurs.set(CLE_CLUB, JSON.stringify({ accordInformation: "oui" }));
+    expect(restaurerSaisie().accordInformation).toBe(false);
   });
 
   it("n’envoie ni montant ni consentement", () => {

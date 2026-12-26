@@ -1,6 +1,6 @@
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import ComitePage, { metadata as metaComite } from "@/app/(site)/comite/page";
 import ConfidentialitePage, {
@@ -8,9 +8,31 @@ import ConfidentialitePage, {
 } from "@/app/(site)/confidentialite/page";
 import HebergementPage, { metadata as metaHebergement } from "@/app/(site)/hebergement/page";
 import MentionsPage, { metadata as metaMentions } from "@/app/(site)/mentions-legales/page";
-import { poles } from "@/content/comite";
+import { bureau, poles } from "@/content/comite";
 import { collectes } from "@/content/legal";
 import { contactSchema, partenariatSchema } from "@/server/validation/messages";
+
+// Aucun profil publié : la page du comité garde sa présentation par fonctions. Les profils
+// sont couverts par `comite.test.ts`.
+vi.mock("@/server/profils/lectures", async () => {
+  const { COMMISSIONS, POLES } = await import("@/server/projet/referentiel");
+  return {
+    lireProfilsPublics: async () => ({
+      poles: POLES.map(({ id, nom }) => ({
+        id,
+        nom,
+        commissions: COMMISSIONS.filter(({ pole }) => pole === id).map((commission) => ({
+          id: commission.id,
+          nom: commission.nom,
+          profils: [],
+        })),
+      })),
+      sansCommission: [],
+    }),
+  };
+});
+const comite = await ComitePage();
+const ComiteSansProfil = () => comite;
 
 // Texte lisible : sans balises, espaces insécables ramenées à l’espace simple.
 function rendre(page: ComponentType) {
@@ -26,7 +48,7 @@ function rendre(page: ComponentType) {
 
 const pages = [
   ["/hebergement", HebergementPage, metaHebergement],
-  ["/comite", ComitePage, metaComite],
+  ["/comite", ComiteSansProfil, metaComite],
   ["/mentions-legales", MentionsPage, metaMentions],
   ["/confidentialite", ConfidentialitePage, metaConfidentialite],
 ] as const;
@@ -64,7 +86,7 @@ describe("hébergement", () => {
 });
 
 describe("comité", () => {
-  const { texte } = rendre(ComitePage);
+  const { html, texte } = rendre(ComiteSansProfil);
 
   it("montre les pôles et les commissions, les responsables à venir", () => {
     for (const pole of poles) {
@@ -73,6 +95,11 @@ describe("comité", () => {
     }
     expect(texte).toContain("4 pôles, 13 commissions");
     expect(texte).toContain("Les noms des responsables : à venir");
+  });
+
+  it("montre le bureau par fonctions, sans portrait ni biographie", () => {
+    for (const { fonction } of bureau) expect(texte).toContain(fonction);
+    expect(html).not.toMatch(/<img|<details|api\/profils/);
   });
 });
 
