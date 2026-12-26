@@ -64,7 +64,13 @@ describe("droits et groupes", () => {
 
   it("masque un groupe vide, y compris faute de droit", () => {
     expect(titres("ADMINISTRATEUR")).toContain("Comité");
-    expect(titres("MEMBRE")).not.toContain("Comité");
+    const reservee: EntreeMenu = {
+      href: "/admin/a",
+      libelle: "A",
+      groupe: "comite",
+      role: "ADMINISTRATEUR",
+    };
+    expect(titres("MEMBRE", [reservee])).not.toContain("Comité");
     expect(titres("MEMBRE")).toContain("Finances");
   });
 
