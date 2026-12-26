@@ -65,6 +65,11 @@
   overflow: visible;
 }
 
+/* L’emblème n’a sa place à côté du titre qu’à partir de l’écran d’ordinateur. */
+.embleme {
+  display: none;
+}
+
 .lieux > li {
   position: absolute;
 }
@@ -238,10 +243,25 @@
   .planBureau {
     display: block;
   }
+  /* Trois temps : l’emblème à gauche, le titre au milieu, l’antilope à droite. */
+  .embleme {
+    position: absolute;
+    top: calc(100 * var(--v));
+    left: calc(46 * var(--u));
+    display: block;
+    width: calc(480 * var(--v));
+    /* En position absolue, les marges en % de l’île suivraient la largeur de la scène. */
+    padding: calc(62 * var(--v)) calc(67 * var(--v));
+  }
+  .embleme img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
   .titre {
-    top: calc(70 * var(--v));
-    left: calc(66 * var(--u));
-    font-size: calc(150 * var(--v));
+    top: calc(147 * var(--v));
+    left: calc(46 * var(--u) + 502 * var(--v));
+    font-size: calc(86 * var(--v));
   }
   .quand,
   .signature {
