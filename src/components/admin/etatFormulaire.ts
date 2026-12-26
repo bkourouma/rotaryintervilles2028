@@ -5,6 +5,8 @@ export interface EtatFormulaire {
   erreurs?: Erreurs;
   /** Saisies à rendre au formulaire après une erreur. Jamais un mot de passe. */
   valeurs?: Record<string, string>;
+  /** Les mêmes saisies avec toutes leurs valeurs (cases à cocher, listes multiples). */
+  listes?: Record<string, string[]>;
 }
 
 export type ActionFormulaire = (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { accorder, formatDate } from "@/components/admin/format";
@@ -16,7 +16,10 @@ import { etatDepense, MarqueDepense } from "@/components/admin/finances/etat";
 import { Capsule } from "@/components/ui/Capsule";
 import { Titre } from "@/components/ui/Titre";
 import { syntheseBudget } from "@/server/projet/actions/budget";
-import { peutImporterBudget, peutReglerSeuilApprobation } from "@/server/projet/droits";
+import {
+  peutImporterBudget,
+  peutReglerSeuilApprobation,
+} from "@/server/projet/droits";
 import { profilConnecte } from "@/server/projet/profil";
 
 export const metadata: Metadata = { title: "Budget" };
@@ -39,21 +42,34 @@ export default async function PageBudget() {
         titre="Budget"
         description="Prévu, engagé, payé et reste, commission par commission."
       />
-      <BandeauLot />
+      <BandeauResultat />
       <div className={styles.page}>
         {aApprouver.length > 0 ? (
-          <section aria-labelledby="titre-approuver" className={styles.aApprouver}>
+          <section
+            aria-labelledby="titre-approuver"
+            className={styles.aApprouver}
+          >
             <Titre niveau={2} taille="s" id="titre-approuver">
               À approuver par vous
             </Titre>
             <p className={styles.note}>
-              {accorder(aApprouver.length, "dépense attend", "dépenses attendent")} votre
-              approbation.
+              {accorder(
+                aApprouver.length,
+                "dépense attend",
+                "dépenses attendent",
+              )}{" "}
+              votre approbation.
             </p>
             <ul className={styles.liste}>
               {aApprouver.map((depense) => (
-                <li key={depense.id} className={`${styles.fiche} ${styles.cliquable}`}>
-                  <Link href={`/admin/finances/depenses/${depense.id}`} className={styles.lien}>
+                <li
+                  key={depense.id}
+                  className={`${styles.fiche} ${styles.cliquable}`}
+                >
+                  <Link
+                    href={`/admin/finances/depenses/${depense.id}`}
+                    className={styles.lien}
+                  >
                     {depense.libelle}
                   </Link>
                   <div className={styles.ligneInfos}>
@@ -63,7 +79,9 @@ export default async function PageBudget() {
                     <span>
                       {depense.commissionNom}, {depense.ligneLibelle}
                     </span>
-                    <span>{formatDate(new Date(`${depense.date}T00:00:00Z`))}</span>
+                    <span>
+                      {formatDate(new Date(`${depense.date}T00:00:00Z`))}
+                    </span>
                     <MarqueDepense etat={etatDepense(depense)} />
                   </div>
                 </li>
@@ -76,9 +94,15 @@ export default async function PageBudget() {
           <Capsule href="/admin/finances/depenses" couleur="lilas" taille="s">
             Toutes les dépenses
           </Capsule>
-          <LienFichier href="/api/projet/export/budget">Exporter en CSV</LienFichier>
+          <LienFichier href="/api/projet/export/budget">
+            Exporter en CSV
+          </LienFichier>
           {importer ? (
-            <Capsule href="/admin/finances/commissions/importer" couleur="lilas" taille="s">
+            <Capsule
+              href="/admin/finances/commissions/importer"
+              couleur="lilas"
+              taille="s"
+            >
               Importer un budget
             </Capsule>
           ) : null}
@@ -115,7 +139,10 @@ export default async function PageBudget() {
         ) : null}
 
         {suivies.length > 0 ? (
-          <section aria-labelledby="titre-commissions" className={styles.section}>
+          <section
+            aria-labelledby="titre-commissions"
+            className={styles.section}
+          >
             <Titre niveau={2} taille="s" id="titre-commissions">
               Par commission
             </Titre>
@@ -138,14 +165,20 @@ export default async function PageBudget() {
         ) : null}
 
         {sansBudget.length > 0 ? (
-          <section aria-labelledby="titre-sans-budget" className={styles.section}>
+          <section
+            aria-labelledby="titre-sans-budget"
+            className={styles.section}
+          >
             <Titre niveau={2} taille="s" id="titre-sans-budget">
               Sans budget
             </Titre>
             <ul className={styles.compacte}>
               {sansBudget.map(({ commission, nom }) => (
                 <li key={commission}>
-                  <Link href={`/admin/finances/commissions/${commission}`} className={styles.lien}>
+                  <Link
+                    href={`/admin/finances/commissions/${commission}`}
+                    className={styles.lien}
+                  >
                     {nom}
                   </Link>
                 </li>

@@ -44,7 +44,12 @@ export function FormulaireInfos({
         champs={{ id }}
         saisies={[
           { nom: "titre", label: "Titre", required: true, maxLength: maxTitre },
-          { nom: "description", label: "Description", lignes: 4, maxLength: maxDescription },
+          {
+            nom: "description",
+            label: "Description",
+            lignes: 4,
+            maxLength: maxDescription,
+          },
         ]}
         envoyer="Enregistrer"
         enCours="Enregistrement…"

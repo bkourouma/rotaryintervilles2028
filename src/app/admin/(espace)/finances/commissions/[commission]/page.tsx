@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ConfirmationAction } from "@/components/admin/ConfirmationAction";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { formatDate } from "@/components/admin/format";
@@ -29,7 +29,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { commission } = await params;
   return {
-    title: estCommission(commission) ? `Budget ${nomCommission(commission)}` : "Budget",
+    title: estCommission(commission)
+      ? `Budget ${nomCommission(commission)}`
+      : "Budget",
   };
 }
 
@@ -61,7 +63,7 @@ export default async function PageBudgetCommission({ params }: Props) {
         description="Budget de la commission."
         parent={{ href: "/admin/finances", libelle: "Budget" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
       <div className={styles.page}>
         <div className={styles.commandes}>
           {saisirDepense && budget.lignes.length > 0 ? (
@@ -69,7 +71,9 @@ export default async function PageBudgetCommission({ params }: Props) {
               Saisir une dépense
             </Capsule>
           ) : null}
-          <LienFichier href={`/api/projet/export/budget?commission=${commission}`}>
+          <LienFichier
+            href={`/api/projet/export/budget?commission=${commission}`}
+          >
             Exporter en CSV
           </LienFichier>
         </div>
@@ -88,7 +92,8 @@ export default async function PageBudgetCommission({ params }: Props) {
             ) : null}
             {budget.annuleFcfa > 0 ? (
               <p className={styles.note}>
-                Dépenses annulées, hors totaux{"\u00A0"}: <Montant valeur={budget.annuleFcfa} />
+                Dépenses annulées, hors totaux{"\u00A0"}:{" "}
+                <Montant valeur={budget.annuleFcfa} />
               </p>
             ) : null}
           </div>
@@ -107,7 +112,9 @@ export default async function PageBudgetCommission({ params }: Props) {
           ) : (
             <ul className={styles.liste}>
               {budget.lignes.map((ligne) => {
-                const siennes = depenses.filter(({ ligneId }) => ligneId === ligne.id);
+                const siennes = depenses.filter(
+                  ({ ligneId }) => ligneId === ligne.id,
+                );
                 return (
                   <li key={ligne.id} className={styles.fiche}>
                     <Titre niveau={3} taille="s">
@@ -123,7 +130,10 @@ export default async function PageBudgetCommission({ params }: Props) {
                             taille="s"
                           >
                             Saisir une dépense
-                            <span className="lecteur-seul"> sur {ligne.libelle}</span>
+                            <span className="lecteur-seul">
+                              {" "}
+                              sur {ligne.libelle}
+                            </span>
                           </Capsule>
                         ) : null}
                         {gererLignes ? (
@@ -159,15 +169,22 @@ export default async function PageBudgetCommission({ params }: Props) {
                             enCours="Suppression"
                             couleur="corail"
                           >
-                            <p>La ligne sera supprimée définitivement du budget.</p>
+                            <p>
+                              La ligne sera supprimée définitivement du budget.
+                            </p>
                           </ConfirmationAction>
                         ) : null}
                       </div>
                     ) : null}
                     {siennes.length === 0 ? (
-                      <p className={styles.note}>Aucune dépense sur cette ligne.</p>
+                      <p className={styles.note}>
+                        Aucune dépense sur cette ligne.
+                      </p>
                     ) : (
-                      <ul className={styles.liste} aria-label={`Dépenses de ${ligne.libelle}`}>
+                      <ul
+                        className={styles.liste}
+                        aria-label={`Dépenses de ${ligne.libelle}`}
+                      >
                         {siennes.map((depense) => (
                           <li
                             key={depense.id}
@@ -183,7 +200,11 @@ export default async function PageBudgetCommission({ params }: Props) {
                               <span className={styles.montant}>
                                 <Montant valeur={depense.montantFcfa} />
                               </span>
-                              <span>{formatDate(new Date(`${depense.date}T00:00:00Z`))}</span>
+                              <span>
+                                {formatDate(
+                                  new Date(`${depense.date}T00:00:00Z`),
+                                )}
+                              </span>
                               <MarqueDepense etat={etatDepense(depense)} />
                             </div>
                           </li>

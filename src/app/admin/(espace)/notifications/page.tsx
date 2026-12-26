@@ -10,7 +10,7 @@ import { Liste } from "@/components/admin/projet/notifications/Liste";
 import styles from "@/components/admin/projet/notifications/notifications.module.css";
 import { Preferences } from "@/components/admin/projet/notifications/Preferences";
 import { soumettreToutesLues } from "@/components/admin/projet/notifications/soumissions";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { accorder } from "@/components/admin/projet/socle/formats";
 import { construireLien, lireChoix, lirePage, type ParametresUrl } from "@/components/admin/url";
 import { Capsule } from "@/components/ui/Capsule";
@@ -51,7 +51,7 @@ export default async function PageNotifications({
         description={nonLues > 0 ? `${accorder(nonLues, "non lue")}.` : "Tout est lu."}
         parent={{ href: "/admin/projet", libelle: "Projet" }}
       />
-      <BandeauProjet />
+      <BandeauResultat />
       <div className={styles.page}>
         <section aria-labelledby="titre-liste" className={styles.section}>
           <h2 id="titre-liste" className="lecteur-seul">

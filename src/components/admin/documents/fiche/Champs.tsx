@@ -20,7 +20,12 @@ export function Telecharger({
     <a
       href={url}
       download
-      className={[capsule.capsule, capsule[couleur], capsule.s, styles.bouton].join(" ")}
+      className={[
+        capsule.capsule,
+        capsule[couleur],
+        capsule.s,
+        styles.bouton,
+      ].join(" ")}
     >
       <span className={capsule.libelle}>
         {libelle}
@@ -46,7 +51,13 @@ export function Case({
 }) {
   return (
     <label className={styles.case}>
-      <input type="checkbox" name={nom} value={valeur} defaultChecked={coche} required={requis} />
+      <input
+        type="checkbox"
+        name={nom}
+        value={valeur}
+        defaultChecked={coche}
+        required={requis}
+      />
       <span>{libelle}</span>
     </label>
   );

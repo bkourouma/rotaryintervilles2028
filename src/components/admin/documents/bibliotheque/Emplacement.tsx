@@ -8,7 +8,11 @@ import { accorder } from "@/components/admin/format";
 import { exigerResultat } from "@/components/admin/garde";
 import { lireListe } from "@/components/admin/lecture";
 import { Pagination } from "@/components/admin/Pagination";
-import { construireLien, lirePage, type ParametresUrl } from "@/components/admin/url";
+import {
+  construireLien,
+  lirePage,
+  type ParametresUrl,
+} from "@/components/admin/url";
 import { Capsule } from "@/components/ui/Capsule";
 import { Titre } from "@/components/ui/Titre";
 import {
@@ -22,7 +26,7 @@ import type { ResumeDossier } from "@/server/documents/lectures/dossiers";
 import { DOSSIER_RACINE } from "@/server/documents/validation/lectures";
 import { profilConnecte } from "@/server/projet/profil";
 
-import { BandeauLot } from "../partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import {
   cheminDe,
   contenuDeBranche,
@@ -39,7 +43,8 @@ import { PAR_PAGE } from "./filtres";
 import { GestionDossiers } from "./GestionDossiers";
 import { ListeDocuments } from "./ListeDocuments";
 
-const commissionDe = (espace: string) => (espace === ESPACE_COMMUN ? null : espace);
+const commissionDe = (espace: string) =>
+  espace === ESPACE_COMMUN ? null : espace;
 
 export async function Emplacement({
   espace,
@@ -52,7 +57,9 @@ export async function Emplacement({
 }) {
   const { espaces } = exigerResultat(await espacesDocuments());
   // La liste ne contient que les espaces que ce compte parcourt.
-  const courant = espaces.find((e) => (e.commission ?? ESPACE_COMMUN) === espace);
+  const courant = espaces.find(
+    (e) => (e.commission ?? ESPACE_COMMUN) === espace,
+  );
   if (!courant) return <EspaceFerme />;
 
   const { dossiers } = exigerResultat(await arborescenceDossiers({ espace }));
@@ -83,7 +90,7 @@ export async function Emplacement({
           <Capsule href={lienDeposer(espace, dossierId)}>Déposer ici</Capsule>
         ) : null}
       </EnTetePage>
-      <BandeauLot />
+      <BandeauResultat />
 
       <GestionDossiers
         espace={espace}
@@ -108,7 +115,10 @@ export async function Emplacement({
           <ul className={styles.tuiles}>
             {sousDossiers.map((sous) => (
               <li key={sous.id}>
-                <Link href={lienEmplacement(espace, sous.id)} className={styles.tuile}>
+                <Link
+                  href={lienEmplacement(espace, sous.id)}
+                  className={styles.tuile}
+                >
                   <span>{sous.nom}</span>
                   <span className={styles.compte}>
                     {accorder(sous.documents, "document")}
@@ -129,7 +139,9 @@ export async function Emplacement({
           titre={dossierId ? "Ce dossier est vide" : "Cet espace est vide"}
           actions={
             courant.droits.deposer ? (
-              <Capsule href={lienDeposer(espace, dossierId)}>Déposer un document ici</Capsule>
+              <Capsule href={lienDeposer(espace, dossierId)}>
+                Déposer un document ici
+              </Capsule>
             ) : undefined
           }
         >
@@ -144,7 +156,9 @@ export async function Emplacement({
           <Pagination
             page={liste.page}
             pages={liste.pages}
-            lien={(page) => construireLien(lienEmplacement(espace, dossierId), { page })}
+            lien={(page) =>
+              construireLien(lienEmplacement(espace, dossierId), { page })
+            }
           />
         </section>
       ) : null}

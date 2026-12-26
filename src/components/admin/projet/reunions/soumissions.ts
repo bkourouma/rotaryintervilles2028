@@ -10,74 +10,84 @@ import {
   validerCompteRendu,
 } from "@/server/projet/actions/reunions";
 
-import { conclureProjet, type EtatProjet } from "../socle/conclure";
+import { conclure } from "../../conclure";
+import type { EtatFormulaire } from "../../etatFormulaire";
+import { FAITS_PROJET } from "../socle/faits";
+import { PARAMETRES_PROJET } from "../socle/retour";
 import { CHAMPS_CONSERVES, lireSaisieCompteRendu, remettreRangs } from "./saisies";
 
 const RACINE = "/admin/projet/reunions";
 
 export async function soumettreCreation(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const { entree, rangs } = lireSaisieCompteRendu(formulaire);
   const resultat = await creerCompteRendu(entree);
-  return conclureProjet(
+  return conclure(
     resultat.ok ? resultat : { ok: false, erreurs: remettreRangs(resultat.erreurs, rangs) },
     formulaire,
-    "compte-rendu-cree",
-    CHAMPS_CONSERVES,
-    resultat.ok ? `${RACINE}/${resultat.id}` : undefined,
+    FAITS_PROJET["compte-rendu-cree"],
+    { conserver: CHAMPS_CONSERVES, destination: ({ id }) => `${RACINE}/${id}` },
   );
 }
 
 export async function soumettreModification(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const id = String(formulaire.get("id") ?? "");
   const { entree, rangs } = lireSaisieCompteRendu(formulaire);
   const resultat = await modifierCompteRendu({ id, ...entree });
-  return conclureProjet(
+  return conclure(
     resultat.ok ? resultat : { ok: false, erreurs: remettreRangs(resultat.erreurs, rangs) },
     formulaire,
-    "compte-rendu-enregistre",
-    CHAMPS_CONSERVES,
-    resultat.ok ? `${RACINE}/${resultat.id}` : undefined,
+    FAITS_PROJET["compte-rendu-enregistre"],
+    { conserver: CHAMPS_CONSERVES, destination: ({ id }) => `${RACINE}/${id}` },
   );
 }
 
 export async function soumettrePublication(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await validerCompteRendu(formulaire.get("id"));
-  return conclureProjet(resultat, formulaire, "compte-rendu-publie");
+  return conclure(resultat, formulaire, FAITS_PROJET["compte-rendu-publie"], {
+    parametres: PARAMETRES_PROJET,
+  });
 }
 
 export async function soumettreReouverture(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await rouvrirCompteRendu(formulaire.get("id"));
-  return conclureProjet(resultat, formulaire, "compte-rendu-brouillon");
+  return conclure(resultat, formulaire, FAITS_PROJET["compte-rendu-brouillon"], {
+    parametres: PARAMETRES_PROJET,
+  });
 }
 
 export async function soumettreSuppression(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await supprimerCompteRendu(formulaire.get("id"));
-  return conclureProjet(resultat, formulaire, "compte-rendu-supprime", [], RACINE);
+  return conclure(resultat, formulaire, FAITS_PROJET["compte-rendu-supprime"], {
+    destination: RACINE,
+  });
 }
 
 export async function soumettreConversion(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const champs = ["titre", "commission", "responsableId", "echeance", "priorite"] as const;
   const resultat = await convertirActionEnActivite({
     actionId: formulaire.get("actionId"),
     ...Object.fromEntries(champs.map((nom) => [nom, formulaire.get(nom) ?? undefined])),
   });
-  return conclureProjet(resultat, formulaire, "action-convertie", champs);
+  return conclure(resultat, formulaire, FAITS_PROJET["action-convertie"], {
+    conserver: champs,
+    parametres: PARAMETRES_PROJET,
+  });
 }

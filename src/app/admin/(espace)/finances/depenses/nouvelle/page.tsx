@@ -4,7 +4,7 @@ import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { exigerCompte } from "@/components/admin/garde";
 import { lireTexte, type ParametresUrl } from "@/components/admin/url";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import {
   confirmerJustificatif,
   creerDepense,
@@ -34,8 +34,8 @@ export default async function PageNouvelleDepense({
         titre="Page réservée"
         actions={<Capsule href={CHEMIN_DEPENSES}>Voir les dépenses</Capsule>}
       >
-        La saisie d’une dépense revient à la trésorerie, aux administrateurs et aux responsables
-        de commission.
+        La saisie d’une dépense revient à la trésorerie, aux administrateurs et
+        aux responsables de commission.
       </EtatVide>
     );
   }
@@ -47,7 +47,9 @@ export default async function PageNouvelleDepense({
     (c) => c.commission === lireTexte(parametres, "commission"),
   );
   const ligneId =
-    lignes.find(({ id }) => id === demandee)?.id ?? commission?.lignes[0]?.id ?? "";
+    lignes.find(({ id }) => id === demandee)?.id ??
+    commission?.lignes[0]?.id ??
+    "";
 
   return (
     <>
@@ -55,14 +57,14 @@ export default async function PageNouvelleDepense({
         titre="Saisir une dépense"
         parent={{ href: CHEMIN_DEPENSES, libelle: "Dépenses" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
       {groupes.length === 0 ? (
         <EtatVide
           titre="Aucune ligne de budget"
           actions={<Capsule href="/admin/finances">Voir le budget</Capsule>}
         >
-          Une dépense se rattache à une ligne de budget. Demandez à la trésorerie ou à un
-          administrateur d’en créer une.
+          Une dépense se rattache à une ligne de budget. Demandez à la
+          trésorerie ou à un administrateur d’en créer une.
         </EtatVide>
       ) : (
         <SaisieDepense

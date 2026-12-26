@@ -17,7 +17,7 @@ interface PropsChangerStatut {
   activite: { id: string; titre: string; statut: StatutActivite };
   /** `statutsPermis(profil, activite)`, calculé côté serveur. Vide : rien n’est rendu. */
   permis: readonly StatutActivite[];
-  /** Page qui affiche la commande (avec `BandeauProjet`). */
+  /** Page qui affiche la commande (avec `BandeauResultat`). */
   retour: string;
   /** À donner si la même activité paraît deux fois dans la page. */
   ancre?: string;
@@ -107,13 +107,13 @@ function Depliant({
           />
           {permis.includes("TERMINEE") ? (
             <p data-pour="TERMINEE">
-              « Terminée » clôt l’activité&nbsp;: elle ne compte plus en retard et n’est plus
+              «&nbsp;Terminée&nbsp;» clôt l’activité&nbsp;: elle ne compte plus en retard et n’est plus
               rappelée.
             </p>
           ) : null}
           {permis.includes("ANNULEE") ? (
             <p data-pour="ANNULEE">
-              « Annulée » clôt l’activité sans la réaliser&nbsp;: elle reste consultable, mais sort
+              «&nbsp;Annulée&nbsp;» clôt l’activité sans la réaliser&nbsp;: elle reste consultable, mais sort
               de l’avancement et des rappels.
             </p>
           ) : null}

@@ -1,9 +1,19 @@
 "use client";
 
-import { type FormEvent, useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { apostrophes } from "@/components/admin/format";
-import { type ActionFormulaire, ETAT_INITIAL } from "@/components/admin/etatFormulaire";
+import {
+  type ActionFormulaire,
+  ETAT_INITIAL,
+} from "@/components/admin/etatFormulaire";
 import { Bandeau } from "@/components/ui/Bandeau";
 import { Capsule } from "@/components/ui/Capsule";
 import { MessageChamp } from "@/components/ui/MessageChamp";
@@ -20,7 +30,11 @@ export function FormulaireImport({
   retour: string;
 }) {
   const id = useId();
-  const [etat, soumettre, attente] = useActionState(action, ETAT_INITIAL, retour);
+  const [etat, soumettre, attente] = useActionState(
+    action,
+    ETAT_INITIAL,
+    retour,
+  );
   const [refus, setRefus] = useState<string | null>(null);
   const bandeau = useRef<HTMLDivElement>(null);
   const rapport = etat.erreurs ? trierErreursImport(etat.erreurs) : null;
@@ -45,17 +59,28 @@ export function FormulaireImport({
       aria-busy={attente || undefined}
     >
       {rapport ? (
-        <Bandeau ref={bandeau} tabIndex={-1} type="erreur" titre="Rien n’a été importé">
+        <Bandeau
+          ref={bandeau}
+          tabIndex={-1}
+          type="erreur"
+          titre="Rien n’a été importé"
+        >
           {rapport.generales.map((message) => (
             <p key={message}>{espacer(apostrophes(message))}</p>
           ))}
           {rapport.lignes.length > 0 ? (
             <>
-              <p>{espacer("Corrigez ces lignes du fichier, puis importez-le de nouveau :")}</p>
+              <p>
+                {espacer(
+                  "Corrigez ces lignes du fichier, puis importez-le de nouveau :",
+                )}
+              </p>
               <ul>
                 {rapport.lignes.map(({ numero, messages }) => (
                   <li key={numero}>
-                    {espacer(`Ligne ${numero} : ${apostrophes(messages.join(" "))}`)}
+                    {espacer(
+                      `Ligne ${numero} : ${apostrophes(messages.join(" "))}`,
+                    )}
                   </li>
                 ))}
               </ul>

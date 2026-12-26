@@ -80,7 +80,7 @@ export default async function PageClubs({
             : undefined
         }
       />
-      <BandeauResultat parametres={parametres} />
+      <BandeauResultat />
       <BarreListe
         rubrique="clubs"
         termes={termes}

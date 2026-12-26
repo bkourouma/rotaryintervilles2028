@@ -8,9 +8,8 @@ import { ChoixCapsules } from "@/components/ui/ChoixCapsules";
 import { ZoneTexte } from "@/components/ui/ZoneTexte";
 
 import { ConfirmationAction } from "../../ConfirmationAction";
-import { CHAMP_RETOUR, ETAT_INITIAL } from "../../etatFormulaire";
+import { CHAMP_RETOUR, ETAT_INITIAL, type EtatFormulaire } from "../../etatFormulaire";
 import { neutraliser } from "../../format";
-import type { EtatProjet } from "../socle/conclure";
 import { listerNoms } from "../socle/formats";
 import { Depliant } from "./Depliant";
 import styles from "./Fiche.module.css";
@@ -147,7 +146,7 @@ function Saisie({
   label,
   envoyer,
 }: {
-  etat: EtatProjet;
+  etat: EtatFormulaire;
   attente: boolean;
   comptes: readonly Compte[];
   initial: { texte: string; mentions: string[] };

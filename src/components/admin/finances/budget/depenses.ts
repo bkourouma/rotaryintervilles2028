@@ -2,7 +2,10 @@
 import { exigerResultat } from "@/components/admin/garde";
 import { listerDepenses } from "@/server/projet/actions/budget";
 
-export async function toutesLesDepenses(filtres: { commission?: string; enAttente?: boolean }) {
+export async function toutesLesDepenses(filtres: {
+  commission?: string;
+  enAttente?: boolean;
+}) {
   const lire = async (page: number) =>
     exigerResultat(await listerDepenses({ ...filtres, page, parPage: 100 }));
   const premiere = await lire(1);

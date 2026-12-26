@@ -3,10 +3,9 @@ import { createHash } from "node:crypto";
 
 import { cookies } from "next/headers";
 
-const CHEMIN = "/admin";
+import { COOKIES_A_OUBLIER } from "../cookiesAOublier";
 
-/** Recherches gardées par les listes (dossiers, clubs) : elles peuvent contenir un nom. */
-const RECHERCHES = ["comite_recherche_dossiers", "comite_recherche_clubs"];
+const CHEMIN = "/admin";
 
 const RAPPEL = "comite_rappel_mdp";
 /** Appareil partagé : on retient au plus ce nombre de comptes. */
@@ -22,9 +21,10 @@ function options(maxAge: number) {
   } as const;
 }
 
+/** Efface les recherches et filtres gardés par les écrans (liste : `../cookiesAOublier.ts`). */
 export async function oublierRecherches(): Promise<void> {
   const magasin = await cookies();
-  for (const nom of RECHERCHES) magasin.set(nom, "", options(0));
+  for (const nom of COOKIES_A_OUBLIER) magasin.set(nom, "", options(0));
 }
 
 /** Empreinte du compte : le cookie ne porte ni nom, ni adresse, ni identifiant. */

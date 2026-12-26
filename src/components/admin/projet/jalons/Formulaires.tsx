@@ -16,10 +16,9 @@ import {
 } from "@/server/projet/constantes";
 
 import depliant from "../../ConfirmationAction.module.css";
-import { ETAT_INITIAL } from "../../etatFormulaire";
+import { ETAT_INITIAL, type EtatFormulaire } from "../../etatFormulaire";
 import { CorpsFormulaire } from "../../FormulaireAction";
 import { neutraliser } from "../../format";
-import type { EtatProjet } from "../socle/conclure";
 import styles from "./Jalons.module.css";
 import { champDeLErreur, erreursDeChamp, precisionConnue } from "./saisies";
 import {
@@ -92,7 +91,7 @@ export function FormulaireJalon({ id, initial, commissions }: PropsFormulaireJal
   const ancre = id ? `modifier-${id}` : "nouveau-jalon";
   const [etat, soumettre, attente] = useActionState(
     id ? soumettreModificationJalon : soumettreCreationJalon,
-    ETAT_INITIAL as EtatProjet,
+    ETAT_INITIAL as EtatFormulaire,
     `${RETOUR}#${ancre}`,
   );
   const [suivi, setSuivi] = useState({ etat, version: 0 });
@@ -217,7 +216,7 @@ export function ChangerStatutJalon({ id, titre, permis }: PropsStatut) {
   const ancre = `statut-${id}`;
   const [etat, soumettre, attente] = useActionState(
     soumettreStatutJalon,
-    ETAT_INITIAL as EtatProjet,
+    ETAT_INITIAL as EtatFormulaire,
     `${RETOUR}#${ancre}`,
   );
   return (
@@ -249,7 +248,7 @@ export function ChangerStatutJalon({ id, titre, permis }: PropsStatut) {
         />
         {permis.includes("ANNULE") ? (
           <p>
-            « Annulé » retire l’étape du suivi des échéances. Elle reste affichée dans la feuille de
+            «&nbsp;Annulé&nbsp;» retire l’étape du suivi des échéances. Elle reste affichée dans la feuille de
             route.
           </p>
         ) : null}

@@ -7,7 +7,10 @@ import {
   BarreDocuments,
   EffacerRechercheDocuments,
 } from "@/components/admin/documents/bibliotheque/BarreDocuments";
-import { lienEmplacement, repartirEspaces } from "@/components/admin/documents/bibliotheque/arbre";
+import {
+  lienEmplacement,
+  repartirEspaces,
+} from "@/components/admin/documents/bibliotheque/arbre";
 import styles from "@/components/admin/documents/bibliotheque/Bibliotheque.module.css";
 import {
   auteursDe,
@@ -25,7 +28,7 @@ import {
   COOKIE_RECHERCHE_DOCUMENTS,
   lireRecherche,
 } from "@/components/admin/documents/bibliotheque/memoire";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { Depliant } from "@/components/admin/documents/partage/Depliant";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
@@ -35,7 +38,10 @@ import { Pagination } from "@/components/admin/Pagination";
 import type { ParametresUrl } from "@/components/admin/url";
 import { Capsule } from "@/components/ui/Capsule";
 import { Titre } from "@/components/ui/Titre";
-import { espacesDocuments, rechercherDocuments } from "@/server/documents/actions/lectures";
+import {
+  espacesDocuments,
+  rechercherDocuments,
+} from "@/server/documents/actions/lectures";
 import { ESPACE_COMMUN } from "@/server/documents/constantes";
 
 export const metadata: Metadata = { title: "Documents" };
@@ -43,7 +49,9 @@ export const metadata: Metadata = { title: "Documents" };
 /** Tous les documents visibles qui répondent aux critères (le moteur en rend 100 à la fois). */
 function lireDocuments(criteres: Record<string, unknown> = {}) {
   return toutLire(async (page) =>
-    exigerResultat(await rechercherDocuments({ ...criteres, page, parPage: 100 })),
+    exigerResultat(
+      await rechercherDocuments({ ...criteres, page, parPage: 100 }),
+    ),
   );
 }
 
@@ -55,13 +63,19 @@ export default async function PageDocuments({
   const { acteur } = await exigerCompte();
   const filtres = lireFiltres(await searchParams);
   const conserves = filtresConserves(filtres);
-  const terme = lireRecherche((await cookies()).get(COOKIE_RECHERCHE_DOCUMENTS)?.value, acteur);
+  const terme = lireRecherche(
+    (await cookies()).get(COOKIE_RECHERCHE_DOCUMENTS)?.value,
+    acteur,
+  );
   const criteres = Boolean(terme) || Object.keys(conserves).length > 0;
 
   const { espaces } = exigerResultat(await espacesDocuments());
   const tous = await lireDocuments();
   const trouves = criteres
-    ? filtrerVisibilite(await lireDocuments(criteresMoteur(filtres, terme)), filtres.visibilite)
+    ? filtrerVisibilite(
+        await lireDocuments(criteresMoteur(filtres, terme)),
+        filtres.visibilite,
+      )
     : tous;
   const liste = paginerEnMemoire(trouves, filtres.page);
   const { enTuiles, sansDocument } = repartirEspaces(espaces);
@@ -69,9 +83,14 @@ export default async function PageDocuments({
     <ul className={styles.tuiles}>
       {lesquels.map((espace) => (
         <li key={espace.commission ?? ESPACE_COMMUN}>
-          <Link href={lienEmplacement(espace.commission ?? ESPACE_COMMUN)} className={styles.tuile}>
+          <Link
+            href={lienEmplacement(espace.commission ?? ESPACE_COMMUN)}
+            className={styles.tuile}
+          >
             <span>{espace.nom}</span>
-            <span className={styles.compte}>{accorder(espace.documents, "document")}</span>
+            <span className={styles.compte}>
+              {accorder(espace.documents, "document")}
+            </span>
             <Attente />
           </Link>
         </li>
@@ -94,7 +113,7 @@ export default async function PageDocuments({
           Corbeille
         </Capsule>
       </EnTetePage>
-      <BandeauLot />
+      <BandeauResultat />
       <BarreDocuments
         terme={terme}
         conserves={conserves}
@@ -139,9 +158,15 @@ export default async function PageDocuments({
           titre="Aucun document ne correspond"
           actions={
             <>
-              {terme ? <EffacerRechercheDocuments conserves={conserves} /> : null}
+              {terme ? (
+                <EffacerRechercheDocuments conserves={conserves} />
+              ) : null}
               {Object.keys(conserves).length > 0 ? (
-                <Capsule href={lienBibliotheque()} couleur="lilas" icone="croix">
+                <Capsule
+                  href={lienBibliotheque()}
+                  couleur="lilas"
+                  icone="croix"
+                >
                   Retirer les filtres
                 </Capsule>
               ) : null}
@@ -151,8 +176,12 @@ export default async function PageDocuments({
           Essayez un mot plus court ou élargissez les filtres.
         </EtatVide>
       ) : (
-        <EtatVide titre="Aucun document pour le moment" actions={deposer ?? undefined}>
-          Les comptes rendus, devis et supports déposés par le comité apparaîtront ici.
+        <EtatVide
+          titre="Aucun document pour le moment"
+          actions={deposer ?? undefined}
+        >
+          Les comptes rendus, devis et supports déposés par le comité
+          apparaîtront ici.
         </EtatVide>
       )}
     </>

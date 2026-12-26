@@ -1,6 +1,7 @@
 // Les trois vues des activités et leurs adresses. Module pur : seules des valeurs fermées
 // (vue, regroupement, colonne, mois, semaine, page) entrent dans l’adresse.
-import { cheminRetourProjet } from "../socle/retour";
+import { cheminRetour } from "../../url";
+import { PARAMETRES_PROJET } from "../socle/retour";
 
 export const VUES = ["liste", "tableau", "calendrier"] as const;
 export type Vue = (typeof VUES)[number];
@@ -24,7 +25,7 @@ export const NOUVELLE_ACTIVITE = "/admin/projet/activites/nouvelle";
  * le tableau ouvre celle qui a des résultats. Toute autre adresse ramène à la liste.
  */
 export function retourVue(valeur: unknown): string {
-  const [chemin, suite = ""] = cheminRetourProjet(valeur).split("?");
+  const [chemin, suite = ""] = cheminRetour(valeur, PARAMETRES_PROJET).split("?");
   if (!Object.values(CHEMINS_VUE).includes(chemin)) return CHEMINS_VUE.liste;
   const parametres = new URLSearchParams(suite);
   parametres.delete("page");

@@ -9,7 +9,10 @@ import { CorpsFormulaire } from "@/components/admin/FormulaireAction";
 import confirmation from "@/components/admin/ConfirmationAction.module.css";
 import { Pastille } from "@/components/ui/Capsule";
 import capsule from "@/components/ui/Capsule.module.css";
-import { ListeDeroulante, type OptionListe } from "@/components/ui/ListeDeroulante";
+import {
+  ListeDeroulante,
+  type OptionListe,
+} from "@/components/ui/ListeDeroulante";
 import { Texte } from "@/components/ui/Texte";
 
 import { deplacerDossierAction } from "./actions";
@@ -34,7 +37,11 @@ export function DeplacementDossier({
   const refus = etat.erreurs !== undefined;
 
   return (
-    <details name="dossier" open={refus || undefined} className={confirmation.depliant}>
+    <details
+      name="dossier"
+      open={refus || undefined}
+      className={confirmation.depliant}
+    >
       <summary
         id="deplacer"
         className={`${capsule.capsule} ${capsule.lilas} ${capsule.s} ${capsule.point} ${confirmation.commande}`}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ConfirmationAction } from "@/components/admin/ConfirmationAction";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { exigerCompte, exigerResultat } from "@/components/admin/garde";
+import { DocumentsLies } from "@/components/admin/projet/fiche/DocumentsLies";
 import { ConvertirAction } from "@/components/admin/projet/reunions/ConvertirAction";
 import { lireFiche } from "@/components/admin/projet/reunions/lire";
 import styles from "@/components/admin/projet/reunions/Reunions.module.css";
@@ -13,7 +14,7 @@ import {
   soumettreReouverture,
   soumettreSuppression,
 } from "@/components/admin/projet/reunions/soumissions";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { lienActivite } from "@/components/admin/projet/socle/CarteActivite";
 import { profilDeLaPage } from "@/components/admin/projet/socle/droits";
 import { Introuvable } from "@/components/admin/projet/socle/Etats";
@@ -29,6 +30,7 @@ import {
 import { PiecesJointes } from "@/components/admin/projet/socle/PiecesJointes";
 import { Capsule } from "@/components/ui/Capsule";
 import { Titre } from "@/components/ui/Titre";
+import { documentsLies } from "@/server/documents/actions/lectures";
 import { lirePiecesJointes } from "@/server/projet/actions/pieces-jointes";
 import { listerComptesPresentables } from "@/server/projet/actions/reunions";
 import { peutConvertirAction } from "@/server/projet/droits";
@@ -49,6 +51,9 @@ export default async function PageCompteRendu({ params }: { params: Promise<{ id
   const fiche = `${CHEMIN}/${compteRendu.id}`;
   const { pieces, peutJoindre } = exigerResultat(
     await lirePiecesJointes({ compteRenduId: compteRendu.id }),
+  );
+  const { documents } = exigerResultat(
+    await documentsLies({ type: "compteRendu", cibleId: compteRendu.id }),
   );
 
   // Conversion : commissions ouvertes à ce compte, et personnes à charger.
@@ -73,7 +78,7 @@ export default async function PageCompteRendu({ params }: { params: Promise<{ id
       >
         <MarqueStatutCompteRendu statut={statut} />
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
 
       <div className={styles.commandes}>
         {droits.modifier ? (
@@ -235,7 +240,7 @@ export default async function PageCompteRendu({ params }: { params: Promise<{ id
                   <p>
                     {action.commission ? `${nomCommission(action.commission)}. ` : ""}
                     {action.responsable
-                      ? `Responsable : ${action.responsable.nom}.`
+                      ? `Responsable\u00A0: ${action.responsable.nom}.`
                       : "Sans responsable."}{" "}
                     {action.echeance
                       ? `Échéance le ${jourEnLettres(action.echeance)}.`
@@ -245,7 +250,7 @@ export default async function PageCompteRendu({ params }: { params: Promise<{ id
                     <div className={styles.marques}>
                       <MarqueStatutActivite statut={action.activite.statut} />
                       <Link href={lienActivite(action.activite.id)} className={styles.lien}>
-                        Voir l’activité « {action.activite.titre} »
+                        Voir l’activité «&nbsp;{action.activite.titre}&nbsp;»
                       </Link>
                     </div>
                   ) : action.convertie ? (
@@ -287,6 +292,15 @@ export default async function PageCompteRendu({ params }: { params: Promise<{ id
             retour={fiche}
           />
         </section>
+
+        {documents.length > 0 ? (
+          <section className={styles.section}>
+            <Titre niveau={2} taille="s">
+              Documents liés
+            </Titre>
+            <DocumentsLies documents={documents} />
+          </section>
+        ) : null}
       </div>
     </>
   );

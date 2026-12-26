@@ -14,7 +14,7 @@ import {
   texteRattachees,
 } from "@/components/admin/projet/jalons/saisies";
 import { soumettreSuppressionJalon } from "@/components/admin/projet/jalons/soumissions";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { lienActivite } from "@/components/admin/projet/socle/CarteActivite";
 import { profilDeLaPage } from "@/components/admin/projet/socle/droits";
 import { MarqueStatutActivite, MarqueStatutJalon } from "@/components/admin/projet/socle/Marques";
@@ -48,7 +48,7 @@ export default async function PageJalons() {
   return (
     <>
       <EnTetePage titre="Jalons" description="La feuille de route jusqu’à février 2028." />
-      <BandeauProjet />
+      <BandeauResultat />
       {commissions.length > 0 ? (
         <div className={styles.nouveau}>
           <FormulaireJalon
@@ -150,7 +150,7 @@ export default async function PageJalons() {
                         couleur="corail"
                         icone="croix"
                       >
-                        <p>« {jalon.titre} » est effacé de la feuille de route pour de bon.</p>
+                        <p>«&nbsp;{jalon.titre}&nbsp;» est effacé de la feuille de route pour de bon.</p>
                       </ConfirmationAction>
                     ) : null}
                   </div>

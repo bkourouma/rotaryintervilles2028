@@ -5,12 +5,20 @@ import { nettoyerTerme } from "../../recherche/memoire";
 
 export const COOKIE_RECHERCHE_DOCUMENTS = "comite_recherche_documents";
 
+/** Effacés à la déconnexion (voir `../../cookiesAOublier.ts`). */
+export const COOKIES_A_OUBLIER: readonly string[] = [
+  COOKIE_RECHERCHE_DOCUMENTS,
+];
+
 export function ecrireRecherche(acteur: string, terme: string): string {
   return JSON.stringify([acteur, terme]);
 }
 
 /** Cookie absent, abîmé ou d’un autre compte : aucune recherche. */
-export function lireRecherche(valeur: string | undefined, acteur: string): string {
+export function lireRecherche(
+  valeur: string | undefined,
+  acteur: string,
+): string {
   if (!valeur) return "";
   try {
     const lu: unknown = JSON.parse(valeur);

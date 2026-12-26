@@ -115,7 +115,12 @@ export function Commandes({
                 {TEXTES_STATUT[statut.valeur as keyof typeof TEXTES_STATUT]}
               </Texte>
             ))}
-            <ListeDeroulante label="Nouveau statut" name="statut" required options={statuts} />
+            <ListeDeroulante
+              label="Nouveau statut"
+              name="statut"
+              required
+              options={statuts}
+            />
           </div>
         </ConfirmationAction>
       ) : null}

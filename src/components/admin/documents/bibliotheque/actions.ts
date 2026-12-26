@@ -12,34 +12,51 @@ import {
   supprimerDossier,
 } from "@/server/documents/actions/dossiers";
 
+import { conclure } from "../../conclure";
 import type { EtatFormulaire } from "../../etatFormulaire";
 import { exigerCompte } from "../../garde";
-import { DUREE_RECHERCHE_S, nettoyerTerme, optionsRecherche } from "../../recherche/memoire";
-import { conclureLot } from "../partage/conclure";
+import {
+  DUREE_RECHERCHE_S,
+  nettoyerTerme,
+  optionsRecherche,
+} from "../../recherche/memoire";
+import { FAITS_DOCUMENTS } from "../faits";
 import { lienEmplacement, lireDestination } from "./arbre";
 import { filtresConserves, lienBibliotheque, lireFiltres } from "./filtres";
 import { COOKIE_RECHERCHE_DOCUMENTS, ecrireRecherche } from "./memoire";
 
-async function memoriser(formulaire: FormData, effacer: boolean): Promise<never> {
+async function memoriser(
+  formulaire: FormData,
+  effacer: boolean,
+): Promise<never> {
   const { acteur } = await exigerCompte();
   const terme = effacer ? "" : nettoyerTerme(formulaire.get("recherche"));
   (await cookies()).set(
     COOKIE_RECHERCHE_DOCUMENTS,
     terme ? ecrireRecherche(acteur, terme) : "",
-    optionsRecherche(terme ? DUREE_RECHERCHE_S : 0, process.env.NODE_ENV === "production"),
+    optionsRecherche(
+      terme ? DUREE_RECHERCHE_S : 0,
+      process.env.NODE_ENV === "production",
+    ),
   );
   const recus = Object.fromEntries(
-    [...formulaire].filter((paire): paire is [string, string] => typeof paire[1] === "string"),
+    [...formulaire].filter(
+      (paire): paire is [string, string] => typeof paire[1] === "string",
+    ),
   );
   // Retour à la première page, filtres gardés.
   redirect(lienBibliotheque(filtresConserves(lireFiltres(recus))));
 }
 
-export async function rechercherBibliotheque(formulaire: FormData): Promise<void> {
+export async function rechercherBibliotheque(
+  formulaire: FormData,
+): Promise<void> {
   await memoriser(formulaire, false);
 }
 
-export async function effacerRechercheBibliotheque(formulaire: FormData): Promise<void> {
+export async function effacerRechercheBibliotheque(
+  formulaire: FormData,
+): Promise<void> {
   await memoriser(formulaire, true);
 }
 
@@ -58,12 +75,9 @@ export async function creerDossierAction(
     espace: texte(formulaire, "espace"),
     parentId: texte(formulaire, "parentId") || undefined,
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    { type: "succes", titre: "Dossier créé", detail: "Il apparaît dans la liste des dossiers." },
-    { conserver: ["nom"] },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["dossier-cree"], {
+    conserver: ["nom"],
+  });
 }
 
 export async function renommerDossierAction(
@@ -75,12 +89,9 @@ export async function renommerDossierAction(
     id: texte(formulaire, "id"),
     nom: texte(formulaire, "nom"),
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    { type: "succes", titre: "Dossier renommé", detail: "Le nouveau nom est enregistré." },
-    { conserver: ["nom"] },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["dossier-renomme"], {
+    conserver: ["nom"],
+  });
 }
 
 export async function deplacerDossierAction(
@@ -97,16 +108,10 @@ export async function deplacerDossierAction(
     };
   }
   const resultat = await deplacerDossier({ id, ...vers });
-  return conclureLot(
-    resultat,
-    formulaire,
-    {
-      type: "succes",
-      titre: "Dossier déplacé",
-      detail: "Ses sous-dossiers et ses documents l’ont suivi.",
-    },
-    { conserver: ["destination"], destination: () => lienEmplacement(vers.espace, id) },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["dossier-deplace"], {
+    conserver: ["destination"],
+    destination: () => lienEmplacement(vers.espace, id),
+  });
 }
 
 export async function supprimerDossierAction(
@@ -117,13 +122,10 @@ export async function supprimerDossierAction(
   const resultat = await supprimerDossier(texte(formulaire, "id"));
   // Page d’arrivée : le dossier parent, relu comme une destination pour rester dans l’espace.
   const parent = lireDestination(formulaire.get("parent"));
-  return conclureLot(
-    resultat,
-    formulaire,
-    { type: "succes", titre: "Dossier supprimé", detail: "Le dossier vide a été retiré." },
-    {
-      destination: () =>
-        parent ? lienEmplacement(parent.espace, parent.parentId) : "/admin/documents",
-    },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["dossier-supprime"], {
+    destination: () =>
+      parent
+        ? lienEmplacement(parent.espace, parent.parentId)
+        : "/admin/documents",
+  });
 }

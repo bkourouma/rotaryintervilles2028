@@ -10,12 +10,16 @@ import {
 } from "@/components/admin/documents/fiche/affichage";
 import { Case } from "@/components/admin/documents/fiche/Champs";
 import styles from "@/components/admin/documents/fiche/Fiche.module.css";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnvoiFichier } from "@/components/admin/documents/partage/EnvoiFichier";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { exigerCompte, exigerResultat } from "@/components/admin/garde";
-import { construireLien, lireTexte, type ParametresUrl } from "@/components/admin/url";
+import {
+  construireLien,
+  lireTexte,
+  type ParametresUrl,
+} from "@/components/admin/url";
 import { Capsule } from "@/components/ui/Capsule";
 import { Champ } from "@/components/ui/Champ";
 import { ChoixCapsules } from "@/components/ui/ChoixCapsules";
@@ -30,7 +34,10 @@ import {
 import type { VisibiliteDocument } from "@/server/documents/constantes";
 import { TAILLE_MAX_DOCUMENT } from "@/server/projet/stockage/types";
 import { profilConnecte } from "@/server/projet/profil";
-import { LONGUEUR_MAX_TEXTE_LONG, LONGUEUR_MAX_TITRE } from "@/server/projet/validation/commun";
+import {
+  LONGUEUR_MAX_TEXTE_LONG,
+  LONGUEUR_MAX_TITRE,
+} from "@/server/projet/validation/commun";
 
 export const metadata: Metadata = { title: "Déposer un document" };
 
@@ -44,7 +51,11 @@ export default async function PageDeposer({
   const { espaces } = exigerResultat(await espacesDocuments());
   const ouverts = espaces
     .filter((e) => e.droits.deposer)
-    .map((e) => ({ valeur: e.commission ?? "commun", libelle: e.nom, commission: e.commission }));
+    .map((e) => ({
+      valeur: e.commission ?? "commun",
+      libelle: e.nom,
+      commission: e.commission,
+    }));
   const profil = await profilConnecte();
 
   const entete = (
@@ -53,7 +64,7 @@ export default async function PageDeposer({
         titre="Déposer un document"
         parent={{ href: CHEMIN_DOCUMENTS, libelle: "Documents" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
     </>
   );
   if (!profil || ouverts.length === 0) {
@@ -70,7 +81,9 @@ export default async function PageDeposer({
     );
   }
 
-  const choisi = ouverts.find((e) => e.valeur === lireTexte(parametres, "espace"));
+  const choisi = ouverts.find(
+    (e) => e.valeur === lireTexte(parametres, "espace"),
+  );
   const choixEspace = (
     <form action={CHEMIN_DEPOT} method="get" className={styles.section}>
       <ListeDeroulante
@@ -99,9 +112,13 @@ export default async function PageDeposer({
   }
 
   const { commission } = choisi;
-  const arbre = exigerResultat(await arborescenceDossiers({ espace: choisi.valeur }));
+  const arbre = exigerResultat(
+    await arborescenceDossiers({ espace: choisi.valeur }),
+  );
   const dossiers = optionsDossiers(arbre.dossiers);
-  const dossier = dossiers.find((d) => d.valeur === lireTexte(parametres, "dossier"))?.valeur;
+  const dossier = dossiers.find(
+    (d) => d.valeur === lireTexte(parametres, "dossier"),
+  )?.valeur;
   const visibilites = optionsVisibilite(profil, commission);
   const restreint = visibilites.some((v) => v.valeur === "RESTREINT");
   const comptes = restreint
@@ -145,7 +162,12 @@ export default async function PageDeposer({
               options={dossiers}
               defaultValue={dossier ?? ""}
             />
-            <Champ name="titre" label="Titre" required maxLength={LONGUEUR_MAX_TITRE} />
+            <Champ
+              name="titre"
+              label="Titre"
+              required
+              maxLength={LONGUEUR_MAX_TITRE}
+            />
             <ZoneTexte
               name="description"
               label="Description"
@@ -166,11 +188,21 @@ export default async function PageDeposer({
               <fieldset className={`${styles.champs} ${styles.designes}`}>
                 <legend>Personnes désignées</legend>
                 {comptes.map((compte) => (
-                  <Case key={compte.id} nom="acces" valeur={compte.id} libelle={compte.nom} />
+                  <Case
+                    key={compte.id}
+                    nom="acces"
+                    valeur={compte.id}
+                    libelle={compte.nom}
+                  />
                 ))}
               </fieldset>
             ) : null}
-            <ZoneTexte name="note" label="Note sur cette version" rows={2} maxLength={500} />
+            <ZoneTexte
+              name="note"
+              label="Note sur cette version"
+              rows={2}
+              maxLength={500}
+            />
           </EnvoiFichier>
         </section>
       </div>

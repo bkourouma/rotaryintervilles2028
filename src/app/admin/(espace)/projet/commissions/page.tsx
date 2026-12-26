@@ -12,7 +12,7 @@ import {
   texteResponsables,
 } from "@/components/admin/projet/commissions/affichage";
 import { Habilitations } from "@/components/admin/projet/commissions/Habilitations";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { profilDeLaPage } from "@/components/admin/projet/socle/droits";
 import { accorder } from "@/components/admin/projet/socle/formats";
 import { CONNEXION_EXPIREE } from "@/components/admin/url";
@@ -53,7 +53,7 @@ export default async function PageCommissions() {
           </Capsule>
         ) : null}
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
 
       <div className={styles.page}>
         {poles.map((pole) => (

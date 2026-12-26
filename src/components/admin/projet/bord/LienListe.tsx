@@ -9,7 +9,13 @@ export function LienListe({
   precision,
   children,
 }: {
-  champs: { commission?: string; enRetard?: "on"; statut?: string; responsableId?: string };
+  champs: {
+    commission?: string;
+    enRetard?: "on";
+    statut?: string;
+    responsableId?: string;
+    periode?: string;
+  };
   /** Complément lu par les lecteurs d’écran. */
   precision?: string;
   children: ReactNode;

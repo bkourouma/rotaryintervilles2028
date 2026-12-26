@@ -16,7 +16,8 @@ import { estCommission } from "@/server/projet/referentiel";
 import { ETATS_DEPENSE, etatDepense, type EtatDepense } from "../etat";
 
 export const CHEMIN_DEPENSES = "/admin/finances/depenses";
-export const lienDepense = (id: string) => `${CHEMIN_DEPENSES}/${encodeURIComponent(id)}`;
+export const lienDepense = (id: string) =>
+  `${CHEMIN_DEPENSES}/${encodeURIComponent(id)}`;
 
 const IDENTIFIANT = /^[A-Za-z0-9_-]{1,64}$/;
 export const estIdentifiant = (valeur: unknown): valeur is string =>
@@ -58,7 +59,11 @@ export function lireFiltres(parametres: ParametresUrl): Filtres {
 
 export function lienListeDepenses(filtres: Partial<Filtres>, page = 1): string {
   const { aMoi, ...reste } = filtres;
-  return construireLien(CHEMIN_DEPENSES, { ...reste, approuver: aMoi ? "moi" : "", page });
+  return construireLien(CHEMIN_DEPENSES, {
+    ...reste,
+    approuver: aMoi ? "moi" : "",
+    page,
+  });
 }
 
 export function nombreFiltres({ aMoi, ...reste }: Filtres): number {
@@ -78,7 +83,10 @@ type Filtrable = Pick<
   | "droits"
 >;
 
-export function filtrerDepenses<T extends Filtrable>(depenses: readonly T[], f: Filtres): T[] {
+export function filtrerDepenses<T extends Filtrable>(
+  depenses: readonly T[],
+  f: Filtres,
+): T[] {
   return depenses.filter(
     (depense) =>
       (!f.commission || depense.commission === f.commission) &&
@@ -93,7 +101,9 @@ export function filtrerDepenses<T extends Filtrable>(depenses: readonly T[], f: 
 
 /** Auteurs présents dans les dépenses lues, par nom. */
 export function auteursDe(depenses: readonly Pick<VueDepense, "saisiePar">[]) {
-  const auteurs = new Map(depenses.map(({ saisiePar }) => [saisiePar.id, saisiePar.nom]));
+  const auteurs = new Map(
+    depenses.map(({ saisiePar }) => [saisiePar.id, saisiePar.nom]),
+  );
   return [...auteurs]
     .map(([valeur, libelle]) => ({ valeur, libelle }))
     .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
@@ -105,7 +115,9 @@ export function auteursDe(depenses: readonly Pick<VueDepense, "saisiePar">[]) {
 export function attendApprobation(
   depense: Pick<VueDepense, "annulation" | "statut" | "valideeLe">,
 ): boolean {
-  return !depense.annulation && !depense.valideeLe && depense.statut === "ENGAGEE";
+  return (
+    !depense.annulation && !depense.valideeLe && depense.statut === "ENGAGEE"
+  );
 }
 
 export function approbationsEnCours(depense: Pick<VueDepense, "approbations">) {
@@ -134,7 +146,11 @@ export function raisonNonApprobation(
     return "Vous avez saisi cette dépense\u00A0: un autre compte habilité doit l’approuver.";
   }
   if (depense.modifieePar?.id === profil.id) return modifiee;
-  if (approbationsEnCours(depense).some(({ approbateur }) => approbateur.id === profil.id)) {
+  if (
+    approbationsEnCours(depense).some(
+      ({ approbateur }) => approbateur.id === profil.id,
+    )
+  ) {
     return "Vous avez déjà approuvé cette dépense\u00A0: un autre compte doit donner la seconde approbation.";
   }
   const administrateur = profil.role === "ADMINISTRATEUR";
@@ -204,13 +220,15 @@ export function parcoursApprobation(
   let attente: string | null = null;
   if (attendApprobation(depense)) {
     if (depense.administrateurRequis) {
-      attente = "En attente d’un administrateur différent du premier approbateur.";
+      attente =
+        "En attente d’un administrateur différent du premier approbateur.";
     } else if (rang > 0) {
       // Seuil relevé depuis la première approbation : il en faut tout de même une nouvelle.
       attente =
         "En attente d’une approbation d’un compte de la trésorerie ou d’un administrateur qui ne l’a pas encore approuvée.";
     } else {
-      attente = "En attente d’une approbation de la trésorerie ou d’un administrateur.";
+      attente =
+        "En attente d’une approbation de la trésorerie ou d’un administrateur.";
     }
   }
   return { seconde, attente, etapes };
@@ -228,7 +246,10 @@ export function avertissementModification(
 
 /** Ce que le compte a lu avant de confirmer : une différence suspend l’approbation. */
 export function empreinteDepense(
-  depense: Pick<VueDepense, "montantFcfa" | "ligneId" | "libelle" | "date" | "beneficiaire">,
+  depense: Pick<
+    VueDepense,
+    "montantFcfa" | "ligneId" | "libelle" | "date" | "beneficiaire"
+  >,
   pieces: readonly { id: string }[],
 ): string {
   const { montantFcfa, ligneId, libelle, date, beneficiaire } = depense;

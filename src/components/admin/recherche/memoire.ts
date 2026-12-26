@@ -13,6 +13,9 @@ export const COOKIES_RECHERCHE: Record<Rubrique, string> = {
   clubs: "comite_recherche_clubs",
 };
 
+/** Effacés à la déconnexion (voir `../cookiesAOublier.ts`) : un terme peut contenir un nom. */
+export const COOKIES_A_OUBLIER: readonly string[] = Object.values(COOKIES_RECHERCHE);
+
 export const DUREE_RECHERCHE_S = 30 * 60;
 const LONGUEUR_MAX = 100;
 const SANS_TERMES: Termes = { recherche: "", club: "" };
