@@ -201,6 +201,8 @@ Deux compositions (premier écran, plan « À découvrir ») sont dessinées dan
 
 Sur un téléphone peu haut (barres du navigateur comprises), le premier écran se resserre selon la hauteur visible (`--manque`, calculé avec `svh`, dans `accueil/Ouverture.module.css`) : titre, textes, antilope et capsules de lieux remontent, la capsule « S'inscrire » garde sa taille.
 
+Sur tablette et ordinateur, les hauteurs et les corps du premier écran suivent une unité à part (`--v`), égale à `--u` tant que l'écran est assez haut puis resserrée pour que « S'inscrire » reste visible sans défiler ; le fond s'étire à la même mesure. À partir de 64rem, le premier écran se lit en trois temps : l'emblème officiel sur son île blanche à gauche, le titre au milieu, l'antilope à droite. En dessous, l'emblème reste au pied de page.
+
 ## Elevation & Depth
 
 Aucune ombre, aucun flou, aucun dégradé. La profondeur vient de la superposition des aplats : terre sur eau, baie d'eau dans la terre, capsule sur le rivage. Le menu mobile est une nappe jaune qui descend du haut de l'écran, bordée par son propre rivage, sans voile assombrissant derrière.

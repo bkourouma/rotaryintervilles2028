@@ -1,4 +1,7 @@
+import Image from "next/image";
+
 import { Capsule } from "@/components/ui/Capsule";
+import { Lobe } from "@/components/ui/Lobe";
 import { Rivage } from "@/components/ui/Rivage";
 import { typographier } from "@/components/ui/Texte.typo";
 import { evenement } from "@/content/evenement";
@@ -23,6 +26,16 @@ export function Ouverture() {
       <Rivage forme="daloaTablette" etire className={`${styles.plan} ${styles.planTablette}`} />
       <Rivage forme="daloaBureau" etire className={`${styles.plan} ${styles.planBureau}`} />
       <Antilope className={styles.antilope} />
+      {/* L’emblème officiel, sur son île blanche : à gauche du titre dès l’écran d’ordinateur. */}
+      <Lobe as="div" forme="ile" rive="B" couleur="blanc" className={styles.embleme}>
+        <Image
+          src="/brand/embleme-45e.webp"
+          alt={"Emblème de la 45e\u00A0Réunion Intervilles\u00A0: une antilope, une cabosse et la carte de la Côte d’Ivoire"}
+          width={892}
+          height={551}
+          sizes="(min-width: 64rem) 24vw, 1px"
+        />
+      </Lobe>
 
       <h1 id="titre-accueil" className={styles.titre} aria-label={evenement.nom}>
         {lignes.map(([debut, suite]) => (
