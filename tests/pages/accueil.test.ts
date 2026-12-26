@@ -43,7 +43,7 @@ describe("aperçu de partage de l’accueil", () => {
     expect(metadata.openGraph).toMatchObject({
       url: "/",
       title: "45e Intervilles Rotary · Daloa 2028",
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }],
+      images: [{ url: "/partage/intervilles-daloa-2028.jpg", width: 1200, height: 630 }],
     });
     expect(metadata.openGraph?.description).toContain("Daloa");
   });
