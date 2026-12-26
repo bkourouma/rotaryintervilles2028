@@ -1,0 +1,51 @@
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-4);
+  max-width: 40rem;
+}
+.formulaire > * {
+  width: 100%;
+}
+.formulaire .envoyer {
+  width: auto;
+  white-space: normal;
+}
+
+.fichier {
+  display: grid;
+  gap: var(--espace-2);
+  min-width: 0;
+}
+.fichier input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--espace-2);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-ligne);
+  font: inherit;
+  cursor: pointer;
+}
+.fichier input::file-selector-button {
+  min-height: var(--cible);
+  margin-right: var(--espace-3);
+  padding: 0 var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: 999px;
+  background: var(--eau);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+}
+
+.progression {
+  display: grid;
+  gap: var(--espace-1);
+}
+.progression progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--encre);
+}
