@@ -1,5 +1,7 @@
 import { compteComite, dossier, FICHIER_BASE_TEST, viderBase } from "./helpers/base";
 
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as attendre } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -175,18 +177,54 @@ describe("absence d'interblocage", () => {
   });
 });
 
+/**
+ * Ouvre une lecture de la base dans un VRAI autre programme et rend de quoi la terminer.
+ * Sous Linux, les verrous de fichier appartiennent au processus : une seconde connexion ouverte
+ * ici, par une autre copie de SQLite, ne gênerait pas celle de l'application.
+ */
+async function lireDepuisUnAutreProgramme(fichier: string): Promise<() => Promise<void>> {
+  const programme = `
+    const { DatabaseSync } = require("node:sqlite");
+    const base = new DatabaseSync(process.argv[1]);
+    base.exec("BEGIN");
+    base.prepare("SELECT count(*) FROM JournalAudit").get();
+    process.stdout.write("pret");
+    process.stdin.once("data", () => {
+      base.exec("COMMIT");
+      base.close();
+      process.exit(0);
+    });
+  `;
+  const enfant = spawn(process.execPath, ["-e", programme, fichier], {
+    stdio: ["pipe", "pipe", "ignore"],
+  });
+  const arret = once(enfant, "exit");
+  await Promise.race([
+    once(enfant.stdout, "data"),
+    arret.then(() => {
+      throw new Error("Le programme de lecture s'est arrêté avant d'être prêt.");
+    }),
+  ]);
+  let termine = false;
+  return async () => {
+    if (termine) return;
+    termine = true;
+    enfant.stdin.write("fin");
+    await arret;
+  };
+}
+
 describe("validation refusée par SQLite", () => {
   it("annule réellement la transaction et rend la base", async () => {
     await db.$queryRawUnsafe("PRAGMA busy_timeout = 20");
+    // Un autre programme lit la base : COMMIT échoue (SQLITE_BUSY).
+    const finirLaLecture = await lireDepuisUnAutreProgramme(FICHIER_BASE_TEST);
     const lecteur = new DatabaseSync(FICHIER_BASE_TEST);
     try {
-      // Un autre programme lit la base : COMMIT échoue (SQLITE_BUSY).
-      lecteur.exec("BEGIN");
-      lecteur.prepare("SELECT count(*) FROM JournalAudit").get();
       await expect(
         db.$transaction((tx) => journaliser(entree("dedans"), tx)),
       ).rejects.toThrow();
-      lecteur.exec("COMMIT");
+      await finirLaLecture();
 
       await journaliser(entree("dehors"));
       await db.$transaction((tx) => journaliser(entree("ensuite"), tx));
@@ -194,6 +232,7 @@ describe("validation refusée par SQLite", () => {
       const lignes = lecteur.prepare("SELECT cible FROM JournalAudit ORDER BY cible").all();
       expect(lignes.map((l) => l.cible)).toEqual(["dehors", "ensuite"]);
     } finally {
+      await finirLaLecture();
       lecteur.close();
       await db.$queryRawUnsafe("PRAGMA busy_timeout = 5000");
     }
