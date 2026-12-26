@@ -16,7 +16,7 @@ export const declarerPaiementSchema = z.object(
     moyen: choix(MOYENS_PAIEMENT),
     referenceTransaction: texte(4, 64).regex(/^[\p{L}\p{N} ._\-/#:]+$/u, {
       error:
-        "La référence de transaction ne peut contenir que des lettres, des chiffres, des espaces et les signes . _ - / # :",
+        "La référence de transaction ne peut contenir que des lettres, des chiffres, des espaces et les signes . _ - / #\u00A0:",
     }),
   },
   { error: erreurDeType() },

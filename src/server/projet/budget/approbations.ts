@@ -57,7 +57,7 @@ export async function reglerSeuil(
         action: "SEUIL_APPROBATION_MODIFIE",
         cible: ID_REGLAGE,
         // Le seuil n'est pas un montant du budget : ses valeurs restent traçables.
-        details: `avant : ${avant ?? "aucun"} ; après : ${seuilFcfa ?? "aucun"}`,
+        details: `avant\u00A0: ${avant ?? "aucun"}\u00A0; après\u00A0: ${seuilFcfa ?? "aucun"}`,
       },
       tx,
     );
@@ -113,7 +113,7 @@ export async function annulerApprobations(
       acteur: acteurId,
       action: "DEPENSE_APPROBATIONS_ANNULEES",
       cible: depenseId,
-      details: `commission : ${commission}`,
+      details: `commission\u00A0: ${commission}`,
     },
     tx,
   );

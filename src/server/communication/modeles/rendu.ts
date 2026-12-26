@@ -30,7 +30,7 @@ export type RenduMessage =
     }
   | { ok: false; manquantes: VariableMessage[] };
 
-export const MENTION_DESABONNEMENT = "Pour ne plus recevoir nos messages d'information :";
+export const MENTION_DESABONNEMENT = "Pour ne plus recevoir nos messages d’information\u00A0:";
 
 const VARIABLE = /\{\{([^{}]*)\}\}/g;
 

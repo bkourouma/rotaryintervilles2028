@@ -2,7 +2,7 @@
 // s'écrit « [à compléter : …] », que le lancement d'une campagne refuse.
 import { CANAUX_MESSAGE, type CategorieMessage } from "../constantes";
 
-const SIGNATURE = "Le comité d'organisation";
+const SIGNATURE = "Le comité d’organisation";
 
 const message = (...lignes: string[]) =>
   ["Bonjour {{prenom}},", "", ...lignes, "", SIGNATURE].join("\n");
@@ -20,29 +20,29 @@ const BASES: ModeleDeBase[] = [
     cle: "rappel-paiement",
     nom: "Rappel de paiement",
     categorie: "PRATIQUE",
-    objet: "Rappel de paiement : inscription {{reference}}",
+    objet: "Rappel de paiement\u00A0: inscription {{reference}}",
     corps: message(
-      "Sauf erreur de notre part, le règlement de votre inscription {{reference}} n'est pas encore confirmé.",
-      "Montant à régler : {{montantDu}}",
-      "Statut : {{statutPaiement}}",
+      "Sauf erreur de notre part, le règlement de votre inscription {{reference}} n’est pas encore confirmé.",
+      "Montant à régler\u00A0: {{montantDu}}",
+      "Statut\u00A0: {{statutPaiement}}",
       "",
-      "Suivi de votre inscription : {{lienSuivi}}",
+      "Suivi de votre inscription\u00A0: {{lienSuivi}}",
       "",
       "Si vous avez déjà réglé, merci de ne pas tenir compte de ce message.",
     ),
   },
   {
     cle: "informations-arrivee",
-    nom: "Informations pratiques d'arrivée",
+    nom: "Informations pratiques d’arrivée",
     categorie: "PRATIQUE",
     objet: "Informations pratiques pour votre arrivée",
     corps: message(
       "Voici les informations pratiques pour votre arrivée.",
       "",
-      "Accueil : [à compléter : lieu d'accueil]",
-      "Horaires : [à compléter : jour et horaires d'accueil]",
-      "Accès : [à compléter : accès et transport]",
-      "Contact sur place : [à compléter : contact]",
+      "Accueil\u00A0: [à compléter\u00A0: lieu d’accueil]",
+      "Horaires\u00A0: [à compléter\u00A0: jour et horaires d’accueil]",
+      "Accès\u00A0: [à compléter\u00A0: accès et transport]",
+      "Contact sur place\u00A0: [à compléter\u00A0: contact]",
     ),
   },
   {
@@ -53,10 +53,10 @@ const BASES: ModeleDeBase[] = [
     corps: message(
       "Vous êtes convié(e) à une réunion.",
       "",
-      "Sujet : [à compléter : sujet de la réunion]",
-      "Date et heure : [à compléter : date et heure]",
-      "Lieu : [à compléter : lieu ou lien de connexion]",
-      "Ordre du jour : [à compléter : ordre du jour]",
+      "Sujet\u00A0: [à compléter\u00A0: sujet de la réunion]",
+      "Date et heure\u00A0: [à compléter\u00A0: date et heure]",
+      "Lieu\u00A0: [à compléter\u00A0: lieu ou lien de connexion]",
+      "Ordre du jour\u00A0: [à compléter\u00A0: ordre du jour]",
       "",
       "Merci de confirmer votre présence.",
     ),
@@ -65,8 +65,8 @@ const BASES: ModeleDeBase[] = [
     cle: "message-libre",
     nom: "Message libre",
     categorie: "INFORMATION",
-    objet: "[à compléter : objet du message]",
-    corps: message("[à compléter : votre message]"),
+    objet: "[à compléter\u00A0: objet du message]",
+    corps: message("[à compléter\u00A0: votre message]"),
   },
 ];
 

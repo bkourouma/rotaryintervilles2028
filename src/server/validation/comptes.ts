@@ -22,7 +22,7 @@ export const nouveauMotDePasseSchema = motDePasseSaisi
   })
   .refine(
     (valeur) => [...valeur.normalize("NFC").trim()].length >= LONGUEUR_MIN_MOT_DE_PASSE,
-    { error: `Choisissez un mot de passe d'au moins ${LONGUEUR_MIN_MOT_DE_PASSE} caractères.` },
+    { error: `Choisissez un mot de passe d’au moins ${LONGUEUR_MIN_MOT_DE_PASSE} caractères.` },
   );
 
 export const connexionSchema = z.object(

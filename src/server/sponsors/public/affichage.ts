@@ -3,8 +3,14 @@ import { db } from "@/server/db";
 import { ErreurMetier } from "@/server/inscriptions/executer";
 import { journaliser } from "@/server/journal";
 import { exiger } from "@/server/projet/droits";
+import { chargerProfil } from "@/server/projet/profil";
 
-import { peutVoirSponsors, type ProfilSponsoring } from "../droits";
+import {
+  peutOrdonnerSponsors,
+  peutVoirSponsors,
+  versProfilSponsoring,
+  type ProfilSponsoring,
+} from "../droits";
 import { ENTREPRISE_INTROUVABLE, exigerGestion } from "../logo";
 import { CHAMPS_IMAGE_LOGO, imagePrivee, type ImageLogo } from "../logo/adresses";
 import type { Masquage, OrdreAffichage } from "../validation/affichage";
@@ -16,6 +22,8 @@ export interface SponsorAffichage {
   nom: string;
   /** Adresses réservées aux habilités ; `null` : pas de logo, donc pas affiché. */
   logo: ImageLogo | null;
+  /** Logo invisible sur fond blanc ; absent : pas de logo ou non mesuré. */
+  logoTresClair?: boolean;
   /** Retiré de l'affichage par un habilité. */
   masquee: boolean;
   /** Visible en ce moment sur le site public. */
@@ -25,7 +33,11 @@ export interface SponsorAffichage {
 /** Tous les sponsors confirmés, en ligne ou non, dans l'ordre du site public. */
 export async function lireAffichage(
   profil: ProfilSponsoring,
-): Promise<{ groupes: GroupeSponsors<SponsorAffichage>[] }> {
+): Promise<{
+  groupes: GroupeSponsors<SponsorAffichage>[];
+  /** `ordonner` : montrer ou non le réordonnancement (administrateur). */
+  droits?: { ordonner: boolean };
+}> {
   exiger(peutVoirSponsors(profil));
   const entreprises = await db.entreprise.findMany({
     where: { etape: "CONFIRME" },
@@ -35,7 +47,7 @@ export async function lireAffichage(
       nomPublic: true,
       masqueeDuSite: true,
       ordreAffichage: true,
-      logo: { select: CHAMPS_IMAGE_LOGO },
+      logo: { select: { ...CHAMPS_IMAGE_LOGO, tresClair: true } },
       engagement: { select: { format: true } },
     },
   });
@@ -46,12 +58,14 @@ export async function lireAffichage(
     ordre: entreprise.ordreAffichage,
   }));
   return {
+    droits: { ordonner: peutOrdonnerSponsors(profil) },
     groupes: regrouper(lignes, ({ id, nom, masqueeDuSite, logo }): SponsorAffichage => {
       const image = logo && imagePrivee(id, logo);
       return {
         entrepriseId: id,
         nom,
         logo: image,
+        ...(typeof logo?.tresClair === "boolean" && { logoTresClair: logo.tresClair }),
         masquee: masqueeDuSite,
         enLigne: image !== null && !masqueeDuSite,
       };
@@ -88,13 +102,15 @@ export function changerMasquage(
   });
 }
 
-/** Classe les entreprises citées, dans l'ordre donné ; les autres ne changent pas. */
+/** Classe les entreprises citées, dans l'ordre donné ; les autres ne changent pas. Administrateur. */
 export function ordonner(
   profil: ProfilSponsoring,
   { entrepriseIds }: OrdreAffichage,
 ): Promise<object> {
   return db.$transaction(async (tx) => {
     await exigerGestion(tx, profil.id);
+    const relu = await chargerProfil(profil.id, tx);
+    exiger(relu !== null && peutOrdonnerSponsors(versProfilSponsoring(relu)));
     const connues = await tx.entreprise.count({ where: { id: { in: entrepriseIds } } });
     if (connues !== entrepriseIds.length) {
       throw new ErreurMetier(ENTREPRISE_INTROUVABLE, "entrepriseIds");

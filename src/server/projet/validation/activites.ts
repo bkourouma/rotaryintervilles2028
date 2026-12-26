@@ -21,7 +21,7 @@ import {
 
 export const MAX_SOUS_TACHES = 100;
 export const MOTIF_BLOCAGE_OBLIGATOIRE = "Indiquez le motif du blocage.";
-export const DEBUT_APRES_ECHEANCE = "L'échéance ne peut pas précéder la date de début.";
+export const DEBUT_APRES_ECHEANCE = "L’échéance ne peut pas précéder la date de début.";
 
 const libelleSousTacheSchema = texte(1, 200);
 

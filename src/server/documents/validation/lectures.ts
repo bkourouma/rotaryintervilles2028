@@ -50,9 +50,9 @@ export const pageDocumentsSchema = paginationSchema;
 export const documentsRecentsSchema = z.object(
   {
     nombre: z.coerce
-      .number({ error: "La valeur saisie n'est pas valide." })
-      .int({ error: "La valeur saisie n'est pas valide." })
-      .min(1, { error: "La valeur saisie n'est pas valide." })
+      .number({ error: "La valeur saisie n’est pas valide." })
+      .int({ error: "La valeur saisie n’est pas valide." })
+      .min(1, { error: "La valeur saisie n’est pas valide." })
       .max(50, { error: "Demandez au plus 50 documents." })
       .default(10),
   },

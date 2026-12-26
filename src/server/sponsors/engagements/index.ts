@@ -20,6 +20,7 @@ import {
   peutVoirSponsors,
   type ProfilSponsoring,
 } from "../droits";
+import { calculerEmpreinte } from "../empreinte";
 import {
   CHAMPS_PIECE_LUE,
   compterPieces,
@@ -33,20 +34,22 @@ import { etatVersement, totaliser, type EtatVersement, type TotauxSponsoring } f
 
 export const MESSAGES_VERSEMENT = {
   INTROUVABLE: "Versement introuvable.",
-  ENGAGEMENT_INTROUVABLE: "Aucun engagement n'est enregistré pour cette entreprise.",
-  NUMERAIRE_REQUIS: "Un versement n'est possible que pour un engagement en numéraire.",
+  ENGAGEMENT_INTROUVABLE: "Aucun engagement n’est enregistré pour cette entreprise.",
+  NUMERAIRE_REQUIS: "Un versement n’est possible que pour un engagement en numéraire.",
   VERSEMENTS_EXISTANTS:
-    "Des versements sont enregistrés pour cette entreprise : supprimez-les ou faites-les annuler d'abord.",
-  VALIDE: "Ce versement est validé : il ne se modifie plus.",
+    "Des versements sont enregistrés pour cette entreprise\u00A0: supprimez-les ou faites-les annuler d’abord.",
+  VALIDE: "Ce versement est validé\u00A0: il ne se modifie plus.",
   ANNULE: "Ce versement est annulé.",
-  SANS_RECEPTION: "Aucune réception n'est saisie pour ce versement.",
+  SANS_RECEPTION: "Aucune réception n’est saisie pour ce versement.",
   AUTEUR:
-    "Une réception ne peut pas être validée par un compte qui l'a saisie ou modifiée, ou qui a ajouté ou retiré un justificatif.",
+    "Une réception ne peut pas être validée par un compte qui l’a saisie ou modifiée, ou qui a ajouté ou retiré un justificatif.",
   JUSTIFICATIF_OBLIGATOIRE:
     "Joignez un justificatif pour valider la réception. Un document de la bibliothèque ne vaut pas justificatif.",
   AVEC_JUSTIFICATIF:
-    "Ce versement a eu un justificatif, même retiré : il ne peut pas être supprimé.",
+    "Ce versement a eu un justificatif, même retiré\u00A0: il ne peut pas être supprimé.",
   DOCUMENT_INTROUVABLE: "Document introuvable.",
+  MODIFIE:
+    "Ce versement a été modifié entre-temps\u00A0: rechargez la page et vérifiez-le avant de recommencer.",
 } as const;
 
 /** Traces d'un compte qui a touché à une réception ou à ses justificatifs. */
@@ -92,6 +95,8 @@ export interface VersementLu {
   annulePar: string | null;
   annuleLe: string | null;
   motifAnnulation: string | null;
+  /** À rendre à `validerVersement` ou `annulerVersement` : état lu à l'écran. */
+  empreinte?: string;
   permissions: {
     /** Échéance, réception et justificatifs. */
     modifiable: boolean;
@@ -179,6 +184,7 @@ export async function lire(
       annulePar: v.annulePar?.nom ?? null,
       annuleLe: v.annuleLe?.toISOString() ?? null,
       motifAnnulation: v.motifAnnulation,
+      empreinte: empreinteVersement(v),
       permissions: {
         modifiable: peutModifierVersement(profil, v),
         supprimable: peutSupprimerVersement(profil, v) && v.justificatifs.length === 0,
@@ -192,6 +198,47 @@ export async function lire(
     versements,
     totaux: totaliser(engagement?.montantPromisFcfa ?? 0, lignes),
   };
+}
+
+function empreinteVersement(v: {
+  updatedAt: Date;
+  montantAttenduFcfa: number;
+  datePrevue: string;
+  montantRecuFcfa: number | null;
+  dateReception: string | null;
+  moyen: string | null;
+  documentId: string | null;
+  valideParId: string | null;
+  annuleLe: Date | null;
+  justificatifs: { id: string; retireeLe: Date | null }[];
+}): string {
+  return calculerEmpreinte([
+    v.updatedAt,
+    v.montantAttenduFcfa,
+    v.datePrevue,
+    v.montantRecuFcfa,
+    v.dateReception,
+    v.moyen,
+    v.documentId,
+    v.valideParId,
+    v.annuleLe,
+    v.justificatifs
+      .filter((piece) => piece.retireeLe === null)
+      .map(({ id }) => id)
+      .sort(),
+  ]);
+}
+
+/** Dans la transaction d'écriture. Sans empreinte fournie, aucun contrôle. */
+async function exigerInchange(tx: Prisma.TransactionClient, id: string, lue?: string) {
+  if (lue === undefined) return;
+  const versement = await tx.versementSponsor.findUniqueOrThrow({
+    where: { id },
+    include: { justificatifs: { select: { id: true, retireeLe: true } } },
+  });
+  if (empreinteVersement(versement) !== lue) {
+    throw new ErreurMetier(MESSAGES_VERSEMENT.MODIFIE);
+  }
 }
 
 const versementsNonAnnules = (tx: Prisma.TransactionClient, entrepriseId: string) =>
@@ -403,10 +450,16 @@ export async function saisirReception(
   });
 }
 
-export async function valider(id: string, profil: ProfilSponsoring): Promise<{ id: string }> {
+export async function valider(
+  id: string,
+  profil: ProfilSponsoring,
+  empreinte?: string,
+): Promise<{ id: string }> {
   exiger(peutGererSponsors(profil));
   return db.$transaction(async (tx) => {
     const versement = await relire(tx, profil, id);
+    // Avant l'état : une seconde validation simultanée doit lire « modifié entre-temps ».
+    await exigerInchange(tx, id, empreinte);
     exigerOuvert(versement);
     if (versement.montantRecuFcfa === null) {
       throw new ErreurMetier(MESSAGES_VERSEMENT.SANS_RECEPTION);
@@ -429,7 +482,7 @@ export async function valider(id: string, profil: ProfilSponsoring): Promise<{ i
 }
 
 export async function annuler(
-  { id, motif }: { id: string; motif: string },
+  { id, motif, empreinte }: { id: string; motif: string; empreinte?: string },
   profil: ProfilSponsoring,
 ): Promise<{ id: string }> {
   exiger(peutVoirSponsors(profil));
@@ -437,6 +490,7 @@ export async function annuler(
     const versement = await relire(tx, profil, id);
     if (versement.annuleLe !== null) throw new ErreurMetier(MESSAGES_VERSEMENT.ANNULE);
     exiger(peutAnnulerVersement(profil, versement));
+    await exigerInchange(tx, id, empreinte);
     await tx.versementSponsor.update({
       where: { id },
       data: { annuleLe: new Date(), annuleParId: profil.id, motifAnnulation: motif },

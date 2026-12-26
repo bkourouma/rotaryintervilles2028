@@ -18,6 +18,8 @@ import { IDS_COMMISSION } from "@/server/projet/referentiel";
 import { choix } from "@/server/validation/commun";
 import { CODES_FORMULE } from "@/server/validation/constantes";
 
+import { empreinteSchema } from "@/server/sponsors/empreinte";
+
 import { TYPES_RECETTE_PREVUE } from "./constantes";
 
 export { identifiantSchema };
@@ -65,6 +67,12 @@ export const modificationRecetteSchema = z.object(
 
 export const recetteIdSchema = z.object(
   { recetteId: identifiantSchema },
+  { error: erreurDeType() },
+);
+
+/** `empreinte` : celle de la recette lue à l'écran (`VueRecette.empreinte`). */
+export const validationRecetteSchema = z.object(
+  { recetteId: identifiantSchema, empreinte: empreinteSchema },
   { error: erreurDeType() },
 );
 

@@ -60,12 +60,12 @@ function composer(evenement: Evenement): Contenu {
   switch (evenement.type) {
     case "ACTIVITE_ATTRIBUEE": {
       const { id, titre } = evenement.activite;
-      return { texte: `L'activité « ${titre} » vous est attribuée.`, cible: { activiteId: id } };
+      return { texte: `L’activité «\u00A0${titre}\u00A0» vous est attribuée.`, cible: { activiteId: id } };
     }
     case "ECHEANCE_PROCHE": {
       const { id, titre, echeance } = evenement.activite;
       return {
-        texte: `L'échéance de l'activité « ${titre} » approche : ${formaterJour(echeance)}.`,
+        texte: `L’échéance de l’activité «\u00A0${titre}\u00A0» approche\u00A0: ${formaterJour(echeance)}.`,
         cible: { activiteId: id },
         cle: `ECHEANCE_PROCHE:${id}:${echeance}:${evenement.rappel}`,
       };
@@ -73,7 +73,7 @@ function composer(evenement: Evenement): Contenu {
     case "ACTIVITE_EN_RETARD": {
       const { id, titre, echeance } = evenement.activite;
       return {
-        texte: `L'activité « ${titre} » est en retard : son échéance était le ${formaterJour(echeance)}.`,
+        texte: `L’activité «\u00A0${titre}\u00A0» est en retard\u00A0: son échéance était le ${formaterJour(echeance)}.`,
         cible: { activiteId: id },
         cle: `ACTIVITE_EN_RETARD:${id}:${echeance}`,
       };
@@ -81,7 +81,7 @@ function composer(evenement: Evenement): Contenu {
     case "MENTION": {
       const { commentaire, activite, auteurNom } = evenement;
       return {
-        texte: `${auteurNom} vous a mentionné dans un commentaire de l'activité « ${activite.titre} ».`,
+        texte: `${auteurNom} vous a mentionné dans un commentaire de l’activité «\u00A0${activite.titre}\u00A0».`,
         cible: { activiteId: activite.id, commentaireId: commentaire.id },
         cle: `MENTION:${commentaire.id}`,
       };
@@ -89,7 +89,7 @@ function composer(evenement: Evenement): Contenu {
     case "DECISION_REUNION": {
       const { id, titre, date } = evenement.compteRendu;
       return {
-        texte: `Le compte rendu « ${titre} » du ${formaterJour(date)} est validé : consultez les décisions prises.`,
+        texte: `Le compte rendu «\u00A0${titre}\u00A0» du ${formaterJour(date)} est validé\u00A0: consultez les décisions prises.`,
         cible: { compteRenduId: id },
       };
     }

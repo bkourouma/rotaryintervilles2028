@@ -47,7 +47,7 @@ export function nettoyerTexte(saisie: string, multiligne = false): string {
 }
 
 export const COORDONNEES_INTERDITES =
-  "N'indiquez pas de coordonnées dans ce champ : il est affiché sur le site public.";
+  "N’indiquez pas de coordonnées dans ce champ\u00A0: il est affiché sur le site public.";
 
 /** « @ », « (at) », « [at] ». */
 const AROBASE = String.raw`(?:@|[(\[{]\s*[aA][tT]\s*[)\]}])`;
@@ -73,6 +73,15 @@ const ENTIER = /[1-9]\d{0,8}(?!\d)/y;
 /** De quoi séparer deux nombres dans une phrase : une ponctuation ET une espace. */
 const PONCTUATION = /^(?=.*\s)(?=.*[^\s_])[^_]+$/su;
 const MONNAIE = /^\s*(?:de\s+)?(?:f\s?cfa|francs?|xof|euros?|€|dollars?|\$)/iu;
+
+/**
+ * Matricule « AAAA 0000 0000 », seulement annoncé par le mot « matricule ». Les années dont le
+ * troisième chiffre est 0 (2000-2009) restent refusées : les dix derniers chiffres formeraient
+ * un numéro ivoirien.
+ */
+const MATRICULE = /^(?:19|20)[1-9]\d \d{4} \d{4}$/;
+const ANNONCE_MATRICULE =
+  /(?<![\p{L}\p{N}])matricule(?:\s+consulaire)?(?:\s*(?:n°|:))?\s*$/iu;
 
 function lire(motif: RegExp, texte: string, position: number): string | null {
   motif.lastIndex = position;
@@ -122,7 +131,9 @@ function estRedactionnelle(suite: string, apres: string): boolean {
 function contientNumero(texte: string): boolean {
   for (const { 0: suite, index } of texte.matchAll(SUITE_CHIFFRES)) {
     if (suite.replace(/\D/g, "").length < CHIFFRES_NUMERO) continue;
-    const indicatif = /\+[\s(]*$/.test(texte.slice(0, index));
+    const avant = texte.slice(0, index);
+    if (MATRICULE.test(suite) && ANNONCE_MATRICULE.test(avant)) continue;
+    const indicatif = /\+[\s(]*$/.test(avant);
     if (indicatif || !estRedactionnelle(suite, texte.slice(index + suite.length))) return true;
   }
   return false;
@@ -158,7 +169,7 @@ function champTexte(max: number, multiligne = false) {
     .optional();
 }
 
-const ANNEE_INVALIDE = `Saisissez une année à partir de ${ANNEE_ROTARY_MIN}, sans dépasser l'année en cours.`;
+const ANNEE_INVALIDE = `Saisissez une année à partir de ${ANNEE_ROTARY_MIN}, sans dépasser l’année en cours.`;
 
 const anneeSchema = z.preprocess(
   (valeur) =>

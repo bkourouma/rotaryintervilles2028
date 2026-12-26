@@ -12,7 +12,7 @@ import { MODELES_FOURNIS } from "./fournis";
 
 export const MESSAGES_MODELE = {
   INTROUVABLE: "Modèle introuvable.",
-  FOURNI: "Un modèle fourni ne se supprime pas : modifiez-le.",
+  FOURNI: "Un modèle fourni ne se supprime pas\u00A0: modifiez-le.",
 } as const;
 
 export interface Modele {

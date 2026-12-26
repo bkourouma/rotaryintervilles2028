@@ -1,5 +1,5 @@
 // Exactitude des rapports sur le jeu de `./jeu` (valeurs attendues écrites à la main).
-import { seConnecter, viderBudget } from "./helpers";
+import { depense, ligneBudget, seConnecter, tresorier, viderBudget } from "./helpers";
 import { jeuComplet } from "./jeu";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -247,6 +247,32 @@ describe("compte rendu et situation par commission", () => {
     expect(transport.commissions).toHaveLength(1);
     expect(transport.total).toMatchObject({ engageFcfa: 300_000, resteFcfa: 200_000 });
     expect(transport.commissions[0].lignes[0].depenses).toHaveLength(5);
+  });
+});
+
+describe("seconde approbation", () => {
+  it("signale, parmi les dépenses en attente, celles qui attendent un administrateur", async () => {
+    const [saisisseur, approbateur] = [await tresorier(), await tresorier()];
+    const { id: ligneId } = await ligneBudget({ auteurId: saisisseur.id });
+    const commune = { ligneId, saisieParId: saisisseur.id };
+    const attendAdmin = await depense({ ...commune, montantFcfa: 500 });
+    const premiere = await depense({ ...commune, montantFcfa: 600 });
+    const validee = await depense({ ...commune, valideeParId: approbateur.id });
+    await db.approbationDepense.create({
+      data: { depenseId: attendAdmin.id, approbateurId: approbateur.id },
+    });
+    await db.reglageBudget.create({
+      data: { seuilSecondeApprobationFcfa: 200, modifieParId: saisisseur.id },
+    });
+    await seConnecter(saisisseur);
+    const situation = await lireSituationCommissions({ commission: "transport" });
+    if (!situation.ok) throw new Error("refus");
+    const lues = new Map(
+      situation.commissions[0].lignes[0].depenses.map((d) => [d.id, d.administrateurRequis]),
+    );
+    expect(lues.get(attendAdmin.id)).toBe(true);
+    expect(lues.get(premiere.id)).toBe(false);
+    expect(lues.get(validee.id)).toBeUndefined();
   });
 });
 

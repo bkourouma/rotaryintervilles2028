@@ -30,6 +30,7 @@ import {
   supprimerRecette,
   validerRecette,
 } from "@/server/budget/actions/recettes";
+import { RECETTE_MODIFIEE } from "@/server/budget/recettes";
 import { db } from "@/server/db";
 
 vi.mock("next/headers", async () => (await import("./helpers")).enTetesSimules);
@@ -51,6 +52,71 @@ async function saisie(surcharges: object = {}) {
   if (!resultat.ok) throw new Error(JSON.stringify(resultat.erreurs));
   return resultat.id;
 }
+
+describe("état lu à l'écran (empreinte)", () => {
+  async function aValider() {
+    const [auteur, valideur] = [await tresorier(), await tresorier()];
+    const piece = await document({ auteurId: auteur.id });
+    await seConnecter(auteur);
+    const id = await saisie({ documentId: piece.id });
+    await seConnecter(valideur);
+    const lire = async () => {
+      const liste = await listerRecettes();
+      if (!liste.ok) throw new Error("refus");
+      return liste.elements[0].empreinte;
+    };
+    return { id, auteur, lire, piece };
+  }
+  const REFUS_MODIFIEE = { ok: false, erreurs: { _global: [RECETTE_MODIFIEE] } };
+
+  it("refuse une recette corrigée depuis sa lecture", async () => {
+    const { id, auteur, lire } = await aValider();
+    const empreinte = await lire();
+    await db.recetteManuelle.update({
+      where: { id },
+      data: { montantFcfa: 9, modifieeParId: auteur.id },
+    });
+    await expect(validerRecette({ recetteId: id, empreinte })).resolves.toEqual(REFUS_MODIFIEE);
+    await expect(validerRecette({ recetteId: id, empreinte: await lire() })).resolves.toEqual({
+      ok: true,
+      id,
+    });
+  });
+
+  it("refuse quand le justificatif a reçu une nouvelle version", async () => {
+    const { id, auteur, lire, piece } = await aValider();
+    const empreinte = await lire();
+    const version = await db.versionDocument.findFirstOrThrow({
+      where: { documentId: piece.id },
+    });
+    await db.versionDocument.create({
+      data: {
+        documentId: piece.id,
+        numero: version.numero + 1,
+        fichierId: version.fichierId,
+        auteurId: auteur.id,
+      },
+    });
+    await expect(validerRecette({ recetteId: id, empreinte })).resolves.toEqual(REFUS_MODIFIEE);
+  });
+
+  it("de deux validations simultanées avec la même empreinte, une seule réussit", async () => {
+    const { id, lire } = await aValider();
+    const empreinte = await lire();
+    const issues = await Promise.all([
+      validerRecette({ recetteId: id, empreinte }),
+      validerRecette({ recetteId: id, empreinte }),
+    ]);
+    expect(issues.filter((issue) => issue.ok)).toEqual([{ ok: true, id }]);
+    expect(issues.filter((issue) => !issue.ok)).toEqual([REFUS_MODIFIEE]);
+  });
+
+  it("sans empreinte, valide comme avant", async () => {
+    const { id } = await aValider();
+    await db.recetteManuelle.update({ where: { id }, data: { montantFcfa: 9 } });
+    await expect(validerRecette({ recetteId: id })).resolves.toEqual({ ok: true, id });
+  });
+});
 
 describe("droits", () => {
   it("saisie, modification, suppression et validation : trésorerie ou administrateur", async () => {

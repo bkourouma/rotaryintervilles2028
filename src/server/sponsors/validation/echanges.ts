@@ -19,7 +19,7 @@ import {
 import { TYPES_ECHANGE } from "../constantes";
 
 export const ECHANGE_FUTUR =
-  "La date d'un échange ne peut pas être dans le futur : utilisez la date de relance.";
+  "La date d’un échange ne peut pas être dans le futur\u00A0: utilisez la date de relance.";
 
 const dateEchangeSchema = dateSchema.refine((jour) => jour <= aujourdhui(), {
   error: ECHANGE_FUTUR,

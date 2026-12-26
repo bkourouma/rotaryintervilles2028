@@ -12,11 +12,11 @@ import type { CreationJalon, ModificationJalon } from "../validation/jalons";
 export const MESSAGES_JALON = {
   INTROUVABLE: "Jalon introuvable.",
   ACTIVITES_AUTRE_COMMISSION:
-    "Des activités d'une autre commission sont rattachées à ce jalon : détachez-les d'abord.",
+    "Des activités d’une autre commission sont rattachées à ce jalon\u00A0: détachez-les d’abord.",
   SUPPRESSION_FEUILLE_DE_ROUTE:
-    "Un jalon de la feuille de route ne se supprime pas : annulez-le.",
+    "Un jalon de la feuille de route ne se supprime pas\u00A0: annulez-le.",
   SUPPRESSION_AVEC_ACTIVITES:
-    "Des activités sont rattachées à ce jalon : détachez-les ou annulez le jalon.",
+    "Des activités sont rattachées à ce jalon\u00A0: détachez-les ou annulez le jalon.",
 } as const;
 
 async function jalonGerable(tx: Prisma.TransactionClient, profil: Profil, id: string) {

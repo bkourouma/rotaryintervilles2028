@@ -82,13 +82,21 @@ export async function activitesFiltrees(
 ): Promise<ResumeActivite[]> {
   const jour = aujourdhui();
   const { commission, responsableId, statut, priorite, echeanceDu, echeanceAu } = filtres;
-  const { enRetard, etiquette, texte } = filtres;
+  const { enRetard, etiquette, texte, participantId } = filtres;
   const visibles: string[] = commissionsVisibles(profil);
   const et: Prisma.ActiviteWhereInput[] = [
     // Une commission demandée mais invisible donne une liste vide.
     { commission: { in: visibles.filter((c) => !commission || c === commission) } },
   ];
   if (responsableId) et.push({ responsableId });
+  if (participantId) {
+    et.push({
+      OR: [
+        { responsableId: participantId },
+        { participants: { some: { compteId: participantId } } },
+      ],
+    });
+  }
   if (statut) et.push({ statut });
   if (priorite) et.push({ priorite });
   if (echeanceDu) et.push({ echeance: { gte: echeanceDu } });
@@ -110,6 +118,32 @@ function lireDescriptions(
   where: Prisma.ActiviteWhereInput,
 ): Promise<Pick<LigneActivite, "id" | "titre" | "description">[]> {
   return db.activite.findMany({ where, select: { id: true, titre: true, description: true } });
+}
+
+/** Plafond de sécurité de `activitesVisibles` ; le comité en est très loin. */
+export const PLAFOND_ACTIVITES_VISIBLES = 5000;
+
+export interface ActivitesVisibles {
+  /** Par urgence, `PLAFOND_ACTIVITES_VISIBLES` au plus. */
+  activites: ResumeActivite[];
+  /** Nombre d'activités qui passent les filtres, avant plafond. */
+  total: number;
+  /** `true` : la liste est incomplète. */
+  plafondAtteint: boolean;
+}
+
+/** `rechercherActivites` d'un seul tenant, pour la liste, le tableau et le calendrier. */
+export async function activitesVisibles(
+  profil: Profil,
+  filtres: Omit<FiltresActivites, "page" | "parPage">,
+  plafond: number = PLAFOND_ACTIVITES_VISIBLES,
+): Promise<ActivitesVisibles> {
+  const toutes = await activitesFiltrees(profil, filtres);
+  return {
+    activites: toutes.slice(0, plafond),
+    total: toutes.length,
+    plafondAtteint: toutes.length > plafond,
+  };
 }
 
 export async function rechercherActivites(

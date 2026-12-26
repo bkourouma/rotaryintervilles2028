@@ -34,9 +34,9 @@ type Tx = Prisma.TransactionClient;
 export const MESSAGES_PIECE = {
   INTROUVABLE: "Pièce jointe introuvable.",
   DEPENSE_VERROUILLEE:
-    "Cette dépense est validée : ses justificatifs ne peuvent plus être modifiés.",
+    "Cette dépense est validée\u00A0: ses justificatifs ne peuvent plus être modifiés.",
   DEPENSE_ANNULEE:
-    "Cette dépense est annulée : ses justificatifs ne peuvent plus être modifiés.",
+    "Cette dépense est annulée\u00A0: ses justificatifs ne peuvent plus être modifiés.",
 } as const;
 
 /** Refus « introuvable » d'un parent : absent ou invisible, sans distinction. */
@@ -135,7 +135,7 @@ async function tracerSurParent(
         acteur: compteId,
         action: ACTION_DEPENSE_MODIFIEE,
         cible: id,
-        details: `commission : ${depense.ligne.commission}`,
+        details: `commission\u00A0: ${depense.ligne.commission}`,
       },
       tx,
     );
@@ -173,7 +173,7 @@ export function ajouterPiece(
             acteur: compteId,
             action: "PIECE_JOINTE_AJOUTEE",
             cible: id,
-            details: `${parent.type} : ${parent.id}`,
+            details: `${parent.type}\u00A0: ${parent.id}`,
           },
           tx,
         );
@@ -256,7 +256,7 @@ export function supprimerPiece(id: string, profil: Profil): Promise<object> {
         acteur: profil.id,
         action: "PIECE_JOINTE_SUPPRIMEE",
         cible: id,
-        details: `${parent.type} : ${parent.id}`,
+        details: `${parent.type}\u00A0: ${parent.id}`,
       },
       tx,
     );

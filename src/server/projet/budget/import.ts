@@ -33,22 +33,22 @@ interface LigneLue {
 const estEntete = ({ cellules }: Enregistrement) => normaliser(cellules[0]) === "commission";
 
 function analyser({ ligne, cellules, inacheve }: Enregistrement): LigneLue | string[] {
-  if (inacheve) return ["Un guillemet ouvert n'est pas refermé."];
+  if (inacheve) return ["Un guillemet ouvert n’est pas refermé."];
   // Excel ajoute volontiers des colonnes vides en fin de ligne.
   if (cellules.length < 3 || cellules.slice(3).some((c) => c !== "")) {
-    return ["La ligne doit avoir trois colonnes : commission ; libellé ; montant prévu."];
+    return ["La ligne doit avoir trois colonnes\u00A0: commission\u00A0; libellé\u00A0; montant prévu."];
   }
   const [saisieCommission, saisieLibelle, saisieMontant] = cellules;
   const erreurs: string[] = [];
   if (cellules.some((c) => c.includes("\uFFFD"))) {
-    erreurs.push("Caractères illisibles : enregistrez le fichier au format CSV UTF-8.");
+    erreurs.push("Caractères illisibles\u00A0: enregistrez le fichier au format CSV UTF-8.");
   }
   const commission = trouverCommission(saisieCommission);
-  if (!commission) erreurs.push(`Commission inconnue : « ${saisieCommission.slice(0, 60)} ».`);
+  if (!commission) erreurs.push(`Commission inconnue\u00A0: «\u00A0${saisieCommission.slice(0, 60)}\u00A0».`);
   const libelle = titreSchema.safeParse(saisieLibelle);
-  if (!libelle.success) erreurs.push(`Libellé : ${libelle.error.issues[0].message}`);
+  if (!libelle.success) erreurs.push(`Libellé\u00A0: ${libelle.error.issues[0].message}`);
   const montant = montantPrevuFcfaSchema.safeParse(saisieMontant);
-  if (!montant.success) erreurs.push(`Montant prévu : ${montant.error.issues[0].message}`);
+  if (!montant.success) erreurs.push(`Montant prévu\u00A0: ${montant.error.issues[0].message}`);
   if (erreurs.length > 0 || !commission || !libelle.success || !montant.success) return erreurs;
   return { numero: ligne, commission, libelle: libelle.data, montantPrevuFcfa: montant.data };
 }
@@ -89,7 +89,7 @@ export async function importer(profil: Profil, contenu: string): Promise<Resulta
       const cle = `${lue.commission}\n${cleLibelle(lue.libelle)}`;
       const premiere = vues.get(cle);
       if (premiere !== undefined) {
-        erreurs[champ] = [`Même commission et même libellé qu'à la ligne ${premiere}.`];
+        erreurs[champ] = [`Même commission et même libellé qu’à la ligne ${premiere}.`];
         continue;
       }
       vues.set(cle, lue.numero);
@@ -98,7 +98,7 @@ export async function importer(profil: Profil, contenu: string): Promise<Resulta
       else if (montantExistant === lue.montantPrevuFcfa) ignorees += 1;
       else {
         erreurs[champ] = [
-          `Ce libellé existe déjà pour la commission ${nomCommission(lue.commission)} avec un autre montant : modifiez la ligne dans l'application.`,
+          `Ce libellé existe déjà pour la commission ${nomCommission(lue.commission)} avec un autre montant\u00A0: modifiez la ligne dans l’application.`,
         ];
       }
     }
@@ -119,7 +119,7 @@ export async function importer(profil: Profil, contenu: string): Promise<Resulta
         acteur: profil.id,
         action: "IMPORT_BUDGET",
         cible: "budget",
-        details: `${aCreer.length} ligne(s) créée(s) ; ${ignorees} ignorée(s)`,
+        details: `${aCreer.length} ligne(s) créée(s)\u00A0; ${ignorees} ignorée(s)`,
       },
       tx,
     );

@@ -13,7 +13,7 @@ import { COMPTE_INTROUVABLE } from "./lectures";
 import { rafraichirSite } from "./site";
 import type { SaisieProfil } from "./validation";
 
-export const PROFIL_ABSENT = "Ce compte n'a pas encore de profil.";
+export const PROFIL_ABSENT = "Ce compte n’a pas encore de profil.";
 
 /** Compte visé et son profil, lus dans la transaction. */
 export async function compteCible(tx: Prisma.TransactionClient, id: string) {

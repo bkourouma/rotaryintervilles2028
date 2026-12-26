@@ -26,10 +26,12 @@ sponsors confirmés (voir « Site public »). Les règles « qui peut quoi » so
 | Opération | Administrateur | Habilité « sponsoring » | Autre compte actif |
 | --- | --- | --- | --- |
 | Lire, saisir, importer, exporter, affichage public, logo | oui | oui | non |
+| Lire les demandes de partenariat (dont `listerDemandesPartenariat` de `../actions/admin.ts`) et les convertir | oui | oui | non |
 | Lister, ouvrir, déposer et retirer justificatifs et preuves | oui | oui | non |
 | Valider un versement (jamais qui a saisi ou modifié la réception, ni qui a ajouté ou retiré un justificatif) | oui | oui | non |
 | Annuler un versement, quel que soit son état | oui | non | non |
 | Régler l'objectif global | oui | non | non |
+| Ordonner les sponsors du site public (`ordonnerSponsors`) | oui | non | non |
 | Accorder ou retirer l'habilitation | oui | non | non |
 | Indicateur agrégé (`lireIndicateurSponsoring`) | oui | oui | oui |
 
@@ -74,8 +76,8 @@ Toute transition d'étape est admise ; la même étape ne change rien. Un seul c
 | `modifierVersement` | `{ id, montantAttenduFcfa?, datePrevue? }` | `{ id }` |
 | `supprimerVersement` | `versementId` | `{ id }` |
 | `saisirReceptionVersement` | `{ id, montantRecuFcfa, dateReception, moyen, documentId? }` | `{ id }` |
-| `validerVersement` | `versementId` | `{ id }` |
-| `annulerVersement` | `{ id, motif }` (administrateur) | `{ id }` |
+| `validerVersement` | `versementId`, `empreinte?` (second argument) | `{ id }` |
+| `annulerVersement` | `{ id, motif, empreinte? }` (administrateur) | `{ id }` |
 
 - Un engagement par entreprise, remplacé en entier. `libelleAutre` exigé pour `AUTRE` ;
   montant promis pour `NUMERAIRE` ; description et valeur estimée pour `EN_NATURE`.
@@ -85,6 +87,10 @@ Toute transition d'étape est admise ; la même étape ne change rien. Un seul c
   trois. Validé ou annulé, un versement ne se modifie ni ne se supprime. `permissions` (`modifiable`, `supprimable`,
   `validable`, `annulable`) dit quels boutons montrer ; `validable` ne dit pas qu'il y a un
   justificatif : regarder `justificatifs`.
+- Décision sur un état périmé : chaque versement lu porte `empreinte?`. Rendue à
+  `validerVersement` ou `annulerVersement`, elle fait refuser (`_global`, « modifié
+  entre-temps ») si le versement ou ses justificatifs ont changé depuis la lecture. Absente :
+  aucun contrôle.
 - Valider exige au moins un **justificatif** non retiré : voir la section suivante.
 - Un versement qui a eu un justificatif, même retiré, ne se supprime plus : il s'annule.
 - **Annulation** : un administrateur seul, sur tout versement non annulé (validé ou non, avec
@@ -143,7 +149,7 @@ la listent, l'ouvrent, la déposent ou la retirent.
 | `supprimerContrepartie` | `contrepartieId` | `{ id }` |
 
 - La date d'un échange n'est pas future. Déplacer `relanceLe` rouvre la relance.
-- Les notifications de relance ont le type `ECHEANCE_PROCHE`, **ne nomment pas
+- Les notifications de relance ont le type `RELANCE_SPONSOR`, **ne nomment pas
   l'entreprise et n'ont aucun lien** : l'écran renvoie vers les relances dues du tableau de
   bord. Elles vont au porteur, s'il a encore accès.
 - `creerActiviteEchange` suit les droits du module projet, commission
@@ -160,9 +166,9 @@ la listent, l'ouvrent, la déposent ou la retirent.
 | `lireTableauSponsoring` | aucune | `TableauSponsoring` |
 | `lireIndicateurSponsoring` | aucune (tout compte actif) | `{ nombreConfirmes, pourcentageObjectif }` |
 | `reglerObjectifSponsoring` | `{ objectifFcfa }` (`null` ou vide : aucun ; administrateur) | `{ objectifFcfa }` |
-| `lireAffichagePublic` | aucune | `{ groupes }` : sponsors confirmés, en ligne ou non |
+| `lireAffichagePublic` | aucune | `{ groupes, droits?: { ordonner } }` : sponsors confirmés, en ligne ou non |
 | `changerMasquageSponsor` | `{ entrepriseId, masquee }` | `{}` |
-| `ordonnerSponsors` | `{ entrepriseIds }` (tout un format, dans l'ordre ; 200 au plus) | `{}` |
+| `ordonnerSponsors` | `{ entrepriseIds }` (tout un format, dans l'ordre ; 200 au plus ; **administrateur**) | `{}` |
 | `retirerLogoSponsor` | `entrepriseId` | `{}` ; « Cette entreprise n'a pas de logo. » |
 
 `TableauSponsoring.totaux` :
@@ -225,7 +231,8 @@ Une relance déjà due à la saisie est notifiée sans attendre.
 - **Pages publiques des sponsors** : à rendre à la demande (voir « Site public »). Une page
   construite à l'avance garderait un sponsor retiré.
 - **Relances** : elles n'arrivent que si `POST /api/sponsors/rappels` est ajoutée au
-  planificateur du serveur, comme les rappels du projet.
+  planificateur du serveur, directement ou par `POST /api/planificateur` (voir « Exploitation »
+  dans `../README.md`).
 
 ## Logos
 
@@ -236,6 +243,11 @@ Une relance déjà due à la saisie est notifiée sans attendre.
 - `ImageLogo` = `{ src, srcSet, largeur, hauteur }` : `<img src srcSet sizes width height>`
   (`sizes` est à fournir par l'écran). La fiche ne donne que `aUnLogo` : l'adresse est
   `/api/sponsors/entreprises/<id>/logo`.
+- `logoTresClair?: boolean` (`FicheEntreprise`, `SponsorAffichage`, `SponsorPublic`) : mesuré à
+  l'envoi, jamais un motif de refus. `true` : logo à vraie transparence (au moins 5 % de pixels
+  non opaques) dont au moins 98 % des pixels visibles sont presque blancs une fois posés sur
+  blanc (trois composantes à 225 ou plus) : il serait invisible sur une plaque blanche. Un fond
+  blanc opaque n'est pas signalé. Absent : non mesuré (logo ancien) ou pas de logo.
 
 ## Site public
 
@@ -243,7 +255,7 @@ Une relance déjà due à la saisie est notifiée sans attendre.
 import { lireSponsorsPublics } from "@/server/sponsors/public"; // pas une action
 ```
 
-- Retour : `{ format: { code, libelle } | null, sponsors: { nom, logo, siteWeb, format }[] }[]`
+- Retour : `{ format: { code, libelle } | null, sponsors: { nom, logo, logoTresClair?, siteWeb, format }[] }[]`
   et rien d'autre. Sponsors `CONFIRME`, avec logo, non retirés ; sans publication.
 - La page qui l'appelle doit être **rendue à chaque demande** (`export const dynamic =
   "force-dynamic"` ou `await connection()`) : les écritures ne rafraîchissent que `/admin`.

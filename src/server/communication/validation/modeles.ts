@@ -12,19 +12,19 @@ export const LONGUEUR_MAX_OBJET = 200;
 export const LONGUEUR_MAX_CORPS = 4000;
 
 export const MESSAGES_CONTENU = {
-  OBJET_OBLIGATOIRE: "Un e-mail a besoin d'un objet.",
-  OBJET_UNE_LIGNE: "L'objet tient sur une seule ligne, sans caractère spécial de contrôle.",
+  OBJET_OBLIGATOIRE: "Un e-mail a besoin d’un objet.",
+  OBJET_UNE_LIGNE: "L’objet tient sur une seule ligne, sans caractère spécial de contrôle.",
   CORPS_CONTROLE: "Le texte contient des caractères de contrôle non admis.",
-  ACCOLADES: "Une variable s'écrit entre doubles accolades, ouvertes et fermées : {{prenom}}.",
-  LIEN_PRATIQUE: "Le lien de désabonnement est réservé aux messages d'information.",
+  ACCOLADES: "Une variable s’écrit entre doubles accolades, ouvertes et fermées\u00A0: {{prenom}}.",
+  LIEN_PRATIQUE: "Le lien de désabonnement est réservé aux messages d’information.",
   META_INCOMPLET: "Indiquez à la fois le nom et la langue du modèle Meta.",
-  META_NOM: "Le nom d'un modèle Meta ne contient que des minuscules, des chiffres et « _ ».",
-  META_LANGUE: "Saisissez un code de langue, par exemple « fr » ou « fr_FR ».",
+  META_NOM: "Le nom d’un modèle Meta ne contient que des minuscules, des chiffres et «\u00A0_\u00A0».",
+  META_LANGUE: "Saisissez un code de langue, par exemple «\u00A0fr\u00A0» ou «\u00A0fr_FR\u00A0».",
 } as const;
 
 export const messageVariablesInconnues = (noms: string[]) =>
-  `Variables inconnues : ${noms.map((nom) => `{{${nom}}}`).join(", ")}. ` +
-  `Variables admises : ${VARIABLES_MESSAGE.map((nom) => `{{${nom}}}`).join(", ")}.`;
+  `Variables inconnues\u00A0: ${noms.map((nom) => `{{${nom}}}`).join(", ")}. ` +
+  `Variables admises\u00A0: ${VARIABLES_MESSAGE.map((nom) => `{{${nom}}}`).join(", ")}.`;
 
 /** Contrôlé AVANT le retrait des espaces : un saut de ligne final est aussi refusé. */
 const objetSchema = z

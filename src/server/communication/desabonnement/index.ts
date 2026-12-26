@@ -26,14 +26,14 @@ import { signaturePossible, signerDesabonnement, verifierDesabonnement } from ".
 export const MESSAGES_DESABONNEMENT = {
   /** Réponse unique : elle ne dit pas si le lien correspond à quelqu'un. */
   PRIS_EN_COMPTE:
-    "Si ce lien est valide, vous ne recevrez plus nos messages d'information. " +
+    "Si ce lien est valide, vous ne recevrez plus nos messages d’information. " +
     "Les messages pratiques liés à une inscription continueront de vous parvenir.",
   SITE_NON_CONFIGURE:
-    "Le lien de désabonnement ne peut pas être créé : l'adresse publique du site (APP_URL) " +
-    "n'est pas configurée.",
+    "Le lien de désabonnement ne peut pas être créé\u00A0: l’adresse publique du site (APP_URL) " +
+    "n’est pas configurée.",
   SECRET_NON_CONFIGURE:
-    "Le lien de désabonnement ne peut pas être créé : aucun secret de signature n'est configuré.",
-  PAS_DESABONNE: "Ce contact n'est pas désabonné.",
+    "Le lien de désabonnement ne peut pas être créé\u00A0: aucun secret de signature n’est configuré.",
+  PAS_DESABONNE: "Ce contact n’est pas désabonné.",
 } as const;
 
 /**

@@ -20,13 +20,13 @@ export const MESSAGES_COMPTE = {
   DEJA_DESACTIVE: "Ce compte est déjà désactivé.",
   DEJA_ACTIF: "Ce compte est déjà actif.",
   DERNIER_ADMINISTRATEUR:
-    "Ce compte est le dernier administrateur actif : il ne peut pas être désactivé.",
+    "Ce compte est le dernier administrateur actif\u00A0: il ne peut pas être désactivé.",
   SON_PROPRE_COMPTE:
-    "Pour votre propre compte, utilisez le changement de mot de passe, qui demande l'ancien.",
-  ANCIEN_INCORRECT: "L'ancien mot de passe est incorrect.",
-  IDENTIQUE: "Choisissez un mot de passe différent de l'ancien.",
+    "Pour votre propre compte, utilisez le changement de mot de passe, qui demande l’ancien.",
+  ANCIEN_INCORRECT: "L’ancien mot de passe est incorrect.",
+  IDENTIQUE: "Choisissez un mot de passe différent de l’ancien.",
   TROP_DE_CHANGEMENTS: "Trop de tentatives. Patientez 15 minutes avant de réessayer.",
-  MODIFIE_ENTRE_TEMPS: "Votre compte vient d'être modifié. Reconnectez-vous.",
+  MODIFIE_ENTRE_TEMPS: "Votre compte vient d’être modifié. Reconnectez-vous.",
 } as const;
 
 // Ni empreinte ni sel : ils ne quittent jamais ce module et la connexion.

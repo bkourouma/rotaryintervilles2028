@@ -136,6 +136,27 @@ describe("contreparties", () => {
     });
   });
 
+  it("reste non supprimable quand toutes ses preuves ont été retirées", async () => {
+    const { moi, societe } = await preparer();
+    const { id: contrepartieId } = await contrepartie({ entrepriseId: societe.id });
+    for (let i = 0; i < 2; i += 1) {
+      await pieceSponsor({
+        contrepartieId,
+        auteurId: moi.id,
+        retireeLe: new Date(),
+        retireeParId: moi.id,
+      });
+    }
+    await seConnecter(moi);
+    expect(await actions.listerContreparties(societe.id)).toMatchObject({
+      contreparties: [{ preuves: [], permissions: { supprimable: false } }],
+    });
+    await expect(actions.supprimerContrepartie(contrepartieId)).resolves.toMatchObject({
+      ok: false,
+    });
+    expect(await db.contrepartieSponsor.count()).toBe(1);
+  });
+
   it("refuse un responsable sans accès et un document invisible", async () => {
     const { moi, societe } = await preparer();
     const autre = await sansCommission();

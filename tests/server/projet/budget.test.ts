@@ -7,6 +7,7 @@ import {
   pieceJointe,
   profilDe,
   responsable,
+  sansCommission,
   seConnecter,
   seDeconnecter,
   tresorier,
@@ -526,7 +527,7 @@ describe("approbations et seuil", () => {
       orderBy: { createdAt: "asc" },
     });
     expect(traces.map((t) => t.details).sort()).toEqual(
-      ["avant : 250000 ; après : aucun", "avant : aucun ; après : 250000"].sort(),
+      ["avant\u00A0: 250000\u00A0; après\u00A0: aucun", "avant\u00A0: aucun\u00A0; après\u00A0: 250000"].sort(),
     );
   });
 });
@@ -706,7 +707,7 @@ describe("annulation d'une dépense", () => {
         for (const r of resultats) expect(r.ok).toBe(false);
       }
       // « Conservée » n'est dit qu'à qui avait le droit de la supprimer.
-      const conservee = "Une dépense annulée est conservée : elle ne se supprime pas.";
+      const conservee = "Une dépense annulée est conservée\u00A0: elle ne se supprime pas.";
       await seConnecter(admin);
       await expect(actions.supprimerDepense(id)).resolves.toMatchObject({
         erreurs: { _global: [conservee] },
@@ -773,7 +774,66 @@ describe("annulation d'une dépense", () => {
     expect(await db.notification.count()).toBe(2);
     const traces = await db.journalAudit.findMany({ where: { cible: id } });
     expect(traces).toMatchObject([
-      { acteur: admin.id, action: "DEPENSE_ANNULEE", details: "commission : transport" },
+      { acteur: admin.id, action: "DEPENSE_ANNULEE", details: "commission\u00A0: transport" },
     ]);
+  });
+});
+
+describe("décompte des dépenses à approuver", () => {
+  /** Ce que la pastille obtenait en lisant toute la liste. */
+  async function selonLaListe(): Promise<number> {
+    let nombre = 0;
+    for (let page = 1, pages = 1; page <= pages; page += 1) {
+      const lue = await actions.listerDepenses({ enAttente: true, page, parPage: 2 });
+      if (!lue.ok) throw new Error(JSON.stringify(lue.erreurs));
+      nombre += lue.elements.filter(({ droits }) => droits.valider).length;
+      pages = lue.pages;
+    }
+    return nombre;
+  }
+
+  it("égale les droits.valider de la liste, pour chaque profil", async () => {
+    const { admin, ligne } = await semer();
+    const autreAdmin = await administrateur();
+    const tresor = await tresorier();
+    const resp = await responsable("transport");
+    const simple = await sansCommission();
+    const creer = (surcharges: Record<string, unknown> = {}) =>
+      depense({ ligneId: ligne.id, saisieParId: admin.id, ...surcharges });
+
+    await creer();
+    await creer({ saisieParId: tresor.id });
+    await creer({ modifieeParId: autreAdmin.id });
+    // Modifiée un jour par le trésorier, puis par un autre : seul le journal le sait.
+    const retouchee = await creer({ modifieeParId: admin.id });
+    await db.journalAudit.create({
+      data: { acteur: tresor.id, action: "DEPENSE_MODIFIEE", cible: retouchee.id },
+    });
+    // Au-delà du seuil, déjà approuvée une fois : un administrateur différent.
+    const grosse = await creer({ montantFcfa: 5000 });
+    await db.approbationDepense.create({
+      data: { depenseId: grosse.id, approbateurId: autreAdmin.id },
+    });
+    await creer({ valideeParId: autreAdmin.id, valideeLe: new Date() });
+    await creer({ annuleeLe: new Date(), annuleeParId: admin.id, motifAnnulation: "Fictif" });
+    await db.reglageBudget.create({
+      data: { id: "budget", seuilSecondeApprobationFcfa: 1000, modifieParId: admin.id },
+    });
+
+    const attendus = [
+      [admin, 1],
+      [autreAdmin, 3],
+      [tresor, 2],
+      [resp, 0],
+      [simple, 0],
+    ] as const;
+    for (const [compte, attendu] of attendus) {
+      await seConnecter(compte);
+      expect(await selonLaListe()).toBe(attendu);
+      await expect(actions.compterDepensesAApprouver()).resolves.toEqual({
+        ok: true,
+        nombre: attendu,
+      });
+    }
   });
 });

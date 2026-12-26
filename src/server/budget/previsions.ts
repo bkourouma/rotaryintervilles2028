@@ -187,12 +187,12 @@ function analyser(
   { cellules, inacheve }: Enregistrement,
   categories: Categorie[],
 ): Lue | string[] {
-  if (inacheve) return ["Un guillemet ouvert n'est pas refermé."];
+  if (inacheve) return ["Un guillemet ouvert n’est pas refermé."];
   if (cellules.length < 4 || cellules.slice(4).some((c) => c !== "")) {
-    return ["La ligne doit avoir quatre colonnes : type ; cible ; libellé ; montant prévu."];
+    return ["La ligne doit avoir quatre colonnes\u00A0: type\u00A0; cible\u00A0; libellé\u00A0; montant prévu."];
   }
   if (cellules.some((c) => c.includes("\uFFFD"))) {
-    return ["Caractères illisibles : enregistrez le fichier au format CSV UTF-8."];
+    return ["Caractères illisibles\u00A0: enregistrez le fichier au format CSV UTF-8."];
   }
   const [saisieType, saisieCible, saisieLibelle, saisieMontant] = cellules;
   const erreurs: string[] = [];
@@ -202,12 +202,12 @@ function analyser(
   );
   const cible: Cible = { type: type ?? "AUTRE", formule: null, categorieId: null };
   let nom: string = type ? LIBELLES_TYPE_RECETTE_PREVUE[type] : "";
-  if (!type) erreurs.push(`Type inconnu : « ${saisieType.slice(0, 60)} ».`);
+  if (!type) erreurs.push(`Type inconnu\u00A0: «\u00A0${saisieType.slice(0, 60)}\u00A0».`);
   else if (type === "INSCRIPTION") {
     const formule = CODES_FORMULE.find(
       (f) => egal(f, saisieCible) || egal(LIBELLES_CODE_FORMULE[f], saisieCible),
     );
-    if (!formule) erreurs.push(`Formule inconnue : « ${saisieCible.slice(0, 60)} ».`);
+    if (!formule) erreurs.push(`Formule inconnue\u00A0: «\u00A0${saisieCible.slice(0, 60)}\u00A0».`);
     else {
       cible.formule = formule;
       nom = LIBELLES_CODE_FORMULE[formule];
@@ -216,18 +216,18 @@ function analyser(
     const categorie = categories.find(
       (c) => c.active && (c.id === saisieCible || egal(c.libelle, saisieCible)),
     );
-    if (!categorie) erreurs.push(`Catégorie inconnue : « ${saisieCible.slice(0, 60)} ».`);
+    if (!categorie) erreurs.push(`Catégorie inconnue\u00A0: «\u00A0${saisieCible.slice(0, 60)}\u00A0».`);
     else {
       cible.categorieId = categorie.id;
       nom = categorie.libelle;
     }
   } else if (saisieCible !== "") {
-    erreurs.push("La colonne « cible » doit être vide pour ce type.");
+    erreurs.push("La colonne «\u00A0cible\u00A0» doit être vide pour ce type.");
   }
   const libelle = saisieLibelle === "" ? undefined : titreSchema.safeParse(saisieLibelle);
-  if (libelle && !libelle.success) erreurs.push(`Libellé : ${libelle.error.issues[0].message}`);
+  if (libelle && !libelle.success) erreurs.push(`Libellé\u00A0: ${libelle.error.issues[0].message}`);
   const montant = montantPrevuFcfaSchema.safeParse(saisieMontant);
-  if (!montant.success) erreurs.push(`Montant prévu : ${montant.error.issues[0].message}`);
+  if (!montant.success) erreurs.push(`Montant prévu\u00A0: ${montant.error.issues[0].message}`);
   if (erreurs.length > 0 || !montant.success) return erreurs;
   return {
     ...cible,
@@ -277,7 +277,7 @@ export async function importer(
       }
       const premiere = vues.get(lue.cle);
       if (premiere !== undefined) {
-        erreurs[champ] = [`Même recette qu'à la ligne ${premiere}.`];
+        erreurs[champ] = [`Même recette qu’à la ligne ${premiere}.`];
         continue;
       }
       vues.set(lue.cle, enregistrement.ligne);
@@ -286,7 +286,7 @@ export async function importer(
       else if (montant === lue.montantPrevuFcfa) ignorees += 1;
       else {
         erreurs[champ] = [
-          "Cette recette est déjà prévue avec un autre montant : modifiez-la dans l'application.",
+          "Cette recette est déjà prévue avec un autre montant\u00A0: modifiez-la dans l’application.",
         ];
       }
     }
@@ -298,7 +298,7 @@ export async function importer(
         acteur: acteur.id,
         action: "IMPORT_PREVISIONS",
         cible: "budget",
-        details: `${aCreer.length} ligne(s) créée(s) ; ${ignorees} ignorée(s)`,
+        details: `${aCreer.length} ligne(s) créée(s)\u00A0; ${ignorees} ignorée(s)`,
       },
       tx,
     );

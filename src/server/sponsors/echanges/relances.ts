@@ -40,7 +40,7 @@ export async function notifierRelance(
     data: {
       compteId,
       cle,
-      type: "ECHEANCE_PROCHE",
+      type: "RELANCE_SPONSOR",
       texte: `Une relance de sponsoring est à faire depuis le ${formaterJour(relanceLe)}.`,
     },
   });

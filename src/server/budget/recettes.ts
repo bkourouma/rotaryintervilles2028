@@ -11,6 +11,7 @@ import { journaliser } from "@/server/journal";
 import { aujourdhui } from "@/server/projet/dates";
 import { exiger } from "@/server/projet/droits";
 import { chargerProfil } from "@/server/projet/profil";
+import { calculerEmpreinte } from "@/server/sponsors/empreinte";
 
 import {
   CHAMPS_DROITS_RECETTE,
@@ -39,14 +40,16 @@ export const JUSTIFICATIF_INTROUVABLE = "Justificatif introuvable.";
 export const CATEGORIE_INDISPONIBLE = "Choisissez une catégorie de recettes en service.";
 export const DATE_FUTURE = "Une recette encaissée ne peut pas être datée dans le futur.";
 export const REMBOURSEMENT_REFUSE =
-  "Seule une dépense payée puis annulée peut faire l'objet d'un remboursement.";
+  "Seule une dépense payée puis annulée peut faire l’objet d’un remboursement.";
 export const REMBOURSEMENT_EXCESSIF =
   "Le total des remboursements dépasserait le montant de la dépense.";
 export const RECETTE_VERROUILLEE =
-  "Cette recette est validée ou annulée : elle ne peut plus être modifiée ni supprimée.";
+  "Cette recette est validée ou annulée\u00A0: elle ne peut plus être modifiée ni supprimée.";
 export const DOUBLE_REGARD_RECETTE =
-  "Vous avez saisi ou modifié cette recette : un autre compte habilité doit la valider.";
+  "Vous avez saisi ou modifié cette recette\u00A0: un autre compte habilité doit la valider.";
 export const ANNULATION_REFUSEE = "Seule une recette validée et non annulée peut être annulée.";
+export const RECETTE_MODIFIEE =
+  "Cette recette a été modifiée entre-temps\u00A0: rechargez la page et vérifiez-la avant de la valider.";
 
 const ACTION_MODIFICATION = "MODIFICATION_RECETTE";
 
@@ -72,6 +75,49 @@ async function relire(tx: Tx, recetteId: string) {
   });
   if (!recette) throw new ErreurMetier(RECETTE_INTROUVABLE, "recetteId");
   return recette;
+}
+
+/** Le justificatif compte par sa dernière version et sa mise à la corbeille. */
+const CHAMPS_EMPREINTE_DOCUMENT = {
+  supprimeLe: true,
+  versions: { select: { numero: true }, orderBy: { numero: "desc" }, take: 1 },
+} as const;
+
+function empreinteRecette(r: {
+  updatedAt: Date;
+  categorieId: string;
+  libelle: string;
+  montantFcfa: number;
+  date: string;
+  documentId: string | null;
+  depenseRembourseeId: string | null;
+  valideeParId: string | null;
+  annuleeLe: Date | null;
+  document: { supprimeLe: Date | null; versions: { numero: number }[] } | null;
+}): string {
+  return calculerEmpreinte([
+    r.updatedAt,
+    r.categorieId,
+    r.libelle,
+    r.montantFcfa,
+    r.date,
+    r.documentId,
+    r.depenseRembourseeId,
+    r.valideeParId,
+    r.annuleeLe,
+    r.document?.supprimeLe ?? null,
+    r.document?.versions[0]?.numero ?? null,
+  ]);
+}
+
+/** Dans la transaction d'écriture. Sans empreinte fournie, aucun contrôle. */
+async function exigerInchangee(tx: Tx, recetteId: string, lue?: string) {
+  if (lue === undefined) return;
+  const recette = await tx.recetteManuelle.findUniqueOrThrow({
+    where: { id: recetteId },
+    include: { document: { select: CHAMPS_EMPREINTE_DOCUMENT } },
+  });
+  if (empreinteRecette(recette) !== lue) throw new ErreurMetier(RECETTE_MODIFIEE);
 }
 
 async function verifierCategorie(tx: Tx, categorieId: string) {
@@ -201,11 +247,14 @@ export async function supprimer(
 export async function valider(
   profil: ProfilSponsoring,
   recetteId: string,
+  empreinte?: string,
 ): Promise<{ id: string }> {
   return db.$transaction(async (tx) => {
     const acteur = await relireProfil(tx, profil);
     exiger(peutSaisirRecette(acteur));
     const recette = await relire(tx, recetteId);
+    // Avant l'état : une seconde validation simultanée doit lire « modifiée entre-temps ».
+    await exigerInchangee(tx, recetteId, empreinte);
     exiger(recette.valideeParId === null && recette.annuleeLe === null, RECETTE_VERROUILLEE);
     exiger(peutValiderRecette(acteur, recette), DOUBLE_REGARD_RECETTE);
     // `modifieeParId` ne garde que le dernier modificateur : le journal garde les autres.
@@ -270,6 +319,8 @@ export interface VueRecette {
   aJustificatif: boolean;
   /** `null` si le compte ne voit pas le document. */
   documentId: string | null;
+  /** À rendre à `validerRecette` : état lu à l'écran. */
+  empreinte?: string;
   droits: { modifier: boolean; supprimer: boolean; valider: boolean; annuler: boolean };
 }
 
@@ -301,7 +352,7 @@ export async function lister(
         valideePar: COMPTE,
         annuleePar: COMPTE,
         depenseRemboursee: { select: { id: true, libelle: true } },
-        document: { select: CHAMPS_DROITS_DOCUMENT },
+        document: { select: { ...CHAMPS_DROITS_DOCUMENT, ...CHAMPS_EMPREINTE_DOCUMENT } },
       },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "asc" }],
       ...decalage(filtres),
@@ -332,6 +383,7 @@ export async function lister(
       depenseRemboursee: r.depenseRemboursee,
       aJustificatif: r.documentId !== null,
       documentId: r.document && peutVoirDocument(profil, r.document) ? r.documentId : null,
+      empreinte: empreinteRecette(r),
       droits: {
         modifier: peutModifierRecette(profil, r),
         supprimer: peutSupprimerRecette(profil, r),

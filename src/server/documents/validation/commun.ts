@@ -20,7 +20,7 @@ export const espaceSchema = z
 
 /** Simple libellé en base, jamais un chemin ; « / » est refusé car il prête à confusion. */
 export const nomDossierSchema = texte(1, 80).refine((nom) => !/[\p{Cc}/\\]/u.test(nom), {
-  error: "Le nom d'un dossier ne peut pas contenir « / » ni « \\ ».",
+  error: "Le nom d’un dossier ne peut pas contenir «\u00A0/\u00A0» ni «\u00A0\\\u00A0».",
 });
 
 export const noteVersionSchema = texte(1, 500);

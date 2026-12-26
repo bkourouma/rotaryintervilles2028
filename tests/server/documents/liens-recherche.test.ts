@@ -186,7 +186,7 @@ describe("liens", () => {
       data: "annuleeLe" in champs ? champs : { ...champs, valideeParId: admin.id },
     });
 
-    const message = `Cette dépense est ${etat} : ses documents liés ne peuvent plus être modifiés.`;
+    const message = `Cette dépense est ${etat}\u00A0: ses documents liés ne peuvent plus être modifiés.`;
     for (const action of [
       () => lierDocument({ ...lien, documentId: interne.id }),
       () => delierDocument({ ...lien, documentId: ouvert.id }),

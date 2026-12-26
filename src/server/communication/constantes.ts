@@ -19,7 +19,7 @@ export const CATEGORIES_MESSAGE = ["PRATIQUE", "INFORMATION"] as const;
 export type CategorieMessage = (typeof CATEGORIES_MESSAGE)[number];
 export const LIBELLES_CATEGORIE_MESSAGE: Record<CategorieMessage, string> = {
   PRATIQUE: "Message pratique",
-  INFORMATION: "Message d'information",
+  INFORMATION: "Message d’information",
 };
 
 export const TYPES_CIBLE = ["INSCRITS", "CLUBS", "COMITE"] as const;
@@ -41,7 +41,7 @@ export type StatutCampagne = (typeof STATUTS_CAMPAGNE)[number];
 export const LIBELLES_STATUT_CAMPAGNE: Record<StatutCampagne, string> = {
   BROUILLON: "Brouillon",
   PLANIFIEE: "Planifiée",
-  EN_COURS: "En cours d'envoi",
+  EN_COURS: "En cours d’envoi",
   TERMINEE: "Terminée",
   ANNULEE: "Annulée",
 };

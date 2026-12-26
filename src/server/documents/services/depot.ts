@@ -78,7 +78,7 @@ export async function deposerDocument(
         },
         select: { id: true, titre: true, commission: true },
       });
-      await consigner(tx, document, "DEPOT", actuel.id, `Version 1 ; visibilité ${visibilite}`);
+      await consigner(tx, document, "DEPOT", actuel.id, `Version 1\u00A0; visibilité ${visibilite}`);
       return { id: document.id, numero: 1 };
     }),
   );

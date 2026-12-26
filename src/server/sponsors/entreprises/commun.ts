@@ -13,9 +13,9 @@ export const MESSAGES_ENTREPRISE = {
   DEMANDE_INTROUVABLE: "Demande introuvable.",
   DEMANDE_DEJA_CONVERTIE: "Cette demande a déjà été convertie.",
   DOUBLON_CONVERSION:
-    "Une entreprise portant ce nom existe déjà : choisissez-la pour y rattacher la demande.",
+    "Une entreprise portant ce nom existe déjà\u00A0: choisissez-la pour y rattacher la demande.",
   NOM_INEXPLOITABLE:
-    "Le nom de l'organisation ne permet pas de créer une entreprise : créez-la puis rattachez la demande.",
+    "Le nom de l’organisation ne permet pas de créer une entreprise\u00A0: créez-la puis rattachez la demande.",
   COMPTE_INTROUVABLE: "Compte introuvable.",
   COMPTE_DESACTIVE: "Ce compte est désactivé.",
 } as const;

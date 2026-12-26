@@ -21,6 +21,6 @@ export const LIBELLES_VARIABLE_MESSAGE: Record<VariableMessage, string> = {
   montantDu: "Montant dû",
   statutPaiement: "Statut du paiement",
   club: "Club",
-  lienSuivi: "Lien de suivi de l'inscription",
+  lienSuivi: "Lien de suivi de l’inscription",
   lienDesabonnement: "Lien de désabonnement",
 };

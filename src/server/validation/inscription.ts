@@ -26,6 +26,8 @@ import {
 
 export const PARTICIPANTS_MIN_GROUPE = 2;
 export const PARTICIPANTS_MAX_GROUPE = 50;
+export const CLE_IDEMPOTENCE_INVALIDE =
+  "Cette demande n’est pas valide. Rechargez la page puis recommencez.";
 export const MESSAGE_FORMULE_ROTARACT =
   "La formule Rotaractien est réservée aux Rotaractiens.";
 
@@ -56,6 +58,16 @@ const champsParticipant = z.object(
     accordInformation: caseACocherSchema,
   },
   { error: erreurDeType() },
+);
+
+/**
+ * Clé d'idempotence : valeur aléatoire (UUID, p. ex.) tirée par le formulaire.
+ * Un second envoi avec la même clé ne crée rien. Vide vaut « absente ».
+ */
+export const cleIdempotenceSchema = facultatif(
+  z
+    .string({ error: CLE_IDEMPOTENCE_INVALIDE })
+    .regex(/^[A-Za-z0-9_-]{16,64}$/, { error: CLE_IDEMPOTENCE_INVALIDE }),
 );
 
 export const participantSchema = champsParticipant.refine(
@@ -93,6 +105,7 @@ export const dossierSchema = z
           error: `Un groupe compte au plus ${PARTICIPANTS_MAX_GROUPE} participants.`,
           abort: true,
         }),
+      cleIdempotence: cleIdempotenceSchema,
     },
     { error: erreurDeType() },
   )

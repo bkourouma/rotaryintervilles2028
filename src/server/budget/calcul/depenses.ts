@@ -29,6 +29,11 @@ export interface DepenseDetaillee {
   rembourseFcfa: number;
   /** Payée puis annulée, et entièrement remboursée. */
   remboursee: boolean;
+  /**
+   * Situation par commission seulement, pour une dépense en attente : la prochaine
+   * approbation est la seconde, réservée à un administrateur.
+   */
+  administrateurRequis?: boolean;
 }
 
 export interface LigneDepenses extends SyntheseDepenses {

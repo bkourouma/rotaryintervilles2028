@@ -28,6 +28,8 @@ export const filtresActivitesSchema = z
     {
       commission: facultatif(commissionSchema),
       responsableId: facultatif(identifiantSchema),
+      /** Compte affecté à l'activité : responsable OU participant. */
+      participantId: facultatif(identifiantSchema),
       statut: facultatif(statutActiviteSchema),
       priorite: facultatif(prioriteSchema),
       /** Bornes incluses ; une activité sans échéance est alors écartée. */

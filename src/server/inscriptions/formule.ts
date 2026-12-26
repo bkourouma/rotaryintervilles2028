@@ -17,15 +17,15 @@ export const REFUS_CHANGEMENT: Record<
   string
 > = {
   PAIEMENT_A_VERIFIER:
-    "Un paiement est en cours de vérification : la formule ne peut plus être modifiée.",
-  PAYE: "Ce dossier est déjà payé : la formule ne peut plus être modifiée.",
-  ANNULE: "Ce dossier est annulé : la formule ne peut plus être modifiée.",
+    "Un paiement est en cours de vérification\u00A0: la formule ne peut plus être modifiée.",
+  PAYE: "Ce dossier est déjà payé\u00A0: la formule ne peut plus être modifiée.",
+  ANNULE: "Ce dossier est annulé\u00A0: la formule ne peut plus être modifiée.",
 };
 
 export const CLUB_SANS_FORMULE = "Une inscription de club ne comporte pas de formule.";
-export const PARTICIPANT_INTROUVABLE = "Ce participant n'appartient pas à ce dossier.";
+export const PARTICIPANT_INTROUVABLE = "Ce participant n’appartient pas à ce dossier.";
 export const DOSSIER_MODIFIE =
-  "Le dossier vient d'être modifié. Actualisez la page puis réessayez.";
+  "Le dossier vient d’être modifié. Actualisez la page puis réessayez.";
 
 export async function modifierFormule({
   reference,
@@ -88,7 +88,7 @@ export async function modifierFormule({
         acteur: "payeur",
         action: "CHANGEMENT_FORMULE",
         cible: dossier.reference,
-        details: `participant ${participant.id} : ${participant.formule} -> ${formule} ; total ${dossier.montantTotalFcfa} -> ${montantTotalFcfa} FCFA`,
+        details: `participant ${participant.id}\u00A0: ${participant.formule} -> ${formule}\u00A0; total ${dossier.montantTotalFcfa} -> ${montantTotalFcfa} FCFA`,
       },
       tx,
     );

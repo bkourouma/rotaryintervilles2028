@@ -249,6 +249,7 @@ nouvelle valeur).
 | `syntheseBudget` | aucune | `{ commissions: BudgetCommission[], global }` | tout compte |
 | `budgetCommission` | `commission` | `BudgetCommission` (synthèse, `lignes`, `droits`) | tout compte |
 | `listerDepenses` | `{ commission?, ligneId?, statut?, enAttente?, page?, parPage? }` | `Page<VueDepense>` | tout compte |
+| `compterDepensesAApprouver` | aucune (compte connecté) | `{ nombre }` : dépenses dont `droits.valider` est vrai | tout compte |
 | `detailDepense` | `depenseId` | `VueDepense` (avec `droits`) | tout compte ; « Dépense introuvable. » |
 | `creerLigneBudget` | `{ commission, libelle, montantPrevuFcfa (0 admis) }` | `{ id }` | `peutGererLigneBudget` ; `libelle` en double |
 | `modifierLigneBudget` | `{ ligneId, libelle?, montantPrevuFcfa? }` | `{ id }` | idem ; « Ligne de budget introuvable. » (`ligneId`) |
@@ -274,6 +275,9 @@ La suppression est réversible en base ; le fichier reste sur le disque.
 
 ### Notifications (`notifications.ts`), toujours celles du compte connecté
 
+Types et libellés : `TYPES_NOTIFICATION` dans `constantes.ts`. `RELANCE_SPONSOR` (« Relance de
+sponsor ») vient du module sponsors, sans lien vers un objet.
+
 | Action ou lecture | Entrée | Sortie |
 | --- | --- | --- |
 | `listerNotifications` | `{ page?, parPage?, nonLuesSeulement? }` | `{ notifications: NotificationLue[], total, nonLues, page, parPage }` (pas un `Page<T>`) |
@@ -291,10 +295,13 @@ La suppression est réversible en base ; le fichier reste sur le disque.
 | `lireTableauCommission` | `commission` | `{ commission, nom, colonnes, droits: { creer } }` | voir la commission |
 | `lireCalendrier` | `{ du, au }` (`au` non antérieur) | `{ du, au, activites, jalons, reunions }` | visibles seulement |
 | `lireTableauDeBord` | aucune | `{ compteARebours, global, poles, activitesEnRetard, activitesBloquees, prochainsJalons }` | tout compte : nombres pour tout, titres du visible seul |
-| `rechercherActivites` | `{ commission?, responsableId?, statut?, priorite?, echeanceDu?, echeanceAu?, enRetard?, etiquette?, texte?, page?, parPage? }` | `Page<ResumeActivite>` | visibles seulement |
+| `rechercherActivites` | `{ commission?, responsableId?, participantId?, statut?, priorite?, echeanceDu?, echeanceAu?, enRetard?, etiquette?, texte?, page?, parPage? }` | `Page<ResumeActivite>` | visibles seulement |
+| `listerActivitesVisibles` | mêmes filtres ; `page` et `parPage` ignorés | `{ activites: ResumeActivite[], total, plafondAtteint }` : 5000 au plus, `plafondAtteint` si la liste est tronquée | visibles seulement |
 | `lireActivite` | `activiteId` | `DetailActivite` à plat (sous-tâches, jalon, pièces, historique, `droits`) | voir l'activité ; « Activité introuvable. » |
 | `lireJalons` | aucune | `{ jalons: JalonListe[] }` (avec `droits`, `nombreActivites`) | tout compte |
 | `listerComptesAffectables` | `commission` | `{ comptes: [{ id, nom }] }` (actifs, `peutEtreAffecte`) | `peutCreerActivite` dans la commission |
+
+`participantId` retient les activités dont ce compte est responsable **ou** participant.
 
 Formes détaillées : `lectures/*.ts`. `lireCalendrier`, `lireTableauDeBord` et `lireJalons`
 créent les jalons manquants de la feuille de route (seule écriture faite par une lecture).
@@ -371,6 +378,9 @@ doublon) et écoule plus vite la file (100 courriels tentés au plus par appel).
 401 : secret absent, trop court ou faux. 500 : traitement interrompu. Un échec d'envoi est
 retenté (5 tentatives au plus) ; 3 échecs d'affilée arrêtent l'appel ; `bloques` compte les
 envois sans issue connue depuis plus d'une heure, à vérifier à la main.
+
+`POST /api/planificateur` enchaîne ces rappels avec les relances sponsors et la file de la
+communication : voir « Exploitation » dans `../README.md`.
 
 ## Variables d'environnement (`.env.example`)
 

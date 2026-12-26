@@ -63,7 +63,9 @@ communication ne la donne pas.
 - Sans `modeleId`, `canal`, `categorie` et `corps` sont obligatoires. Un e-mail exige `objet`
   (200 caractères) ; corps : 4 000. `modeWhatsApp` : `LIEN` (défaut) ou `API`.
 - `motif` d'annulation : 300 caractères. `motif` de rétablissement : obligatoire, de 3 à 300
-  caractères, sans adresse ni numéro (il est conservé dans le journal).
+  caractères, sans adresse ni numéro (il est conservé dans le journal). Sont aussi refusées les
+  adresses déguisées (« [at] », « (.) », « arobase … point … ») et toute suite de 8 chiffres ou
+  plus, les dates entières exceptées (voir plus bas).
 - Essai : à soi-même (adresse de connexion, ou numéro WhatsApp puis téléphone de son profil),
   avec des valeurs d'exemple ; 5 par compte et par 10 minutes.
 - `inclureIssuesInconnues` renvoie aussi des messages peut-être déjà partis : demander
@@ -284,3 +286,20 @@ après correction.
   adresses, elle le reçoit deux fois.
 - Une réponse « STOP » envoyée sur WhatsApp n'est pas interprétée par le site : la traiter à la
   main, avec « désabonner un contact ».
+- Le filtre du motif de rétablissement n'est qu'un garde-fou. Il laisse passer les chiffres
+  écrits en mots ou coupés par des lettres, les autres lettres prises pour des chiffres (« l »,
+  « I »), les adresses autrement déguisées (« eve-at-example-dot-test », lettres espacées,
+  « chez »), un domaine seul et un nom ou un identifiant de messagerie.
+- Il admet les dates entières « JJ/MM/AAAA », « JJ-MM-AAAA » et « JJ.MM.AAAA » (années 19xx et
+  20xx), seules ou voisines. Un numéro écrit exactement sous cette forme passe donc aussi.
+- Les chiffres que ne séparent que des espaces, des signes (dont « & », « # », « * », « _ »,
+  « | ») ou des émojis (touches « 0️⃣ » comprises) forment une seule suite.
+- Après une date, un nombre de 1 ou 2 chiffres est tenu pour isolé s'il est précédé d'une
+  virgule ou d'un point-virgule et suivi d'une espace puis d'un mot : « le 12/03/2026,
+  2 messages » passe, « 12/03/2026, 11 » non.
+- Il refuse à tort : une date autrement écrite (« 1/3/2026 », « 2026-03-12 ») quand elle atteint
+  8 chiffres, une date suivie d'un autre nombre non isolé au sens ci-dessus (une heure, par exemple :
+  « 12/03/2026 14 »),
+  deux années qui se suivent (« 2026 2027 »), un montant ou une référence de 8 chiffres ou plus,
+  et une phrase où « at », « arobase » ou « @ » précède un mot puis « point », « dot » ou un point
+  et un autre mot.

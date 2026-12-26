@@ -31,7 +31,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const RACINE = resolve(__dirname, "../../..");
 const DOSSIERS_ACTIONS = ["src/server/projet/actions", "src/server/documents/actions"];
-const DOSSIERS_ROUTES = ["src/app/api/projet", "src/app/api/documents"];
+const DOSSIERS_ROUTES = [
+  "src/app/api/projet",
+  "src/app/api/documents",
+  "src/app/api/planificateur",
+];
 const METHODES = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
 const REFUS = { ok: false, erreurs: { _global: ["Accès refusé."] } };
 

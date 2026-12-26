@@ -55,6 +55,18 @@ export async function rechercherActivites(
   );
 }
 
+/**
+ * Mêmes droits et filtres que `rechercherActivites`, sans pagination (`page` et `parPage`
+ * sont ignorés). `plafondAtteint` : plus de 5000 activités, la liste est tronquée.
+ */
+export async function listerActivitesVisibles(
+  filtres?: unknown,
+): Promise<Resultat<activites.ActivitesVisibles>> {
+  return lectureProjet(schemas.filtresActivitesSchema, filtres ?? {}, (lus, profil) =>
+    activites.activitesVisibles(profil, lus),
+  );
+}
+
 export async function lireActivite(activiteId: unknown): Promise<Resultat<DetailActivite>> {
   return lectureProjet(
     identifiantSchema,

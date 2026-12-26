@@ -16,11 +16,12 @@ import { aujourdhui } from "@/server/projet/dates";
 import { FORMATS_INTERET } from "@/server/validation/constantes";
 
 import { MOYENS_VERSEMENT, NATURES_ENGAGEMENT } from "../constantes";
+import { empreinteSchema } from "../empreinte";
 
 export const LIBELLE_AUTRE_OBLIGATOIRE = "Précisez le format de partenariat.";
 export const MONTANT_PROMIS_OBLIGATOIRE = "Indiquez le montant promis.";
-export const DESCRIPTION_OBLIGATOIRE = "Décrivez l'apport en nature.";
-export const VALEUR_OBLIGATOIRE = "Indiquez la valeur estimée de l'apport.";
+export const DESCRIPTION_OBLIGATOIRE = "Décrivez l’apport en nature.";
+export const VALEUR_OBLIGATOIRE = "Indiquez la valeur estimée de l’apport.";
 export const RECEPTION_FUTURE = "La date de réception ne peut pas être dans le futur.";
 
 /**
@@ -93,7 +94,13 @@ export const receptionSchema = z.object(
   { error: erreurDeType() },
 );
 
+/** `empreinte` : celle du versement lu à l'écran (`VersementLu.empreinte`). */
+export const validationVersementSchema = z.object(
+  { versementId: identifiantSchema, empreinte: empreinteSchema },
+  { error: erreurDeType() },
+);
+
 export const annulationVersementSchema = z.object(
-  { id: identifiantSchema, motif: texte(3, 500) },
+  { id: identifiantSchema, motif: texte(3, 500), empreinte: empreinteSchema },
   { error: erreurDeType() },
 );

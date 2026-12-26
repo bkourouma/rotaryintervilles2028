@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/sponsors/rappels/route";
 import { db } from "@/server/db";
-import { ajouterJours, aujourdhui } from "@/server/projet/dates";
+import { ajouterJours, aujourdhui, formaterJour } from "@/server/projet/dates";
 import * as actions from "@/server/sponsors/actions/echanges";
 import { emettreRelances } from "@/server/sponsors/echanges/relances";
 
@@ -112,11 +112,15 @@ describe("relances", () => {
     expect(recues).toMatchObject([
       {
         compteId: porteur.id,
-        type: "ECHEANCE_PROCHE",
+        type: "RELANCE_SPONSOR",
         cle: `RELANCE_SPONSOR:${id}:${dans(0)}`,
       },
     ]);
-    expect(recues[0].texte).not.toContain("Société Fictive");
+    // Ni nom d'entreprise ni montant : la date est le seul nombre du texte.
+    expect(recues[0].texte).not.toContain(societe.raisonSociale);
+    expect(recues[0].texte).toBe(
+      `Une relance de sponsoring est à faire depuis le ${formaterJour(dans(0))}.`,
+    );
   });
 
   it("attend la date, puis n'annonce qu'une fois, même après lecture", async () => {

@@ -22,6 +22,7 @@ import { filtresDossiersSchema, paginationSchema } from "@/server/admin/schemas"
 import { db } from "@/server/db";
 import { AccesRefuseError } from "@/server/erreurs";
 import { ERREUR_INATTENDUE } from "@/server/inscriptions/executer";
+import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
 import { erreursZod } from "@/server/types";
 
 const ACTEUR = "comite-fictif";
@@ -248,7 +249,7 @@ describe("listes et détails", () => {
       const lu = schema.safeParse(valeur);
       return lu.success ? {} : erreursZod(lu.error);
     };
-    const invalide = { _global: ["La valeur saisie n'est pas valide."] };
+    const invalide = { _global: ["La valeur saisie n’est pas valide."] };
     for (const valeur of ["texte", 42, [], true]) {
       expect(lire(filtresDossiersSchema, valeur)).toEqual(invalide);
       expect(lire(paginationSchema, valeur)).toEqual(invalide);
@@ -297,7 +298,39 @@ describe("listes et détails", () => {
       elements: [{ id: "paiement-a-verifier", cible: { genre: "CLUB", reference: "CLB-CCCCCCCC" } }],
     });
     expect(await actions.listerMessagesContact()).toMatchObject({ total: 1 });
+    await connecterCompte({ role: "ADMINISTRATEUR" });
     expect(await actions.listerDemandesPartenariat()).toMatchObject({ total: 1 });
+  });
+
+  /** La session désigne un compte relu en base, avec ces droits. */
+  async function connecterCompte(champs: {
+    role?: "ADMINISTRATEUR";
+    sponsoring?: boolean;
+    tresorerie?: boolean;
+  }) {
+    const { id } = await compteComite();
+    await db.compteComite.update({ where: { id }, data: champs });
+    garde.requireAdmin.mockResolvedValue({ acteur: id, role: champs.role ?? "MEMBRE" });
+  }
+
+  it.each([
+    ["un administrateur", { role: "ADMINISTRATEUR" }, true],
+    ["un habilité sponsoring", { sponsoring: true }, true],
+    ["un membre simple", {}, false],
+    ["la trésorerie", { tresorerie: true }, false],
+  ] as const)("demandes de partenariat : %s", async (_, champs, admis) => {
+    await connecterCompte(champs);
+    const resultat = await actions.listerDemandesPartenariat();
+    if (admis) expect(resultat).toMatchObject({ ok: true, total: 1 });
+    else expect(resultat).toEqual({ ok: false, erreurs: { _global: [DROITS_INSUFFISANTS] } });
+  });
+
+  it("demandes de partenariat : sans session, refus inchangé", async () => {
+    garde.requireAdmin.mockRejectedValue(new AccesRefuseError());
+    await expect(actions.listerDemandesPartenariat()).resolves.toEqual({
+      ok: false,
+      erreurs: { _global: ["Accès refusé."] },
+    });
   });
 
   it("calcule les statistiques", async () => {

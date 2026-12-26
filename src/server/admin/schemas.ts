@@ -11,7 +11,7 @@ import {
 export const PAR_PAGE_DEFAUT = 25;
 export const PAR_PAGE_MAX = 100;
 
-const PAGE_INVALIDE = "Ce numéro de page n'est pas valide.";
+const PAGE_INVALIDE = "Ce numéro de page n’est pas valide.";
 const TAILLE_INVALIDE = `Le nombre de lignes par page va de 1 à ${PAR_PAGE_MAX}.`;
 
 const champsPagination = {
@@ -59,7 +59,7 @@ export type FiltresClubs = z.output<typeof filtresClubsSchema>;
 
 export const referenceAdminSchema = referenceSchema;
 
-const IDENTIFIANT_INVALIDE = "Cet identifiant n'est pas valide.";
+const IDENTIFIANT_INVALIDE = "Cet identifiant n’est pas valide.";
 export const identifiantSchema = z
   .string({ error: erreurDeType(IDENTIFIANT_INVALIDE) })
   .regex(/^[A-Za-z0-9_-]{1,64}$/, { error: IDENTIFIANT_INVALIDE });
