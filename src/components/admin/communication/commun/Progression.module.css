@@ -1,0 +1,18 @@
+.progression {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.piste {
+  display: block;
+  block-size: 0.875rem;
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  overflow: hidden;
+}
+
+.piste > span {
+  display: block;
+  block-size: 100%;
+  background: var(--terre);
+}

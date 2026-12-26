@@ -1,0 +1,226 @@
+/* Parcours « Nouveau message ». Mobile d’abord ; une seule colonne à toutes les largeurs. */
+.parcours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  max-width: 44rem;
+  overflow-wrap: anywhere;
+}
+
+.formulaire,
+.champs,
+.resultat,
+.verification,
+.pile,
+.cible,
+.essai,
+.audience {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  min-width: 0;
+}
+.formulaire,
+.champs {
+  gap: var(--espace-5);
+}
+.formulaire > :not(button),
+.champs > :not(button) {
+  width: 100%;
+}
+.pile,
+.resultat,
+.essai,
+.audience,
+.cible {
+  gap: var(--espace-3);
+}
+.verification {
+  gap: var(--espace-6);
+}
+.parcours p,
+.parcours li {
+  max-width: 65ch;
+  line-height: 1.35;
+}
+/* Un libellé long passe à la ligne au lieu de déborder à 320 px. */
+.parcours :is(.formulaire, .cible, .pile) button[type="submit"] {
+  padding-block: 0.375rem;
+  line-height: 1.1;
+  text-align: left;
+  white-space: normal;
+}
+
+/* Champs propres à un choix. Sans `:has()`, tout reste visible : le serveur ne lit que les
+   filtres de la cible choisie. */
+.formulaire:not(:has([name="canal"][value="EMAIL"]:checked)) [data-si="EMAIL"],
+.formulaire:not(:has([name="canal"][value="WHATSAPP"]:checked)) [data-si="WHATSAPP"],
+.formulaire:not(:has([name="categorie"][value="PRATIQUE"]:checked)) [data-si="PRATIQUE"],
+.formulaire:not(:has([name="type"][value="INSCRITS"]:is(:checked, [type="hidden"])))
+  [data-si="INSCRITS"],
+.formulaire:not(:has([name="type"][value="CLUBS"]:is(:checked, [type="hidden"])))
+  [data-si="CLUBS"],
+.formulaire:not(:has([name="type"][value="COMITE"]:is(:checked, [type="hidden"])))
+  [data-si="COMITE"],
+.formulaire:not(
+    :has([name="comite-selection"][value="COMMISSION"]:is(:checked, [type="hidden"]))
+  )
+  [data-si="COMMISSION"],
+.formulaire:not(:has([name="comite-selection"][value="ROLE"]:is(:checked, [type="hidden"])))
+  [data-si="ROLE"] {
+  display: none;
+}
+
+/* Rappel permanent de l’étape « Message » : à qui, et sous quelle catégorie. */
+.rappel {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-3) var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+
+.avis,
+.resultat {
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+ul.avis {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  list-style: none;
+}
+
+/* Seul aplat fort de la vérification : à qui le message part. */
+.cible {
+  justify-self: stretch;
+  padding: var(--espace-4);
+  border-radius: var(--rayon-ligne);
+  background: var(--terre);
+}
+.nombre {
+  font-size: var(--texte-l);
+}
+.nombre strong {
+  font-size: 1.75rem;
+  font-weight: inherit;
+  line-height: 1;
+}
+.ecarts,
+.noms {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.noms {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+.depliant {
+  width: 100%;
+  min-width: 0;
+}
+.depliant > summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--cible);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.depliant > .champs {
+  padding-top: var(--espace-3);
+}
+
+.variables {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.variables > legend {
+  padding: 0;
+}
+.variables > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin-top: var(--espace-2);
+}
+.parcours .variables .variable {
+  min-height: var(--cible);
+  padding: 0.375rem var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.variable:active {
+  background: var(--jaune);
+}
+.variable:disabled {
+  border-style: dashed;
+  cursor: progress;
+}
+@media (hover: hover) {
+  .parcours .variables .variable:hover:enabled {
+    background: var(--jaune);
+  }
+}
+
+.rendu {
+  width: 100%;
+  margin: 0;
+}
+.rendu > figcaption {
+  margin-bottom: var(--espace-2);
+}
+.rendu > div {
+  padding: var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.objet {
+  padding-bottom: var(--espace-3);
+  font-size: var(--texte-l);
+}
+.texte {
+  white-space: pre-wrap;
+}
+
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+}
+.pile a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+/* Le titre reçoit le focus par script, pour situer la lecture : sans contour de commande. */
+.parcours :is(h2, h3, div)[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (min-width: 48rem) {
+  .cible,
+  .resultat {
+    padding: var(--espace-5);
+  }
+}
+
+/* Sans annonce, l’ancre ne prend aucune place. */
+.annonce:empty {
+  display: none;
+}
+.annonce {
+  scroll-margin-block: var(--espace-5);
+}

@@ -1,0 +1,105 @@
+.ecran {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  max-width: 40rem;
+}
+
+/* La personne du moment : seul bloc cerné de l’écran. */
+.personne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.identite {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Commandes sur toute la largeur : elles tombent sous le pouce, des deux mains. */
+.commandes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+}
+.ouvrir,
+.commandes .marquer summary,
+.commandes .marquer [type="submit"] {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: var(--texte-l);
+  line-height: 1.1;
+  white-space: normal;
+}
+/* Le temps de relire la page, après un retour : le lien n’a plus d’adresse. */
+.ouvrir[aria-disabled] {
+  cursor: progress;
+  opacity: 0.6;
+}
+/* En rangée : le panneau de `ConfirmationAction` y prend la ligne du dessous. */
+.marquer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+.marquer > form {
+  width: 100%;
+}
+
+.suite {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-2);
+  padding-top: var(--espace-4);
+  border-top: 0.125rem solid var(--encre);
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--cible);
+}
+
+.file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+}
+.lignes > li + li {
+  border-top: 0.125rem solid var(--encre);
+}
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espace-4);
+  min-height: 3.25rem;
+  padding: var(--espace-2) var(--espace-3);
+  text-decoration: none;
+}
+/* Anneau dans la ligne : au dehors, les voisines le coupent. */
+.ligne:focus-visible {
+  outline-offset: calc(var(--trait) * -1);
+}
+.ligne[aria-current] {
+  border-radius: var(--rayon-ligne);
+  background: var(--lilas);
+}
+.nom {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+}
+
+@media (min-width: 48rem) {
+  .personne {
+    padding: var(--espace-5);
+  }
+}
