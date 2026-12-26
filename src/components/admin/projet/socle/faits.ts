@@ -1,13 +1,11 @@
-// Textes des réussites de la gestion de projet. Liste fermée, sur le modèle de `../../faits` :
-// toute nouvelle écriture d’un écran ajoute son entrée ici. La preuve est dans `temoin.ts`.
-import type { Fait } from "../../faits";
-
-export type { Fait };
+// Textes des réussites de la gestion de projet. Registre fermé (voir `../../faits`) : toute
+// nouvelle écriture d’un écran ajoute son entrée ici.
+import { declarerFaits, type Fait } from "../../faits";
 
 const succes = (titre: string, detail: string): Fait => ({ type: "succes", titre, detail });
 const info = (titre: string, detail: string): Fait => ({ type: "information", titre, detail });
 
-const DEFINITIONS = {
+export const FAITS_PROJET = declarerFaits("projet", {
   "activite-creee": succes("Activité créée", "Elle est enregistrée dans sa commission."),
   "activite-modifiee": succes("Activité modifiée", "Les changements sont inscrits à l’historique."),
   "activite-statut-change": succes("Statut changé", "Le changement est inscrit à l’historique."),
@@ -65,7 +63,4 @@ const DEFINITIONS = {
     "Préférences enregistrées",
     "Elles valent pour les prochains rappels.",
   ),
-} as const satisfies Record<string, Fait>;
-
-export type CodeFaitProjet = keyof typeof DEFINITIONS;
-export const FAITS_PROJET: Readonly<Record<CodeFaitProjet, Fait>> = DEFINITIONS;
+});

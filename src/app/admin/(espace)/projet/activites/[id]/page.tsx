@@ -11,10 +11,11 @@ import {
 } from "@/components/admin/garde";
 import { Avancement } from "@/components/admin/projet/fiche/Avancement";
 import { Commentaires } from "@/components/admin/projet/fiche/Commentaires";
+import { DocumentsLies } from "@/components/admin/projet/fiche/DocumentsLies";
 import styles from "@/components/admin/projet/fiche/Fiche.module.css";
 import { Historique } from "@/components/admin/projet/fiche/Historique";
 import { SousTaches } from "@/components/admin/projet/fiche/SousTaches";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { lienActivite } from "@/components/admin/projet/socle/CarteActivite";
 import { ChangerStatut } from "@/components/admin/projet/socle/ChangerStatut";
 import { profilDeLaPage } from "@/components/admin/projet/socle/droits";
@@ -95,7 +96,7 @@ export default async function PageActivite({
         description={activite.nomCommission}
         parent={ACTIVITES}
       />
-      <BandeauProjet />
+      <BandeauResultat />
 
       <div className={styles.resume}>
         <div className={styles.marques}>
@@ -299,20 +300,7 @@ export default async function PageActivite({
               <Titre niveau={2} taille="s" id="titre-documents">
                 Documents liés
               </Titre>
-              <ul className={styles.liste}>
-                {documents.map((document) => (
-                  <li key={document.id}>
-                    <Link
-                      href={`/admin/documents/${encodeURIComponent(document.id)}`}
-                      prefetch={false}
-                      className={styles.lien}
-                    >
-                      {document.titre}
-                    </Link>
-                    <p className={styles.trace}>{document.espace.nom}</p>
-                  </li>
-                ))}
-              </ul>
+              <DocumentsLies documents={documents} />
             </section>
           ) : null}
 

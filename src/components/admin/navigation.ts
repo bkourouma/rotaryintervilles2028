@@ -15,14 +15,19 @@ export const GROUPES = [
 
 export type CleGroupe = (typeof GROUPES)[number]["cle"];
 
-/** Nombres que la coque sait afficher en pastille (voir `Coque`). */
-export type CleCompteur = "aVerifier";
+/** Nombres que la coque sait afficher en pastille (voir `Coque` et `pastilles.ts`). */
+export type CleCompteur = "aVerifier" | "nonLues" | "aApprouver";
+
+/** `null` : rien à montrer (lecture refusée, en échec, ou sans objet pour ce compte). */
+export type NombresMenu = Record<CleCompteur, number | null>;
 
 export interface LienComite {
   href: string;
   libelle: string;
   /** Pastille : le nombre à traiter. */
   compteur?: CleCompteur;
+  /** Entrées permises placées sous celle-ci : elles lui prennent le surlignage. */
+  couvertes?: string[];
   /** Onglet de la barre basse du téléphone, avec ce dessin. Trois au plus. */
   pictogramme?: "tableau" | "paiements" | "dossiers";
 }
@@ -36,6 +41,7 @@ export interface EntreeMenu extends LienComite {
 
 export const ENTREES: readonly EntreeMenu[] = [
   { href: ACCUEIL_COMITE, libelle: "Tableau de bord", pictogramme: "tableau" },
+  { href: "/admin/notifications", libelle: "Notifications", compteur: "nonLues" },
   {
     href: "/admin/paiements",
     libelle: "Paiements",
@@ -54,7 +60,12 @@ export const ENTREES: readonly EntreeMenu[] = [
   { href: "/admin/projet/commissions", libelle: "Commissions", groupe: "organisation" },
   { href: "/admin/documents", libelle: "Documents", groupe: "organisation" },
   { href: "/admin/finances", libelle: "Budget", groupe: "finances" },
-  { href: "/admin/finances/depenses", libelle: "Dépenses", groupe: "finances" },
+  {
+    href: "/admin/finances/depenses",
+    libelle: "Dépenses",
+    groupe: "finances",
+    compteur: "aApprouver",
+  },
   { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
   { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
 ];
@@ -78,19 +89,19 @@ export interface NavigationComite {
   groupesPlus: GroupeMenu[];
 }
 
-function grouper(entrees: readonly EntreeMenu[]): GroupeMenu[] {
+function grouper(liens: readonly (LienComite & Pick<EntreeMenu, "groupe">)[]): GroupeMenu[] {
   return [{ cle: "tete" as const, titre: null }, ...GROUPES]
     .map(({ cle, titre }) => ({
       cle,
       titre,
-      liens: entrees.filter((entree) => (entree.groupe ?? "tete") === cle).map(versLien),
+      liens: liens.filter((lien) => (lien.groupe ?? "tete") === cle).map(sansGroupe),
     }))
-    .filter(({ liens }) => liens.length > 0);
+    .filter((groupe) => groupe.liens.length > 0);
 }
 
 // Ni le droit ni le groupe ne partent avec le lien.
-function versLien({ href, libelle, compteur, pictogramme }: EntreeMenu): LienComite {
-  return { href, libelle, compteur, pictogramme };
+function sansGroupe({ href, libelle, compteur, pictogramme, couvertes }: LienComite): LienComite {
+  return { href, libelle, compteur, pictogramme, couvertes };
 }
 
 export function navigationPour(
@@ -98,11 +109,20 @@ export function navigationPour(
   entrees: readonly EntreeMenu[] = ENTREES,
 ): NavigationComite {
   const permises = entrees.filter((entree) => !entree.role || entree.role === role);
-  const secondaires = permises.filter((entree) => !entree.pictogramme);
+  const adresses = [...permises.map(({ href }) => href), MON_COMPTE];
+  const liens = permises.map((entree) => {
+    // L’accueil n’est courant que sur sa propre page : rien à lui retirer.
+    const couvertes =
+      entree.href === ACCUEIL_COMITE
+        ? []
+        : adresses.filter((href) => href.startsWith(`${entree.href}/`));
+    return couvertes.length > 0 ? { ...entree, couvertes } : entree;
+  });
+  const secondaires = liens.filter((lien) => !lien.pictogramme);
   return {
-    principaux: permises.filter((entree) => entree.pictogramme).map(versLien),
-    secondaires: secondaires.map(versLien),
-    groupes: grouper(permises),
+    principaux: liens.filter((lien) => lien.pictogramme).map(sansGroupe),
+    secondaires: secondaires.map(sansGroupe),
+    groupes: grouper(liens),
     groupesPlus: grouper(secondaires),
   };
 }

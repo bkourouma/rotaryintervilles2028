@@ -281,7 +281,7 @@ function Ligne({
               couleur="corail"
               icone="croix"
             >
-              <p>« {libelle} » sera supprimée de la liste. Elle restera citée dans l’historique.</p>
+              <p>«&nbsp;{libelle}&nbsp;» sera supprimée de la liste. Elle restera citée dans l’historique.</p>
             </ConfirmationAction>
           </div>
         </details>

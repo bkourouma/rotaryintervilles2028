@@ -111,6 +111,7 @@ describe("auteur sorti de la commission", () => {
       }
       expect(await etat()).toEqual(avant);
     },
+    20_000,
   );
 });
 

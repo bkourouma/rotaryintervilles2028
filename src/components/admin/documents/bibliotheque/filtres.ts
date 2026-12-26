@@ -1,16 +1,31 @@
 // Filtres de la bibliothèque, lus dans l’adresse, et traitements faits côté écran.
 // Module pur : ni texte cherché ni nom dans l’adresse.
-import { identifiantSchema, dateSchema } from "@/server/projet/validation/commun";
+import {
+  identifiantSchema,
+  dateSchema,
+} from "@/server/projet/validation/commun";
 import { IDS_COMMISSION } from "@/server/projet/referentiel";
-import { TYPES_FICHIER, type ExtensionFichier } from "@/server/projet/stockage/types";
+import {
+  TYPES_FICHIER,
+  type ExtensionFichier,
+} from "@/server/projet/stockage/types";
 import {
   ESPACE_COMMUN,
   VISIBILITES_DOCUMENT,
   type VisibiliteDocument,
 } from "@/server/documents/constantes";
-import { TRIS_DOCUMENT, type TriDocument } from "@/server/documents/validation/lectures";
+import {
+  TRIS_DOCUMENT,
+  type TriDocument,
+} from "@/server/documents/validation/lectures";
 
-import { construireLien, lireChoix, lirePage, lireTexte, type ParametresUrl } from "../../url";
+import {
+  construireLien,
+  lireChoix,
+  lirePage,
+  lireTexte,
+  type ParametresUrl,
+} from "../../url";
 
 export const CHEMIN_BIBLIOTHEQUE = "/admin/documents";
 export const PAR_PAGE = 20;
@@ -19,9 +34,12 @@ export const ESPACES: readonly string[] = [ESPACE_COMMUN, ...IDS_COMMISSION];
 const EXTENSIONS = Object.keys(TYPES_FICHIER) as ExtensionFichier[];
 
 /** Une ligne par libellé : « jpeg » double « jpg », même type enregistré. */
-export const OPTIONS_TYPE = EXTENSIONS.filter((extension) => extension !== "jpeg").map(
-  (extension) => ({ valeur: extension, libelle: TYPES_FICHIER[extension].libelle }),
-);
+export const OPTIONS_TYPE = EXTENSIONS.filter(
+  (extension) => extension !== "jpeg",
+).map((extension) => ({
+  valeur: extension,
+  libelle: TYPES_FICHIER[extension].libelle,
+}));
 
 export interface Filtres {
   espace?: string;
@@ -64,14 +82,25 @@ export function filtresConserves(filtres: Filtres): Record<string, string> {
   );
 }
 
-export function lienBibliotheque(conserves: Record<string, string> = {}, page = 1): string {
+export function lienBibliotheque(
+  conserves: Record<string, string> = {},
+  page = 1,
+): string {
   return construireLien(CHEMIN_BIBLIOTHEQUE, { ...conserves, page });
 }
 
 /** Critères de `rechercherDocuments` ; la visibilité, inconnue du moteur, se filtre ensuite. */
 export function criteresMoteur(filtres: Filtres, texte: string) {
   const { espace, type, auteur, du, au, tri } = filtres;
-  return { texte: texte || undefined, espace, type, auteurId: auteur, du, au, tri };
+  return {
+    texte: texte || undefined,
+    espace,
+    type,
+    auteurId: auteur,
+    du,
+    au,
+    tri,
+  };
 }
 
 /** Toutes les pages d’une lecture paginée. */
@@ -94,7 +123,11 @@ export function filtrerVisibilite<T extends { visibilite: VisibiliteDocument }>(
 }
 
 /** Page d’une liste déjà lue ; une page trop grande mène à la dernière. */
-export function paginerEnMemoire<T>(elements: readonly T[], page: number, parPage = PAR_PAGE) {
+export function paginerEnMemoire<T>(
+  elements: readonly T[],
+  page: number,
+  parPage = PAR_PAGE,
+) {
   const pages = Math.ceil(elements.length / parPage);
   const rang = Math.min(page, Math.max(pages, 1));
   return {
@@ -106,7 +139,9 @@ export function paginerEnMemoire<T>(elements: readonly T[], page: number, parPag
 }
 
 /** Auteurs des documents visibles, par nom. */
-export function auteursDe(documents: readonly { auteur: { id: string; nom: string } }[]) {
+export function auteursDe(
+  documents: readonly { auteur: { id: string; nom: string } }[],
+) {
   const noms = new Map(documents.map(({ auteur }) => [auteur.id, auteur.nom]));
   return [...noms]
     .map(([valeur, libelle]) => ({ valeur, libelle }))
@@ -119,10 +154,9 @@ export function espacesProposes(
   documents: readonly { espace: { commission: string | null; nom: string } }[],
 ) {
   const noms = new Map(
-    [...parcourus, ...documents.map((d) => d.espace)].map(({ commission, nom }) => [
-      commission ?? ESPACE_COMMUN,
-      nom,
-    ]),
+    [...parcourus, ...documents.map((d) => d.espace)].map(
+      ({ commission, nom }) => [commission ?? ESPACE_COMMUN, nom],
+    ),
   );
   return [...noms]
     .sort(([a], [b]) => ESPACES.indexOf(a) - ESPACES.indexOf(b))

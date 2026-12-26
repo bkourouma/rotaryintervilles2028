@@ -9,22 +9,34 @@ export interface Noeud {
   parentId: string | null;
 }
 
-export function lienEmplacement(espace: string, dossierId?: string | null): string {
+export function lienEmplacement(
+  espace: string,
+  dossierId?: string | null,
+): string {
   const base = `${CHEMIN_BIBLIOTHEQUE}/espaces/${espace}`;
   return dossierId ? `${base}/${dossierId}` : base;
 }
 
 export function lienDeposer(espace: string, dossierId?: string): string {
-  const suite = new URLSearchParams({ espace, ...(dossierId && { dossier: dossierId }) });
+  const suite = new URLSearchParams({
+    espace,
+    ...(dossierId && { dossier: dossierId }),
+  });
   return `${CHEMIN_BIBLIOTHEQUE}/deposer?${suite}`;
 }
 
-export function enfantsDe<T extends Noeud>(dossiers: readonly T[], parentId: string | null): T[] {
+export function enfantsDe<T extends Noeud>(
+  dossiers: readonly T[],
+  parentId: string | null,
+): T[] {
   return dossiers.filter((dossier) => dossier.parentId === parentId);
 }
 
 /** Du premier dossier sous la racine jusqu’à `id` ; vide si `id` est inconnu. */
-export function cheminDe<T extends Noeud>(dossiers: readonly T[], id: string): T[] {
+export function cheminDe<T extends Noeud>(
+  dossiers: readonly T[],
+  id: string,
+): T[] {
   const chemin: T[] = [];
   let courant = dossiers.find((dossier) => dossier.id === id);
   while (courant && !chemin.includes(courant)) {
@@ -75,7 +87,10 @@ export function filAriane(
   const miettes: Miette[] = [
     { libelle: "Documents", href: CHEMIN_BIBLIOTHEQUE },
     { libelle: espace.nom, href: lienEmplacement(espace.id) },
-    ...chemin.map(({ id, nom }) => ({ libelle: nom, href: lienEmplacement(espace.id, id) })),
+    ...chemin.map(({ id, nom }) => ({
+      libelle: nom,
+      href: lienEmplacement(espace.id, id),
+    })),
   ];
   const derniere = miettes[miettes.length - 1]!;
   miettes[miettes.length - 1] = { libelle: derniere.libelle };
@@ -90,7 +105,12 @@ export function destinations(
   return espaces.flatMap(({ id, nom, dossiers }) => {
     const ici = id === actuel.espace;
     const exclus = new Set(
-      ici ? [actuel.dossier.id, ...aPlat(dossiers, actuel.dossier.id).map((d) => d.id)] : [],
+      ici
+        ? [
+            actuel.dossier.id,
+            ...aPlat(dossiers, actuel.dossier.id).map((d) => d.id),
+          ]
+        : [],
     );
     const options = [
       { parentId: null as string | null, libelle: `${nom} (à la racine)` },
@@ -103,24 +123,33 @@ export function destinations(
     ];
     return options
       .filter(({ parentId }) => !ici || parentId !== actuel.dossier.parentId)
-      .map(({ parentId, libelle }) => ({ valeur: `${id}|${parentId ?? ""}`, libelle }));
+      .map(({ parentId, libelle }) => ({
+        valeur: `${id}|${parentId ?? ""}`,
+        libelle,
+      }));
   });
 }
 
 /** Valeur de la liste « Destination » : « espace|dossier parent ». */
-export function lireDestination(valeur: unknown): { espace: string; parentId?: string } | null {
+export function lireDestination(
+  valeur: unknown,
+): { espace: string; parentId?: string } | null {
   if (typeof valeur !== "string") return null;
   const [espace, parent, ...reste] = valeur.split("|");
-  if (parent === undefined || reste.length > 0 || !ESPACES.includes(espace!)) return null;
+  if (parent === undefined || reste.length > 0 || !ESPACES.includes(espace!))
+    return null;
   if (parent === "") return { espace: espace! };
   const lu = identifiantSchema.safeParse(parent);
   return lu.success ? { espace: espace!, parentId: lu.data } : null;
 }
 
 /** Accueil : en tuiles, l’espace commun et les espaces qui ont des documents ; le reste replié. */
-export function repartirEspaces<T extends { commission: string | null; documents: number }>(
-  espaces: readonly T[],
-): { enTuiles: T[]; sansDocument: T[] } {
+export function repartirEspaces<
+  T extends { commission: string | null; documents: number },
+>(espaces: readonly T[]): { enTuiles: T[]; sansDocument: T[] } {
   const montre = (e: T) => e.commission === null || e.documents > 0;
-  return { enTuiles: espaces.filter(montre), sansDocument: espaces.filter((e) => !montre(e)) };
+  return {
+    enTuiles: espaces.filter(montre),
+    sansDocument: espaces.filter((e) => !montre(e)),
+  };
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { exigerCompte } from "@/components/admin/garde";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { enregistrerDepense } from "@/components/admin/finances/depenses/actions";
 import {
   DepenseIntrouvable,
@@ -53,8 +53,11 @@ export default async function PageModifierDepense({
 
   return (
     <>
-      <EnTetePage titre="Modifier la dépense" parent={{ href: chemin, libelle: "La dépense" }} />
-      <BandeauLot />
+      <EnTetePage
+        titre="Modifier la dépense"
+        parent={{ href: chemin, libelle: "La dépense" }}
+      />
+      <BandeauResultat />
       {avertissement ? (
         <Bandeau type="information" titre="Modifier annule l’approbation">
           {avertissement} Enregistrer sans rien changer ne change rien.
@@ -74,7 +77,9 @@ export default async function PageModifierDepense({
         }}
         envoyer="Enregistrer les modifications"
       />
-      <p>Les justificatifs s’ajoutent et se retirent sur la fiche de la dépense.</p>
+      <p>
+        Les justificatifs s’ajoutent et se retirent sur la fiche de la dépense.
+      </p>
     </>
   );
 }

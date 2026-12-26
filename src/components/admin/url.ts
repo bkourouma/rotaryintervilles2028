@@ -61,22 +61,26 @@ export function lienInscription(reference: string): string {
 
 const CHEMIN_COMITE = /^\/admin(?:\/[A-Za-z0-9-]+)*$/;
 // Seules des valeurs de listes fermées reviennent dans l’adresse : jamais `recherche` ni
-// `club`, qui peuvent contenir un nom ou une adresse e-mail.
+// `club`, qui peuvent contenir un nom ou une adresse e-mail. Un module dont les pages ont
+// d’autres paramètres à valeurs fermées passe sa propre liste.
 const PARAMETRES_CONSERVES = ["statut", "formule", "typeDossier", "type", "page"];
 
 /**
  * Page de l’espace où revenir après une action. La valeur vient d’un champ de formulaire :
  * toute adresse qui sort de l’espace du comité ramène à son accueil.
  */
-export function cheminRetour(valeur: unknown): string {
+export function cheminRetour(
+  valeur: unknown,
+  parametres: readonly string[] = PARAMETRES_CONSERVES,
+): string {
   if (typeof valeur !== "string") return ACCUEIL_COMITE;
   const [chemin, suite = ""] = valeur.split("#")[0].split("?");
   if (!CHEMIN_COMITE.test(chemin)) return ACCUEIL_COMITE;
   const recus = new URLSearchParams(suite);
   const conserves: Record<string, string> = {};
-  for (const cle of PARAMETRES_CONSERVES) {
+  for (const cle of parametres) {
     const recu = recus.get(cle);
-    if (recu && /^[A-Za-z0-9_]{1,40}$/.test(recu)) conserves[cle] = recu;
+    if (recu && /^[A-Za-z0-9_-]{1,40}$/.test(recu)) conserves[cle] = recu;
   }
   return construireLien(chemin, conserves);
 }

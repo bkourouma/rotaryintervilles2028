@@ -18,22 +18,33 @@ import {
   type LienComite,
   MON_COMPTE,
   navigationPour,
+  type NombresMenu,
 } from "./navigation";
 import { Pictogramme } from "./Pictogramme";
 import { ACCUEIL_COMITE } from "./url";
 
 interface PropsCoque {
   compte: Pick<CompteConnecte, "nom" | "role">;
-  /** Nombre de paiements à vérifier ; `null` si la lecture a échoué. */
-  aVerifier: number | null;
+  /** Nombres des pastilles (voir `lireNombres`). */
+  nombres: NombresMenu;
   children: ReactNode;
 }
 
-function Compteur({ nombre }: { nombre: number }) {
+/** Suite lue après le nombre, au singulier et au pluriel. */
+const SUITES: Record<CleCompteur, readonly [string, string]> = {
+  aVerifier: ["à vérifier", "à vérifier"],
+  nonLues: ["notification non lue", "notifications non lues"],
+  aApprouver: ["dépense à approuver", "dépenses à approuver"],
+};
+
+/** Suite de l’onglet « Plus », qui additionne des pastilles de natures différentes. */
+const SUITE_PLUS = ["à traiter", "à traiter"] as const;
+
+function Compteur({ nombre, suite }: { nombre: number; suite: readonly [string, string] }) {
   return (
     <span className={styles.compteur}>
       {nombre > 99 ? "99+" : nombre}
-      <span className="lecteur-seul"> à vérifier</span>
+      <span className="lecteur-seul"> {suite[nombre > 1 ? 1 : 0]}</span>
     </span>
   );
 }
@@ -58,7 +69,11 @@ function Groupes({ groupes, prefixe, pastille }: PropsGroupes) {
         <ul role="list" aria-labelledby={titre ? id : undefined} className={styles.liens}>
           {liens.map((lien) => (
             <li key={lien.href}>
-              <LienNavigation href={lien.href} className={styles.lien}>
+              <LienNavigation
+                href={lien.href}
+                couvertes={lien.couvertes}
+                className={styles.lien}
+              >
                 {lien.libelle}
                 {pastille?.(lien)}
               </LienNavigation>
@@ -81,14 +96,19 @@ function Deconnexion() {
 }
 
 /** Coque de l’espace : barre latérale dès 64rem, bandeau et barre basse en dessous. */
-export function Coque({ compte, aVerifier, children }: PropsCoque) {
+export function Coque({ compte, nombres, children }: PropsCoque) {
   const { principaux, secondaires, groupes, groupesPlus } = navigationPour(compte.role);
   const role = LIBELLES_ROLE_COMITE[compte.role];
-  const nombres: Record<CleCompteur, number | null> = { aVerifier };
   const compteur = (lien: LienComite) => {
     const nombre = lien.compteur ? nombres[lien.compteur] : null;
-    return nombre ? <Compteur nombre={nombre} /> : null;
+    return lien.compteur && nombre ? <Compteur suite={SUITES[lien.compteur]} nombre={nombre} /> : null;
   };
+
+  // Les entrées rangées dans « Plus » : sans ce total, leurs pastilles restent cachées.
+  const nombrePlus = secondaires.reduce(
+    (total, lien) => total + (lien.compteur ? (nombres[lien.compteur] ?? 0) : 0),
+    0,
+  );
 
   return (
     <div className={styles.coque}>
@@ -155,7 +175,11 @@ export function Coque({ compte, aVerifier, children }: PropsCoque) {
         <ul role="list">
           {principaux.map((lien) => (
             <li key={lien.href}>
-              <LienNavigation href={lien.href} className={styles.onglet}>
+              <LienNavigation
+                href={lien.href}
+                couvertes={lien.couvertes}
+                className={styles.onglet}
+              >
                 <span className={styles.repere}>
                   {lien.pictogramme ? <Pictogramme nom={lien.pictogramme} /> : null}
                   {compteur(lien)}
@@ -166,12 +190,13 @@ export function Coque({ compte, aVerifier, children }: PropsCoque) {
           ))}
           <li>
             <MenuPlus
-              hrefs={[...secondaires.map(({ href }) => href), MON_COMPTE]}
+              liens={[...secondaires, { href: MON_COMPTE }]}
               className={styles.plus}
               onglet={
                 <>
                   <span className={styles.repere}>
                     <Pictogramme nom="plus" />
+                    {nombrePlus ? <Compteur suite={SUITE_PLUS} nombre={nombrePlus} /> : null}
                   </span>
                   Plus
                 </>

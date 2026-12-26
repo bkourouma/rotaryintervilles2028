@@ -18,6 +18,7 @@ import type { EtatFormulaire } from "../etatFormulaire";
 import { exigerCompte } from "../garde";
 import { ACCUEIL_COMITE } from "../url";
 import { masquerRappelPour, oublierRecherches } from "./cookiesComite";
+import { FAITS_COMPTES } from "./faits";
 
 const texte = (formulaire: FormData, nom: string): string => {
   const valeur = formulaire.get(nom);
@@ -50,7 +51,9 @@ export async function soumettreCreation(
     role: texte(formulaire, "role"),
     motDePasse: texte(formulaire, "motDePasse"),
   });
-  return conclure(resultat, formulaire, "compte-cree", ["nom", "email", "role"]);
+  return conclure(resultat, formulaire, FAITS_COMPTES["compte-cree"], {
+    conserver: ["nom", "email", "role"],
+  });
 }
 
 const PAS_SOI_MEME =
@@ -63,7 +66,11 @@ export async function soumettreDesactivation(
   const { acteur } = await exigerCompte();
   const compteId = texte(formulaire, "compteId");
   if (compteId === acteur) return { erreurs: { _global: [PAS_SOI_MEME] } };
-  return conclure(await desactiverCompte(compteId), formulaire, "compte-desactive");
+  return conclure(
+    await desactiverCompte(compteId),
+    formulaire,
+    FAITS_COMPTES["compte-desactive"],
+  );
 }
 
 export async function soumettreReactivation(
@@ -73,7 +80,7 @@ export async function soumettreReactivation(
   return conclure(
     await reactiverCompte(texte(formulaire, "compteId")),
     formulaire,
-    "compte-reactive",
+    FAITS_COMPTES["compte-reactive"],
   );
 }
 
@@ -87,7 +94,7 @@ export async function soumettreReinitialisation(
       texte(formulaire, "motDePasse"),
     ),
     formulaire,
-    "mot-de-passe-reinitialise",
+    FAITS_COMPTES["mot-de-passe-reinitialise"],
   );
 }
 
@@ -109,7 +116,7 @@ export async function soumettreChangement(
     nouveauMotDePasse,
   });
   if (resultat.ok) await masquerRappelPour(acteur);
-  return conclure(resultat, formulaire, "mot-de-passe-change");
+  return conclure(resultat, formulaire, FAITS_COMPTES["mot-de-passe-change"]);
 }
 
 export async function masquerRappel(): Promise<void> {

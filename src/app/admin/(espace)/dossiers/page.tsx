@@ -124,7 +124,7 @@ export default async function PageDossiers({
             : undefined
         }
       />
-      <BandeauResultat parametres={parametres} />
+      <BandeauResultat />
       <BarreListe
         rubrique="dossiers"
         termes={termes}

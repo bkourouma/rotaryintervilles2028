@@ -17,7 +17,7 @@ import {
 import { Avancement } from "@/components/admin/projet/bord/Avancement";
 import styles from "@/components/admin/projet/bord/bord.module.css";
 import { LienListe } from "@/components/admin/projet/bord/LienListe";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { lienActivite, ListeActivites } from "@/components/admin/projet/socle/CarteActivite";
 import { ChangerStatut } from "@/components/admin/projet/socle/ChangerStatut";
 import { profilDeLaPage, statutsPermis } from "@/components/admin/projet/socle/droits";
@@ -35,6 +35,8 @@ export const metadata: Metadata = { title: "Projet" };
 
 const CHEMIN = "/admin/projet";
 const RETARDS_AFFICHES = 8;
+/** « Mes activités » : au-delà, le reste se lit dans la liste des activités. */
+const ACTIVITES_PAR_PERIODE = 10;
 
 export default async function PageProjet() {
   await exigerCompte();
@@ -64,11 +66,11 @@ export default async function PageProjet() {
       <EnTetePage titre="Projet" description={texteCompteARebours(compteARebours)}>
         <Capsule href="/admin/notifications" couleur={nonLues > 0 ? "jaune" : "lilas"} taille="s">
           {nonLues > 0
-            ? `Notifications : ${accorder(nonLues, "non lue")}`
-            : "Notifications : tout est lu"}
+            ? `Notifications\u00A0: ${accorder(nonLues, "non lue")}`
+            : "Notifications\u00A0: tout est lu"}
         </Capsule>
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
 
       <div className={styles.page}>
         <section aria-labelledby="titre-miennes" className={styles.section}>
@@ -94,7 +96,7 @@ export default async function PageProjet() {
                   {groupe.libelle} ({groupe.activites.length})
                 </Titre>
                 <ListeActivites
-                  activites={groupe.activites}
+                  activites={groupe.activites.slice(0, ACTIVITES_PAR_PERIODE)}
                   jour={jour}
                   niveau={4}
                   actions={(activite) => (
@@ -109,6 +111,14 @@ export default async function PageProjet() {
                     />
                   )}
                 />
+                {groupe.activites.length > ACTIVITES_PAR_PERIODE ? (
+                  <LienListe
+                    champs={{ responsableId: profil.id, periode: groupe.periode }}
+                    precision={`de mes activités, période ${groupe.libelle}`}
+                  >
+                    Tout voir ({ACTIVITES_PAR_PERIODE}&nbsp;sur&nbsp;{groupe.activites.length})
+                  </LienListe>
+                ) : null}
               </section>
             ))
           )}

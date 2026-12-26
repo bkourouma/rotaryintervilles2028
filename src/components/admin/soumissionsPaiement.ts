@@ -16,8 +16,10 @@ import type { Resultat } from "@/server/types";
 import type { StatutPaiement } from "@/server/validation/constantes";
 
 import { annoncer, conclure } from "./conclure";
-import type { EtatFormulaire } from "./etatFormulaire";
-import type { CodeFait } from "./faits";
+import { CHAMP_RETOUR, type EtatFormulaire } from "./etatFormulaire";
+import type { FaitDeclare } from "./faits";
+import { FAITS_INSCRIPTIONS } from "./faitsInscriptions";
+import { cheminRetour } from "./url";
 
 const CONSULTATION_INDISPONIBLE =
   "La consultation auprès du prestataire n'est pas configurée\u00A0: son état ne peut pas être lu.";
@@ -29,7 +31,10 @@ const CONSULTATION_INDISPONIBLE =
 async function signalerDejaTraite(resultat: Resultat, formulaire: FormData): Promise<void> {
   if (resultat.ok || !resultat.erreurs._global?.includes(PAIEMENT_DEJA_TRAITE)) return;
   revalidatePath("/admin", "layout");
-  await annoncer(formulaire, "paiement-deja-traite");
+  await annoncer(
+    cheminRetour(formulaire.get(CHAMP_RETOUR)),
+    FAITS_INSCRIPTIONS["paiement-deja-traite"],
+  );
 }
 
 export async function soumettreValidation(
@@ -38,7 +43,7 @@ export async function soumettreValidation(
 ): Promise<EtatFormulaire> {
   const resultat = await validerPaiement(formulaire.get("paiementId"));
   await signalerDejaTraite(resultat, formulaire);
-  return conclure(resultat, formulaire, "paiement-valide");
+  return conclure(resultat, formulaire, FAITS_INSCRIPTIONS["paiement-valide"]);
 }
 
 export async function soumettreRefus(
@@ -47,15 +52,17 @@ export async function soumettreRefus(
 ): Promise<EtatFormulaire> {
   const resultat = await refuserPaiement(formulaire.get("paiementId"), formulaire.get("motif"));
   await signalerDejaTraite(resultat, formulaire);
-  return conclure(resultat, formulaire, "paiement-refuse", ["motif"]);
+  return conclure(resultat, formulaire, FAITS_INSCRIPTIONS["paiement-refuse"], {
+    conserver: ["motif"],
+  });
 }
 
-const FAIT_REVERIFICATION: Record<StatutPaiement, CodeFait> = {
-  INITIE: "paiement-reverifie-en-attente",
-  A_VERIFIER: "paiement-reverifie-a-verifier",
-  CONFIRME: "paiement-reverifie-confirme",
-  ECHOUE: "paiement-reverifie-echoue",
-  ANNULE: "paiement-reverifie",
+const FAIT_REVERIFICATION: Record<StatutPaiement, FaitDeclare> = {
+  INITIE: FAITS_INSCRIPTIONS["paiement-reverifie-en-attente"],
+  A_VERIFIER: FAITS_INSCRIPTIONS["paiement-reverifie-a-verifier"],
+  CONFIRME: FAITS_INSCRIPTIONS["paiement-reverifie-confirme"],
+  ECHOUE: FAITS_INSCRIPTIONS["paiement-reverifie-echoue"],
+  ANNULE: FAITS_INSCRIPTIONS["paiement-reverifie"],
 };
 
 /** Le message du moteur nomme la plateforme : il est remplacé avant d’atteindre l’écran. */
@@ -72,8 +79,11 @@ export async function soumettreReverification(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await reverifierPaiement(formulaire.get("paiementId"));
-  const fait = resultat.ok ? FAIT_REVERIFICATION[resultat.statut] : "paiement-reverifie";
-  return conclure(sansNomDePrestataire(resultat), formulaire, fait);
+  return conclure(
+    sansNomDePrestataire(resultat),
+    formulaire,
+    ({ statut }) => FAIT_REVERIFICATION[statut],
+  );
 }
 
 export async function soumettreAnnulation(
@@ -84,5 +94,7 @@ export async function soumettreAnnulation(
     formulaire.get("reference"),
     formulaire.get("motif"),
   );
-  return conclure(resultat, formulaire, "inscription-annulee", ["motif"]);
+  return conclure(resultat, formulaire, FAITS_INSCRIPTIONS["inscription-annulee"], {
+    conserver: ["motif"],
+  });
 }

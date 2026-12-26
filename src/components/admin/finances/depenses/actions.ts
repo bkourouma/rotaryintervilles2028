@@ -3,6 +3,7 @@
 // Actions des écrans de dépenses. Session et droits sont vérifiés par le moteur, à chaque fois.
 import { redirect } from "next/navigation";
 
+import { annoncer, conclure } from "@/components/admin/conclure";
 import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
 import { apostrophes } from "@/components/admin/format";
 import { sessionRefusee } from "@/components/admin/garde";
@@ -16,14 +17,28 @@ import {
   supprimerDepense,
   validerDepense,
 } from "@/server/projet/actions/budget";
-import { lirePiecesJointes, supprimerPieceJointe } from "@/server/projet/actions/pieces-jointes";
+import {
+  lirePiecesJointes,
+  supprimerPieceJointe,
+} from "@/server/projet/actions/pieces-jointes";
 import { profilConnecte } from "@/server/projet/profil";
 import type { Resultat } from "@/server/types";
 
-import { annoncerEt, conclureLot } from "../../documents/partage/conclure";
-import { CHEMIN_DEPENSES, empreinteDepense, estIdentifiant, lienDepense } from "./logique";
+import { FAITS_FINANCES } from "../faits";
+import {
+  CHEMIN_DEPENSES,
+  empreinteDepense,
+  estIdentifiant,
+  lienDepense,
+} from "./logique";
 
-const CHAMPS = ["ligneId", "libelle", "montantFcfa", "date", "beneficiaire"] as const;
+const CHAMPS = [
+  "ligneId",
+  "libelle",
+  "montantFcfa",
+  "date",
+  "beneficiaire",
+] as const;
 
 const texte = (formulaire: FormData, nom: string) => {
   const valeur = formulaire.get(nom);
@@ -34,7 +49,8 @@ const saisie = (formulaire: FormData) =>
   Object.fromEntries(CHAMPS.map((champ) => [champ, texte(formulaire, champ)]));
 
 /** Page d’arrivée d’une action sur une dépense ; la liste si l’identifiant est fantaisiste. */
-const fiche = (id: string) => (estIdentifiant(id) ? lienDepense(id) : CHEMIN_DEPENSES);
+const fiche = (id: string) =>
+  estIdentifiant(id) ? lienDepense(id) : CHEMIN_DEPENSES;
 
 /**
  * Refus sans champ à corriger : la page est relue avec l’état du moment (la dépense a pu
@@ -43,25 +59,18 @@ const fiche = (id: string) => (estIdentifiant(id) ? lienDepense(id) : CHEMIN_DEP
 async function refuser(id: string, resultat: Resultat): Promise<never> {
   if (sessionRefusee(resultat)) redirect(CONNEXION_EXPIREE);
   const messages = resultat.ok ? [] : Object.values(resultat.erreurs).flat();
-  return annoncerEt(fiche(id), {
-    type: "erreur",
-    titre: "L’action n’a pas été faite",
-    detail: messages.map(apostrophes).join(" "),
-  });
+  return annoncer(
+    fiche(id),
+    FAITS_FINANCES["action-refusee"](messages.map(apostrophes).join(" ")),
+  );
 }
-
-const ENREGISTREE = {
-  type: "succes",
-  titre: "Dépense enregistrée",
-  detail: "Elle attend son approbation. Vous pouvez y joindre un justificatif ci-dessous.",
-} as const;
 
 export async function creerDepense(
   _: EtatFormulaire,
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await saisirDepense(saisie(formulaire));
-  return conclureLot(resultat, formulaire, ENREGISTREE, {
+  return conclure(resultat, formulaire, FAITS_FINANCES["depense-enregistree"], {
     conserver: CHAMPS,
     destination: ({ id }) => lienDepense(id),
   });
@@ -90,21 +99,14 @@ export async function enregistrerDepense(
     return refuser(depenseId, resultat);
   }
   const apres = resultat.ok ? await detailDepense(depenseId) : null;
-  const inchangee = apres?.ok && empreinteDepense(apres, []) === empreinteDepense(avant, []);
-  return conclureLot(
+  const inchangee =
+    apres?.ok && empreinteDepense(apres, []) === empreinteDepense(avant, []);
+  return conclure(
     resultat,
     formulaire,
     inchangee
-      ? {
-          type: "information",
-          titre: "Rien n’a changé",
-          detail: "La dépense est restée identique\u00A0: les approbations sont conservées.",
-        }
-      : {
-          type: "succes",
-          titre: "Dépense modifiée",
-          detail: "Les approbations en cours ont été annulées s’il y en avait.",
-        },
+      ? FAITS_FINANCES["depense-inchangee"]
+      : FAITS_FINANCES["depense-modifiee"],
     { conserver: CHAMPS, destination: fiche(depenseId) },
   );
 }
@@ -120,23 +122,19 @@ export async function approuverDepense(
   ]);
   if (!depense.ok) return refuser(id, depense);
   if (!pieces.ok) return refuser(id, pieces);
-  if (empreinteDepense(depense, pieces.pieces) !== texte(formulaire, "empreinte")) {
-    return annoncerEt(fiche(id), {
-      type: "erreur",
-      titre: "La dépense a changé",
-      detail:
-        "Elle a été modifiée depuis son affichage\u00A0: rien n’a été approuvé. Relisez-la, puis approuvez à nouveau.",
-    });
+  if (
+    empreinteDepense(depense, pieces.pieces) !== texte(formulaire, "empreinte")
+  ) {
+    return annoncer(fiche(id), FAITS_FINANCES["depense-changee"]);
   }
   const resultat = await validerDepense(id);
   if (!resultat.ok) return refuser(id, resultat);
-  return annoncerEt(fiche(id), {
-    type: "succes",
-    titre: resultat.validee ? "Dépense approuvée" : "Première approbation enregistrée",
-    detail: resultat.validee
-      ? "Elle peut maintenant être marquée payée."
-      : "Le montant dépasse le seuil\u00A0: un administrateur différent doit encore l’approuver.",
-  });
+  return annoncer(
+    fiche(id),
+    resultat.validee
+      ? FAITS_FINANCES["depense-approuvee"]
+      : FAITS_FINANCES["premiere-approbation"],
+  );
 }
 
 export async function payerDepense(
@@ -146,11 +144,7 @@ export async function payerDepense(
   const id = texte(formulaire, "depenseId");
   const resultat = await marquerDepensePayee(id);
   if (!resultat.ok) return refuser(id, resultat);
-  return annoncerEt(fiche(id), {
-    type: "succes",
-    titre: "Dépense marquée payée",
-    detail: "Le paiement est enregistré.",
-  });
+  return annoncer(fiche(id), FAITS_FINANCES["depense-payee"]);
 }
 
 export async function annulerLaDepense(
@@ -158,18 +152,15 @@ export async function annulerLaDepense(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const id = texte(formulaire, "depenseId");
-  const resultat = await annulerDepense({ depenseId: id, motif: texte(formulaire, "motif") });
+  const resultat = await annulerDepense({
+    depenseId: id,
+    motif: texte(formulaire, "motif"),
+  });
   if (!resultat.ok && !resultat.erreurs.motif) return refuser(id, resultat);
-  return conclureLot(
-    resultat,
-    formulaire,
-    {
-      type: "succes",
-      titre: "Dépense annulée",
-      detail: "Elle reste consultable et ne compte plus dans les totaux.",
-    },
-    { conserver: ["motif"], destination: fiche(id) },
-  );
+  return conclure(resultat, formulaire, FAITS_FINANCES["depense-annulee"], {
+    conserver: ["motif"],
+    destination: fiche(id),
+  });
 }
 
 export async function supprimerLaDepense(
@@ -179,11 +170,7 @@ export async function supprimerLaDepense(
   const id = texte(formulaire, "depenseId");
   const resultat = await supprimerDepense(id);
   if (!resultat.ok) return refuser(id, resultat);
-  return annoncerEt(CHEMIN_DEPENSES, {
-    type: "succes",
-    titre: "Dépense supprimée",
-    detail: "Elle a été retirée de la liste et des totaux.",
-  });
+  return annoncer(CHEMIN_DEPENSES, FAITS_FINANCES["depense-supprimee"]);
 }
 
 export async function retirerJustificatif(
@@ -193,34 +180,26 @@ export async function retirerJustificatif(
   const id = texte(formulaire, "depenseId");
   const resultat = await supprimerPieceJointe(texte(formulaire, "pieceId"));
   if (!resultat.ok) return refuser(id, resultat);
-  return annoncerEt(fiche(id), {
-    type: "succes",
-    titre: "Justificatif retiré",
-    detail: "Les approbations en cours ont été annulées s’il y en avait.",
-  });
+  return annoncer(fiche(id), FAITS_FINANCES["justificatif-retire"]);
 }
 
 /** Après un envoi : vérifie que la pièce existe et vient de ce compte, puis l’annonce. */
-export async function confirmerJustificatif(depenseId: string, pieceId: string): Promise<void> {
+export async function confirmerJustificatif(
+  depenseId: string,
+  pieceId: string,
+): Promise<void> {
   const [profil, lues] = await Promise.all([
     profilConnecte(),
     lirePiecesJointes({ depenseId }),
   ]);
   if (!profil) redirect(CONNEXION_EXPIREE);
   const recue =
-    lues.ok && lues.pieces.some((p) => p.id === pieceId && p.auteur.id === profil.id);
-  await annoncerEt(
+    lues.ok &&
+    lues.pieces.some((p) => p.id === pieceId && p.auteur.id === profil.id);
+  await annoncer(
     fiche(depenseId),
     recue
-      ? {
-          type: "succes",
-          titre: "Justificatif ajouté",
-          detail: "Il est joint à la dépense.",
-        }
-      : {
-          type: "erreur",
-          titre: "Justificatif introuvable",
-          detail: "Vérifiez la liste des justificatifs, puis recommencez au besoin.",
-        },
+      ? FAITS_FINANCES["justificatif-ajoute"]
+      : FAITS_FINANCES["justificatif-introuvable"],
   );
 }

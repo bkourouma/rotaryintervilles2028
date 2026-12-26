@@ -4,7 +4,7 @@ import { EnTetePage } from "@/components/admin/EnTetePage";
 import { exigerCompte, exigerResultat } from "@/components/admin/garde";
 import { FormulaireCompteRendu } from "@/components/admin/projet/reunions/FormulaireCompteRendu";
 import { LIGNES_VIDES_CREATION, lignesVides } from "@/components/admin/projet/reunions/saisies";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { PageReservee } from "@/components/admin/projet/socle/Etats";
 import { listerComptesPresentables, listerComptesRendus } from "@/server/projet/actions/reunions";
 import { LIBELLE_PLENIERE, nomCommission } from "@/server/projet/referentiel";
@@ -42,7 +42,7 @@ export default async function PageNouveauCompteRendu() {
         description="Il reste en brouillon tant que vous ne le publiez pas."
         parent={{ href: CHEMIN, libelle: "Réunions" }}
       />
-      <BandeauProjet />
+      <BandeauResultat />
       <FormulaireCompteRendu
         retour={`${CHEMIN}/nouveau`}
         commissions={commissions}

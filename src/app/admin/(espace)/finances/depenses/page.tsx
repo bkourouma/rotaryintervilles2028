@@ -6,10 +6,10 @@ import { EtatVide } from "@/components/admin/EtatVide";
 import { accorder } from "@/components/admin/format";
 import { exigerCompte, exigerResultat } from "@/components/admin/garde";
 import { decouper, rassembler } from "@/components/admin/dossiers/tri";
-import { DeuxLignes, HorsFiche, ListeDense } from "@/components/admin/ListeDense";
+import { DeuxLignes, ListeDense } from "@/components/admin/ListeDense";
 import { lirePage, type ParametresUrl } from "@/components/admin/url";
 import { Double, Montant } from "@/components/admin/Valeurs";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import {
   ETATS_DEPENSE,
   etatDepense,
@@ -47,14 +47,18 @@ export default async function PageDepenses({
   await exigerCompte();
   const parametres = await searchParams;
   const filtres = lireFiltres(parametres);
-  const [profil, { commissions, ouvertes }] = await Promise.all([profilConnecte(), lireLignes()]);
+  const [profil, { commissions, ouvertes }] = await Promise.all([
+    profilConnecte(),
+    lireLignes(),
+  ]);
   const approbateur = Boolean(
     profil && (profil.tresorerie || profil.role === "ADMINISTRATEUR"),
   );
 
   // Le moteur ne filtre que la commission, la ligne, le statut et l’attente : le reste se
   // filtre ici, sur toutes les pages lues.
-  const enAttente = filtres.aMoi || filtres.etat === "attente" || filtres.etat === "seconde";
+  const enAttente =
+    filtres.aMoi || filtres.etat === "attente" || filtres.etat === "seconde";
   const lues = await rassembler(async (page, parPage) =>
     exigerResultat(
       await listerDepenses({
@@ -72,7 +76,10 @@ export default async function PageDepenses({
   const actifs = nombreFiltres(filtres);
 
   const auteurs = auteursDe(lues.elements);
-  if (filtres.auteur && !auteurs.some(({ valeur }) => valeur === filtres.auteur)) {
+  if (
+    filtres.auteur &&
+    !auteurs.some(({ valeur }) => valeur === filtres.auteur)
+  ) {
     auteurs.push({ valeur: filtres.auteur, libelle: "Auteur choisi" });
   }
 
@@ -94,13 +101,31 @@ export default async function PageDepenses({
         ligne: (
           <Double
             principal={<DeuxLignes>{depense.ligneLibelle}</DeuxLignes>}
-            second={<HorsFiche>{depense.commissionNom}</HorsFiche>}
+            second={<span className={styles.precision}>{depense.commissionNom}</span>}
           />
         ),
         saisie: (
           <Double
-            principal={depense.saisiePar.nom}
-            second={<HorsFiche>{depense.beneficiaire ?? "Sans bénéficiaire"}</HorsFiche>}
+            principal={
+              <>
+                <span className={styles.prefixe}>{"Saisie par "}</span>
+                {depense.saisiePar.nom}
+              </>
+            }
+            second={
+              <span className={styles.precision}>
+                {depense.beneficiaire ? (
+                  <>
+                    <span className={styles.prefixe}>
+                      {"Bénéficiaire\u00A0: "}
+                    </span>
+                    {depense.beneficiaire}
+                  </>
+                ) : (
+                  "Sans bénéficiaire"
+                )}
+              </span>
+            }
           />
         ),
         montant:
@@ -127,7 +152,7 @@ export default async function PageDepenses({
             : undefined
         }
       />
-      <BandeauLot />
+      <BandeauResultat />
 
       <div className={styles.tete}>
         {ouvertes.length > 0 ? (
@@ -145,7 +170,9 @@ export default async function PageDepenses({
       <details className={styles.filtres}>
         <summary>
           Filtres
-          {actifs > 0 ? ` (${actifs}\u00A0${actifs > 1 ? "actifs" : "actif"})` : ""}
+          {actifs > 0
+            ? ` (${actifs}\u00A0${actifs > 1 ? "actifs" : "actif"})`
+            : ""}
         </summary>
         <form
           key={lienListeDepenses(filtres)}
@@ -202,7 +229,12 @@ export default async function PageDepenses({
           />
           {approbateur ? (
             <label className={styles.case}>
-              <input type="checkbox" name="approuver" value="moi" defaultChecked={filtres.aMoi} />
+              <input
+                type="checkbox"
+                name="approuver"
+                value="moi"
+                defaultChecked={filtres.aMoi}
+              />
               À approuver par moi
             </label>
           ) : null}

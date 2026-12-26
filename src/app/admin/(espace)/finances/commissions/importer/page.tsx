@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { exigerCompte } from "@/components/admin/garde";
@@ -40,21 +40,24 @@ export default async function PageImport() {
         description="Ajoute les lignes prévues de toutes les commissions en une fois."
         parent={{ href: "/admin/finances", libelle: "Budget" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
       <div className={styles.page}>
         <section className={styles.section}>
           <Texte>
-            Trois colonnes, dans cet ordre{"\u00A0"}: commission, libellé, montant prévu en
-            FCFA. Si une seule ligne est fausse, rien n’est importé. Une ligne déjà enregistrée
-            n’est jamais modifiée.
+            Trois colonnes, dans cet ordre{"\u00A0"}: commission, libellé,
+            montant prévu en FCFA. Si une seule ligne est fausse, rien n’est
+            importé. Une ligne déjà enregistrée n’est jamais modifiée.
           </Texte>
           <Texte>
-            Le modèle ne contient que la ligne d’en-tête. Écrivez dessous une ligne par poste,
-            les trois valeurs séparées par un point-virgule, par exemple «{"\u00A0"}
+            Le modèle ne contient que la ligne d’en-tête. Écrivez dessous une
+            ligne par poste, les trois valeurs séparées par un point-virgule,
+            par exemple «{"\u00A0"}
             Transport;Navettes;150000{"\u00A0"}».
           </Texte>
           <div className={styles.commandes}>
-            <LienFichier href={`${CHEMIN}/modele`}>Télécharger le modèle</LienFichier>
+            <LienFichier href={`${CHEMIN}/modele`}>
+              Télécharger le modèle
+            </LienFichier>
           </div>
           <FormulaireImport action={importerFichier} retour={CHEMIN} />
         </section>

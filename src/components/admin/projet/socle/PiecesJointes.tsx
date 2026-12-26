@@ -27,7 +27,7 @@ interface PropsPiecesJointes {
   parent: ParentPieces;
   pieces: readonly PieceVue[];
   peutJoindre: boolean;
-  /** Page qui affiche la liste (avec `BandeauProjet`, pour le retrait). */
+  /** Page qui affiche la liste (avec `BandeauResultat`, pour le retrait). */
   retour: string;
 }
 
@@ -65,7 +65,7 @@ export function PiecesJointes({ parent, pieces, peutJoindre, retour }: PropsPiec
                     icone="croix"
                   >
                     <p>
-                      « {piece.nomOrigine} » ne sera plus affiché ni téléchargeable par le comité.
+                      «&nbsp;{piece.nomOrigine}&nbsp;» ne sera plus affiché ni téléchargeable par le comité.
                     </p>
                   </ConfirmationAction>
                 </div>
@@ -116,7 +116,7 @@ function Envoi({ parent, nombre }: { parent: ParentPieces; nombre: number }) {
       const reponse = await fetch(urlEnvoi(parent), { method: "POST", body: corps });
       if (reponse.ok) {
         if (champ.current) champ.current.value = "";
-        setAjoute(`« ${fichier.name} » a été ajouté.`);
+        setAjoute(`«\u00A0${fichier.name}\u00A0» a été ajouté.`);
         router.refresh();
       } else {
         const lu: unknown = await reponse.json().catch(() => null);

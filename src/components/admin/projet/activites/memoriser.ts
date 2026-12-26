@@ -5,9 +5,10 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 
 import { DUREE_RECHERCHE_S, optionsRecherche } from "../../recherche/memoire";
+import { COOKIE_FILTRES } from "./cookies";
 import { compterFiltres, type Filtres, nettoyerFiltres } from "./filtres";
 
-export const COOKIE_FILTRES = "comite_filtres_activites";
+export { COOKIE_FILTRES };
 
 /** Empreinte du compte : le cookie ne porte ni nom, ni adresse, ni identifiant de session. */
 const empreinte = (acteur: string) =>

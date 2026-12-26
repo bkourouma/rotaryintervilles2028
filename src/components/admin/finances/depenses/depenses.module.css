@@ -124,6 +124,49 @@
 }
 
 /*
+ * Sous 56rem de place (tablette, ou barre latérale dès 64rem), cinq colonnes coupaient des
+ * mots : le tableau est tenu sous son seuil de 40rem et reste en fiches.
+ */
+.liste {
+  container-type: inline-size;
+}
+@container (max-width: 55.99rem) {
+  .liste div:has(> table) {
+    max-width: 39.99rem;
+  }
+}
+/* En tableau, une colonne ne se resserre jamais au point de couper un mot. */
+.liste table,
+.liste table .lien {
+  overflow-wrap: break-word;
+}
+
+/*
+ * « Saisie par » et « Bénéficiaire » : sur les fiches seulement. Même seuil que
+ * `components/ui/Tableau` (conteneur le plus proche) ; en tableau, l’en-tête de colonne suffit.
+ */
+@container (min-width: 40rem) {
+  .prefixe {
+    display: none;
+  }
+}
+
+/*
+ * Commission et bénéficiaire : lus partout, masqués à l’écran sur le téléphone seul. `HorsFiche`
+ * les masquerait aussi sur les fiches de la tablette et du portable.
+ */
+@media (max-width: 40rem) {
+  .precision {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
  * Fiche du téléphone : le libellé de la dépense est le titre, la ligne de budget passe
  * dessous (l’inverse de l’ordre prévu par la liste dense).
  */

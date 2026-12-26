@@ -104,7 +104,7 @@ export default async function PageModifierActivite({
             </p>
           ) : null}
           {jalon && !jalonGarde ? (
-            <p>Le jalon « {jalon.titre} » appartient à une autre commission&nbsp;: il sera retiré.</p>
+            <p>Le jalon «&nbsp;{jalon.titre}&nbsp;» appartient à une autre commission&nbsp;: il sera retiré.</p>
           ) : null}
         </Bandeau>
       ) : null}

@@ -53,10 +53,17 @@ delete (globalThis as { prisma?: unknown }).prisma;
 afterAll(async () => {
   const { db } = await import("@/server/db");
   await db.$disconnect();
+  // Sous Windows, le fichier SQLite reste verrouillé quelques instants après la
+  // déconnexion : rmSync réessaie. Si la suppression échoue encore, on le signale
+  // sans faire échouer les tests.
   try {
-    rmSync(DOSSIER_BASE_TEST, { recursive: true, force: true });
-  } catch {
-    // Fichier encore verrouillé : le dossier temporaire sera nettoyé par le système.
+    rmSync(DOSSIER_BASE_TEST, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (erreur) {
+    console.warn(
+      `Dossier de base de test non supprimé : ${DOSSIER_BASE_TEST}\n${
+        erreur instanceof Error ? erreur.message : String(erreur)
+      }`,
+    );
   }
 });
 

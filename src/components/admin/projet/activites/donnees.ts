@@ -2,9 +2,10 @@
 // appelée après `exigerCompte`.
 import { redirect } from "next/navigation";
 
-import { rechercherActivites } from "@/server/projet/actions/lectures";
+import { lireTableauCommission, rechercherActivites } from "@/server/projet/actions/lectures";
+import { aujourdhui } from "@/server/projet/dates";
 import { commissionsVisibles, peutCreerActivite } from "@/server/projet/droits";
-import type { Personne, ResumeActivite } from "@/server/projet/lectures/vues";
+import { comparerUrgence, type Personne, type ResumeActivite } from "@/server/projet/lectures/vues";
 import type { Profil } from "@/server/projet/profil";
 import { type CommissionId, IDS_COMMISSION } from "@/server/projet/referentiel";
 
@@ -12,11 +13,13 @@ import { rassembler } from "../../dossiers/tri";
 import { exigerResultat } from "../../garde";
 import { CONNEXION_EXPIREE } from "../../url";
 import { profilDeLaPage } from "../socle/droits";
-import { compterFiltres, estAffecte, type Filtres, filtresMoteur, personnesDe } from "./filtres";
+import { type Filtres, filtresMoteur, personnesDe, retenue } from "./filtres";
 import { filtresMemorises } from "./memoriser";
 
 /** Au-delà, la mémoire du serveur prime ; le comité en est très loin. */
 const PLAFOND = 5000;
+/** Plus grande page que le moteur accepte. */
+const TAILLE_PAGE = 100;
 
 export interface EcranActivites {
   profil: Profil;
@@ -30,13 +33,41 @@ export interface EcranActivites {
   peutCreer: boolean;
 }
 
-async function lireToutes(filtres: Omit<Filtres, "personne">): Promise<ResumeActivite[]> {
-  const { elements } = await rassembler(
-    async (page, parPage) =>
-      exigerResultat(await rechercherActivites({ ...filtres, page, parPage })),
-    PLAFOND,
+const chercher = async (filtres: ReturnType<typeof filtresMoteur>, page: number) =>
+  exigerResultat(await rechercherActivites({ ...filtres, page, parPage: TAILLE_PAGE }));
+
+/**
+ * Toutes les activités visibles. Une page du moteur (100 au plus) suffit d’ordinaire. Au-delà,
+ * chaque page rechargerait tout : on lit alors le tableau de chaque commission, d’un seul tenant.
+ */
+async function lireToutes(commissions: CommissionId[]): Promise<ResumeActivite[]> {
+  const premiere = await chercher({}, 1);
+  if (premiere.pages <= 1) return premiere.elements;
+  const tableaux = await Promise.all(commissions.map((id) => lireTableauCommission(id)));
+  return tableaux
+    .flatMap((tableau) => exigerResultat(tableau).colonnes)
+    .flatMap(({ activites }) => activites)
+    .sort(comparerUrgence)
+    .slice(0, PLAFOND);
+}
+
+/**
+ * Activités qui contiennent le texte : seul le moteur lit les descriptions. Au-delà d’une page,
+ * une commission à la fois, pour que chaque page suivante ne recharge que celle-là.
+ */
+async function lireParTexte(
+  filtres: ReturnType<typeof filtresMoteur>,
+  commissions: CommissionId[],
+): Promise<ResumeActivite[]> {
+  const premiere = await chercher(filtres, 1);
+  if (premiere.pages <= 1) return premiere.elements;
+  const cibles = commissions.filter((id) => !filtres.commission || id === filtres.commission);
+  const lots = await Promise.all(
+    cibles.map((commission) =>
+      rassembler((page) => chercher({ ...filtres, commission }, page), PLAFOND),
+    ),
   );
-  return elements;
+  return lots.flatMap(({ elements }) => elements).sort(comparerUrgence).slice(0, PLAFOND);
 }
 
 export async function lireEcran(): Promise<EcranActivites> {
@@ -44,17 +75,19 @@ export async function lireEcran(): Promise<EcranActivites> {
   if (!profil) redirect(CONNEXION_EXPIREE);
 
   const filtres = await filtresMemorises(profil.id);
-  const { personne } = filtres;
-  const moteur = filtresMoteur(filtres);
-  const toutes = await lireToutes({});
-  const retenues = compterFiltres(moteur) > 0 ? await lireToutes(moteur) : toutes;
+  const commissions = commissionsVisibles(profil);
+  const toutes = await lireToutes(commissions);
+  const retenues = filtres.texte
+    ? await lireParTexte(filtresMoteur(filtres), commissions)
+    : toutes;
+  const jour = aujourdhui();
 
   return {
     profil,
     filtres,
-    activites: personne ? retenues.filter((activite) => estAffecte(activite, personne)) : retenues,
+    activites: retenues.filter((activite) => retenue(activite, filtres, jour)),
     visibles: toutes.length,
-    commissions: commissionsVisibles(profil),
+    commissions,
     personnes: personnesDe(toutes, profil.id),
     peutCreer: IDS_COMMISSION.some((commission) => peutCreerActivite(profil, commission)),
   };

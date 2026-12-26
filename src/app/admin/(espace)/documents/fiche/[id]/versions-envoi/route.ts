@@ -1,5 +1,6 @@
 // Envoi d’une nouvelle version sans JavaScript : voir `partage/relais.ts`.
 import { lienFiche } from "@/components/admin/documents/fiche/affichage";
+import { FAITS_DOCUMENTS } from "@/components/admin/documents/faits";
 import { relayer } from "@/components/admin/documents/partage/relais";
 import { recevoirVersion } from "@/server/documents/routes";
 
@@ -14,11 +15,7 @@ export async function POST(
     retour: `${lienFiche(id)}?envoi=refuse`,
     succes: () => ({
       destination: lienFiche(id),
-      annonce: {
-        type: "succes",
-        titre: "Nouvelle version ajoutée",
-        detail: "Elle est devenue la version courante.",
-      },
+      fait: FAITS_DOCUMENTS["version-envoyee"],
     }),
   });
 }

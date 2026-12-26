@@ -18,7 +18,6 @@ import {
   DerniersDossiers,
   DerniersMessages,
 } from "@/components/admin/tableauDeBord/Recents";
-import type { ParametresUrl } from "@/components/admin/url";
 import { Singe } from "@/components/site/Illustrations";
 import { Capsule } from "@/components/ui/Capsule";
 import {
@@ -46,14 +45,9 @@ async function lirePaiementsAVerifier() {
   return elements;
 }
 
-export default async function PageTableauDeBord({
-  searchParams,
-}: {
-  searchParams: Promise<ParametresUrl>;
-}) {
+export default async function PageTableauDeBord() {
   await exigerCompte();
-  const [parametres, paiements, chiffres, dossiers, clubs, messages, demandes] = await Promise.all([
-    searchParams,
+  const [paiements, chiffres, dossiers, clubs, messages, demandes] = await Promise.all([
     lirePaiementsAVerifier(),
     statistiques().then(exigerResultat),
     listerDossiers({ parPage: 3 }).then(exigerResultat),
@@ -74,7 +68,7 @@ export default async function PageTableauDeBord({
     <>
       <EnTetePage titre="Tableau de bord" description={`Situation au ${formatDate(maintenant)}.`} />
       <RappelMotDePasse />
-      <BandeauResultat parametres={parametres} />
+      <BandeauResultat />
       <div className={styles.tableau}>
         {aucuneInscription ? (
           <>

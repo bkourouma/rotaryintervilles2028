@@ -17,6 +17,10 @@ export default async function PageDossier({
   await exigerCompte();
   const { espace, dossierId } = await params;
   return (
-    <Emplacement espace={espace} dossierId={dossierId} parametres={await searchParams} />
+    <Emplacement
+      espace={espace}
+      dossierId={dossierId}
+      parametres={await searchParams}
+    />
   );
 }

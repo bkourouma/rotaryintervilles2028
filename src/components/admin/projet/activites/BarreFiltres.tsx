@@ -129,6 +129,10 @@ export function BarreFiltres({
         <search>
           <form action={appliquerFiltres} className={styles.grille}>
             <Retour retour={retour} />
+            {/* La période n’a pas de champ : elle survit au formulaire, « Effacer » l’ôte. */}
+            {filtres.periode ? (
+              <input type="hidden" name="periode" value={filtres.periode} />
+            ) : null}
             <Champ
               label="Texte du titre ou de la description"
               name="texte"

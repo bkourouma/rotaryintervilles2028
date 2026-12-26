@@ -197,7 +197,7 @@ describe("lecture commune", () => {
     });
   });
 
-  it("filtre la personne parmi responsables et participants, sans la passer au moteur", async () => {
+  it("filtre la personne parmi responsables et participants, en une seule lecture", async () => {
     retenir({ personne: MOI });
     const ecran = await lireEcran();
     expect(ecran.activites.map(({ id }) => id)).toEqual(["a2"]);
@@ -206,7 +206,7 @@ describe("lecture commune", () => {
     expect(rechercherActivites).toHaveBeenCalledTimes(1);
   });
 
-  it("confie les autres filtres au moteur et n’offre la création qu’à qui peut créer", async () => {
+  it("applique les autres filtres et n’offre la création qu’à qui peut créer", async () => {
     retenir({ statut: "BLOQUEE" });
     expect(await lireEcran()).toMatchObject({
       activites: [{ id: "a3" }],

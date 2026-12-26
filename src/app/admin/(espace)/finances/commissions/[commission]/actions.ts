@@ -1,7 +1,8 @@
 "use server";
 
-import { conclureLot } from "@/components/admin/documents/partage/conclure";
+import { conclure } from "@/components/admin/conclure";
 import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
+import { FAITS_FINANCES } from "@/components/admin/finances/faits";
 import {
   creerLigneBudget,
   modifierLigneBudget,
@@ -19,16 +20,9 @@ export async function ajouterLigne(
     libelle: formulaire.get("libelle"),
     montantPrevuFcfa: formulaire.get("montantPrevuFcfa"),
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    {
-      type: "succes",
-      titre: "Ligne ajoutée",
-      detail: "Les totaux sont à jour.",
-    },
-    { conserver: SAISIES },
-  );
+  return conclure(resultat, formulaire, FAITS_FINANCES["ligne-ajoutee"], {
+    conserver: SAISIES,
+  });
 }
 
 export async function modifierLigne(
@@ -40,16 +34,9 @@ export async function modifierLigne(
     libelle: formulaire.get("libelle"),
     montantPrevuFcfa: formulaire.get("montantPrevuFcfa"),
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    {
-      type: "succes",
-      titre: "Ligne modifiée",
-      detail: "Les totaux sont à jour.",
-    },
-    { conserver: SAISIES },
-  );
+  return conclure(resultat, formulaire, FAITS_FINANCES["ligne-modifiee"], {
+    conserver: SAISIES,
+  });
 }
 
 export async function supprimerLigne(
@@ -57,9 +44,5 @@ export async function supprimerLigne(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await supprimerLigneBudget(formulaire.get("ligneId"));
-  return conclureLot(resultat, formulaire, {
-    type: "succes",
-    titre: "Ligne supprimée",
-    detail: "Elle ne compte plus dans le montant prévu.",
-  });
+  return conclure(resultat, formulaire, FAITS_FINANCES["ligne-supprimee"]);
 }

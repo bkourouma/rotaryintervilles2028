@@ -13,9 +13,8 @@ import {
   PRIORITES_ACTIVITE,
 } from "@/server/projet/constantes";
 
-import { CHAMP_RETOUR } from "../../etatFormulaire";
+import { CHAMP_RETOUR, type EtatFormulaire } from "../../etatFormulaire";
 import { neutraliser } from "../../format";
-import type { EtatProjet } from "../socle/conclure";
 import styles from "./Fiche.module.css";
 import { erreursDuChamp, erreursGenerales } from "./saisie";
 import { soumettreCreation, soumettreModification } from "./soumissions";
@@ -54,7 +53,7 @@ export function FormulaireActivite({
   adresse,
   retour,
 }: PropsFormulaireActivite) {
-  const [etat, soumettre, attente] = useActionState<EtatProjet, FormData>(
+  const [etat, soumettre, attente] = useActionState<EtatFormulaire, FormData>(
     id ? soumettreModification : soumettreCreation,
     {},
     adresse,

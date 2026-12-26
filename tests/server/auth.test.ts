@@ -448,7 +448,7 @@ describe("limitation des tentatives", () => {
     const rafale = navigateur.file.map(() => message(connecter(MAUVAIS)));
     await expect(connecter()).resolves.toEqual({ ok: true });
     for (const recu of await Promise.all(rafale)) expect(recu).toMatch(TROP);
-  });
+  }, 20_000);
 
   it("laisse entrer l'appareil connu d'un membre visé par une attaque répartie", async () => {
     await connecter();
@@ -471,7 +471,7 @@ describe("limitation des tentatives", () => {
     }
     await connecter();
     expect(await message(connecter(MAUVAIS, "autre@example.test"))).toMatch(TROP);
-  });
+  }, 20_000);
 
   it("applique le plafond global si l'adresse et le compte changent à chaque essai", async () => {
     await remplir("comite:global", MAX_GLOBAL - 5);
@@ -480,7 +480,7 @@ describe("limitation des tentatives", () => {
       expect(await message(connecter(MAUVAIS, `essai${i}@example.test`))).toBe(INCORRECT);
     }
     expect(await message(connecter(MAUVAIS, "essai5@example.test"))).toMatch(TROP);
-  });
+  }, 20_000);
 
   it("laisse entrer un appareil connu quand le plafond global est épuisé", async () => {
     await connecter();

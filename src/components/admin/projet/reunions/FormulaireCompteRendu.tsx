@@ -9,10 +9,9 @@ import { ListeDeroulante, type OptionListe } from "@/components/ui/ListeDeroulan
 import { ZoneTexte } from "@/components/ui/ZoneTexte";
 import { COMMISSIONS } from "@/server/projet/referentiel";
 
-import { ETAT_INITIAL } from "../../etatFormulaire";
+import { ETAT_INITIAL, type EtatFormulaire } from "../../etatFormulaire";
 import { CorpsFormulaire } from "../../FormulaireAction";
 import { neutraliser } from "../../format";
-import type { EtatProjet } from "../socle/conclure";
 import styles from "./Reunions.module.css";
 import {
   erreurAffichee,
@@ -38,7 +37,7 @@ const sansAbonnement = () => () => {};
 export function FormulaireCompteRendu({ id, retour, initial, commissions, comptes }: Props) {
   const [etat, soumettre, attente] = useActionState(
     id ? soumettreModification : soumettreCreation,
-    ETAT_INITIAL as EtatProjet,
+    ETAT_INITIAL as EtatFormulaire,
     retour,
   );
   // Chaque réponse remonte les champs : la réinitialisation du formulaire par React ne doit

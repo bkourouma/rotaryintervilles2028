@@ -13,7 +13,7 @@ import {
 } from "@/components/admin/documents/fiche/affichage";
 import { Case } from "@/components/admin/documents/fiche/Champs";
 import styles from "@/components/admin/documents/fiche/Fiche.module.css";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { ConfirmationAction } from "@/components/admin/ConfirmationAction";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
@@ -21,7 +21,11 @@ import { formatDate } from "@/components/admin/format";
 import { estAdministrateur, exigerCompte } from "@/components/admin/garde";
 import { lireListe } from "@/components/admin/lecture";
 import { Pagination } from "@/components/admin/Pagination";
-import { construireLien, lirePage, type ParametresUrl } from "@/components/admin/url";
+import {
+  construireLien,
+  lirePage,
+  type ParametresUrl,
+} from "@/components/admin/url";
 import { Capsule } from "@/components/ui/Capsule";
 import { Texte } from "@/components/ui/Texte";
 import { Titre } from "@/components/ui/Titre";
@@ -49,7 +53,7 @@ export default async function PageCorbeille({
         description={`Un document mis à la corbeille reste restaurable ${JOURS_CORBEILLE} jours.`}
         parent={{ href: CHEMIN_DOCUMENTS, libelle: "Documents" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
       {liste.total === 0 ? (
         <EtatVide
           titre="La corbeille est vide"
@@ -73,7 +77,9 @@ export default async function PageCorbeille({
                   <Texte serre>{document.espace.nom}</Texte>
                   <Texte serre>
                     Mis à la corbeille le {formatDate(document.supprimeLe)}
-                    {document.supprimePar ? ` par ${document.supprimePar.nom}` : ""}
+                    {document.supprimePar
+                      ? ` par ${document.supprimePar.nom}`
+                      : ""}
                   </Texte>
                   <Texte serre>{delais.restauration}</Texte>
                   {delais.purge ? <Texte serre>{delais.purge}</Texte> : null}
@@ -110,7 +116,9 @@ export default async function PageCorbeille({
                         <Texte serre>{textePurge(document.titre)}</Texte>
                         <Case
                           nom="irreversible"
-                          libelle={"Je confirme\u00A0: cette suppression est irréversible."}
+                          libelle={
+                            "Je confirme\u00A0: cette suppression est irréversible."
+                          }
                           requis
                         />
                       </div>

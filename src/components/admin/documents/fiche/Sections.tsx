@@ -10,13 +10,21 @@ import { Etiquette } from "@/components/ui/Etiquette";
 import { ListeDeroulante } from "@/components/ui/ListeDeroulante";
 import { Texte } from "@/components/ui/Texte";
 import { Titre } from "@/components/ui/Titre";
-import type { DetailDocument, LienVisible } from "@/server/documents/lectures/documents";
+import type {
+  DetailDocument,
+  LienVisible,
+} from "@/server/documents/lectures/documents";
 import type { EntreeJournalDocument } from "@/server/documents/lectures/journal";
 import type { Page } from "@/server/admin/pagination";
 
 import { formatTaille } from "../partage/fichiers";
 import { soumettreDeliaison, soumettreLien, soumettreReprise } from "./actions";
-import { lienFiche, type Option, traduireDetails } from "./affichage";
+import {
+  lienCible,
+  lienFiche,
+  type Option,
+  traduireDetails,
+} from "./affichage";
 import { Telecharger } from "./Champs";
 import styles from "./Fiche.module.css";
 
@@ -34,12 +42,15 @@ export function Versions({ document }: { document: DetailDocument }) {
             {version.auteur.nom}, le {formatDateHeure(version.le)}
           </Texte>
           <Texte serre>
-            {version.nomFichier} · {version.libelleType} · {formatTaille(version.tailleOctets)}
+            {version.nomFichier} · {version.libelleType} ·{" "}
+            {formatTaille(version.tailleOctets)}
           </Texte>
           {version.restaureeDe !== null ? (
             <Texte serre>Reprise de la version {version.restaureeDe}.</Texte>
           ) : null}
-          {version.note ? <Texte serre>{`Note : ${version.note}`}</Texte> : null}
+          {version.note ? (
+            <Texte serre>{`Note : ${version.note}`}</Texte>
+          ) : null}
           <Telecharger
             url={version.url}
             libelle="Télécharger"
@@ -59,8 +70,8 @@ export function Versions({ document }: { document: DetailDocument }) {
               enCours="Reprise…"
             >
               <Texte serre>
-                Son fichier devient la version courante, sous un nouveau numéro. Les autres
-                versions restent.
+                Son fichier devient la version courante, sous un nouveau numéro.
+                Les autres versions restent.
               </Texte>
             </ConfirmationAction>
           ) : null}
@@ -94,16 +105,13 @@ export function Liens({
           {document.liens.map((lien, rang) => (
             <li key={`${lien.type}-${lien.cibleId}`} className={styles.fiche}>
               <Texte serre>{TYPES_LIEN[lien.type]}</Texte>
-              {lien.type === "depense" ? (
-                <Link
-                  href={`/admin/finances/depenses/${encodeURIComponent(lien.cibleId)}`}
-                  className={styles.lien}
-                >
-                  {lien.titre}
-                </Link>
-              ) : (
-                <Texte serre>{lien.titre}</Texte>
-              )}
+              <Link
+                href={lienCible(lien.type, lien.cibleId)}
+                prefetch={false}
+                className={styles.lien}
+              >
+                {lien.titre}
+              </Link>
               <Texte serre>{lien.libelle}</Texte>
               {lien.droits.delier ? (
                 <ConfirmationAction
@@ -114,12 +122,18 @@ export function Liens({
                   couleurLibelle="lilas"
                   action={soumettreDeliaison}
                   retour={retour}
-                  champs={{ id: document.id, type: lien.type, cibleId: lien.cibleId }}
+                  champs={{
+                    id: document.id,
+                    type: lien.type,
+                    cibleId: lien.cibleId,
+                  }}
                   envoyer="Confirmer le retrait"
                   enCours="Retrait…"
                   couleur="corail"
                 >
-                  <Texte serre>Le document et l’élément restent en place.</Texte>
+                  <Texte serre>
+                    Le document et l’élément restent en place.
+                  </Texte>
                 </ConfirmationAction>
               ) : null}
             </li>
@@ -143,7 +157,7 @@ export function Liens({
             name="cibleId"
             required
             options={depenses}
-            aide="Document de référence : il ne vaut pas justificatif."
+            aide="Document de référence&nbsp;: il ne vaut pas justificatif."
           />
         </ConfirmationAction>
       ) : null}
@@ -181,7 +195,9 @@ export function Journal({
       <Pagination
         page={journal.page}
         pages={journal.pages}
-        lien={(page) => `${construireLien(lienFiche(documentId), { page })}#journal`}
+        lien={(page) =>
+          `${construireLien(lienFiche(documentId), { page })}#journal`
+        }
       />
     </>
   );

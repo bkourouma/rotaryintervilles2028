@@ -115,6 +115,10 @@
     margin-right var(--duree) var(--courbe-pose),
     transform var(--duree) var(--courbe-pose);
 }
+/* Anneau dans la capsule : au dehors, le menu qui défile le rogne. */
+.lien:focus-visible {
+  outline-offset: calc(var(--trait) * -1);
+}
 .lien[aria-current] {
   background: var(--jaune);
 }

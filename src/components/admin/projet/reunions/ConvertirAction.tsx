@@ -9,9 +9,8 @@ import { ListeDeroulante, type OptionListe } from "@/components/ui/ListeDeroulan
 import { LIBELLES_PRIORITE_ACTIVITE, PRIORITES_ACTIVITE } from "@/server/projet/constantes";
 
 import depliant from "../../ConfirmationAction.module.css";
-import { ETAT_INITIAL } from "../../etatFormulaire";
+import { ETAT_INITIAL, type EtatFormulaire } from "../../etatFormulaire";
 import { CorpsFormulaire } from "../../FormulaireAction";
-import type { EtatProjet } from "../socle/conclure";
 import styles from "./Reunions.module.css";
 import { soumettreConversion } from "./soumissions";
 
@@ -33,7 +32,7 @@ export function ConvertirAction({ action, commissions, comptes, retour }: Props)
   const ancre = `convertir-${action.id}`;
   const [etat, soumettre, attente] = useActionState(
     soumettreConversion,
-    ETAT_INITIAL as EtatProjet,
+    ETAT_INITIAL as EtatFormulaire,
     `${retour}#${ancre}`,
   );
   const refuse = etat.erreurs !== undefined;

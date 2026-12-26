@@ -3,7 +3,11 @@ import { accorder } from "@/components/admin/format";
 import type { OptionListe } from "@/components/ui/ListeDeroulante";
 import { Texte } from "@/components/ui/Texte";
 
-import { creerDossierAction, renommerDossierAction, supprimerDossierAction } from "./actions";
+import {
+  creerDossierAction,
+  renommerDossierAction,
+  supprimerDossierAction,
+} from "./actions";
 import { lienEmplacement } from "./arbre";
 import styles from "./Bibliotheque.module.css";
 import { DeplacementDossier } from "./DeplacementDossier";
@@ -43,7 +47,14 @@ export function GestionDossiers({ espace, dossier, creer }: PropsGestion) {
             action={creerDossierAction}
             retour={retour}
             champs={{ espace, parentId: dossier?.id ?? "" }}
-            saisies={[{ nom: "nom", label: "Nom du dossier", maxLength: 80, required: true }]}
+            saisies={[
+              {
+                nom: "nom",
+                label: "Nom du dossier",
+                maxLength: 80,
+                required: true,
+              },
+            ]}
             envoyer="Créer le dossier"
             enCours="Création…"
           />
@@ -59,7 +70,14 @@ export function GestionDossiers({ espace, dossier, creer }: PropsGestion) {
               action={renommerDossierAction}
               retour={retour}
               champs={{ id: dossier.id }}
-              saisies={[{ nom: "nom", label: "Nouveau nom", maxLength: 80, required: true }]}
+              saisies={[
+                {
+                  nom: "nom",
+                  label: "Nouveau nom",
+                  maxLength: 80,
+                  required: true,
+                },
+              ]}
               envoyer="Enregistrer le nom"
               enCours="Enregistrement…"
             >
@@ -82,7 +100,10 @@ export function GestionDossiers({ espace, dossier, creer }: PropsGestion) {
                 couleurLibelle="lilas"
                 action={supprimerDossierAction}
                 retour={retour}
-                champs={{ id: dossier.id, parent: `${espace}|${dossier.parentId ?? ""}` }}
+                champs={{
+                  id: dossier.id,
+                  parent: `${espace}|${dossier.parentId ?? ""}`,
+                }}
                 envoyer="Confirmer la suppression"
                 enCours="Suppression…"
                 couleur="corail"
@@ -98,8 +119,8 @@ export function GestionDossiers({ espace, dossier, creer }: PropsGestion) {
       </div>
       {modifier && dossier && !dossier.droits.supprimer && !dossier.vide ? (
         <Texte>
-          Ce dossier n’est pas vide : il ne peut pas être supprimé tant qu’il contient des
-          sous-dossiers ou des documents.
+          Ce dossier n’est pas vide : il ne peut pas être supprimé tant qu’il
+          contient des sous-dossiers ou des documents.
         </Texte>
       ) : null}
     </section>

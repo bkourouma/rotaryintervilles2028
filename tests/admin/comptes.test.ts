@@ -16,6 +16,7 @@ import {
   soumettreReinitialisation,
 } from "@/components/admin/comptes/soumissions";
 import { seDeconnecter } from "@/components/admin/soumissionsSession";
+import { FAITS_COMPTES } from "@/components/admin/comptes/faits";
 import { consommerTemoin } from "@/components/admin/temoin";
 import PageComptes from "@/app/admin/(espace)/comptes/page";
 import * as moteur from "@/server/actions/comptes";
@@ -130,7 +131,9 @@ describe("gestion des comptes par un administrateur", () => {
     await expect(
       soumettreCreation({}, formulaire({ ...saisie, email: "nouveau@example.test" })),
     ).rejects.toThrow(RETOUR);
-    expect(await consommerTemoin(admin.id)).toMatchObject({ code: "compte-cree" });
+    expect(await consommerTemoin(admin.id)).toMatchObject({
+      fait: FAITS_COMPTES["compte-cree"],
+    });
   });
 
   it("désactive, réactive, réinitialise, mais pas son propre compte", async () => {
@@ -144,7 +147,7 @@ describe("gestion des comptes par un administrateur", () => {
       [soumettreReinitialisation, "mot-de-passe-reinitialise"],
     ] as const) {
       await expect(soumettre({}, cible)).rejects.toThrow(RETOUR);
-      expect(await consommerTemoin(admin.id)).toMatchObject({ code });
+      expect(await consommerTemoin(admin.id)).toMatchObject({ fait: FAITS_COMPTES[code] });
     }
 
     const soi = formulaire({ compteId: admin.id, motDePasse: NOUVEAU });
@@ -182,7 +185,9 @@ describe("changement de son mot de passe", () => {
     await expect(soumettreChangement({}, saisie(NOUVEAU))).rejects.toThrow(
       /^REDIRECTION \/admin\/mon-compte$/,
     );
-    expect(await consommerTemoin(membre.id)).toMatchObject({ code: "mot-de-passe-change" });
+    expect(await consommerTemoin(membre.id)).toMatchObject({
+      fait: FAITS_COMPTES["mot-de-passe-change"],
+    });
     expect(await verifierMotDePasse(NOUVEAU, await relire(membre.id))).toBe(true);
     expect(await rappelMasque(membre.id)).toBe(true);
     expect(await rappelMasque(admin.id)).toBe(false);

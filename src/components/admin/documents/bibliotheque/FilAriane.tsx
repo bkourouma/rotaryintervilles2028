@@ -9,7 +9,11 @@ export function FilAriane({ miettes }: { miettes: readonly Miette[] }) {
       <ol>
         {miettes.map(({ libelle, href }, rang) => (
           <li key={href ?? rang}>
-            {href ? <Link href={href}>{libelle}</Link> : <span aria-current="page">{libelle}</span>}
+            {href ? (
+              <Link href={href}>{libelle}</Link>
+            ) : (
+              <span aria-current="page">{libelle}</span>
+            )}
           </li>
         ))}
       </ol>

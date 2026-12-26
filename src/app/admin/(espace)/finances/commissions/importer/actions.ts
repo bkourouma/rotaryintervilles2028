@@ -1,9 +1,9 @@
 "use server";
 
-import { conclureLot } from "@/components/admin/documents/partage/conclure";
+import { conclure } from "@/components/admin/conclure";
 import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
 import { refusCsv } from "@/components/admin/finances/budget/importation";
-import { accorder } from "@/components/admin/format";
+import { FAITS_FINANCES } from "@/components/admin/finances/faits";
 import { importerBudget } from "@/server/projet/actions/budget";
 
 export async function importerFichier(
@@ -18,14 +18,11 @@ export async function importerFichier(
   if (refus) return { erreurs: { contenu: [refus] } };
 
   const resultat = await importerBudget({ contenu: await fichier.text() });
-  return conclureLot(
+  return conclure(
     resultat,
     formulaire,
-    ({ creees, ignorees }) => ({
-      type: "succes",
-      titre: "Import terminé",
-      detail: `${accorder(creees, "ligne créée", "lignes créées")}\u00A0; ${accorder(ignorees, "ligne déjà enregistrée, inchangée", "lignes déjà enregistrées, inchangées")}.`,
-    }),
+    ({ creees, ignorees }) =>
+      FAITS_FINANCES["import-termine"](creees, ignorees),
     { destination: "/admin/finances" },
   );
 }

@@ -12,7 +12,7 @@ import { comptesAjoutables } from "@/components/admin/projet/commissions/afficha
 import { DepliantCompte } from "@/components/admin/projet/commissions/DepliantCompte";
 import { Membres } from "@/components/admin/projet/commissions/Membres";
 import { soumettreAjout } from "@/components/admin/projet/commissions/soumissions";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { ListeActivites } from "@/components/admin/projet/socle/CarteActivite";
 import { profilDeLaPage } from "@/components/admin/projet/socle/droits";
 import { Introuvable } from "@/components/admin/projet/socle/Etats";
@@ -85,7 +85,7 @@ export default async function PageCommission({ params }: Props) {
           </Capsule>
         ) : null}
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
 
       <div className={styles.page}>
         <section aria-labelledby="titre-avancement" className={styles.section}>

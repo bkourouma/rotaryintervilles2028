@@ -230,9 +230,7 @@ describe("calculs du tableau de bord", () => {
 
 describe("tableau de bord d’une base vide", () => {
   it("le dit et indique la suite, sans tableau ni montant", async () => {
-    const page = renderToStaticMarkup(
-      await PageTableauDeBord({ searchParams: Promise.resolve({}) }),
-    );
+    const page = renderToStaticMarkup(await PageTableauDeBord());
     expect(page.match(/<h1/g)).toHaveLength(1);
     expect(page).toContain("Aucune inscription pour l’instant");
     expect(page).toContain('href="/inscription"');

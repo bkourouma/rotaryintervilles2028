@@ -9,7 +9,7 @@ import {
   LIGNES_VIDES_MODIFICATION,
   lignesVides,
 } from "@/components/admin/projet/reunions/saisies";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { Introuvable, PageReservee } from "@/components/admin/projet/socle/Etats";
 import { listerComptesPresentables, listerComptesRendus } from "@/server/projet/actions/reunions";
 import { LIBELLE_PLENIERE, nomCommission } from "@/server/projet/referentiel";
@@ -62,7 +62,7 @@ export default async function PageModifierCompteRendu({
         description={compteRendu.titre}
         parent={{ href: fiche, libelle: "Compte rendu" }}
       />
-      <BandeauProjet />
+      <BandeauResultat />
       <FormulaireCompteRendu
         id={compteRendu.id}
         retour={`${fiche}/modifier`}

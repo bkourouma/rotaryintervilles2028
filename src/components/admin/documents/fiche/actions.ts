@@ -4,6 +4,7 @@
 // session et les droits.
 import { redirect } from "next/navigation";
 
+import { annoncer, conclure } from "@/components/admin/conclure";
 import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
 import { exigerCompte, sessionRefusee } from "@/components/admin/garde";
 import { CONNEXION_EXPIREE } from "@/components/admin/url";
@@ -20,15 +21,18 @@ import {
 import { delierDocument, lierDocument } from "@/server/documents/actions/liens";
 import { detailDocument } from "@/server/documents/actions/lectures";
 
-import { annoncerEt, conclureLot } from "../partage/conclure";
-import { CHEMIN_CORBEILLE, CHEMIN_DOCUMENTS, lienFiche, lireDestination } from "./affichage";
+import { FAITS_DOCUMENTS } from "../faits";
+import {
+  CHEMIN_CORBEILLE,
+  CHEMIN_DOCUMENTS,
+  lienFiche,
+  lireDestination,
+} from "./affichage";
 
 const texte = (formulaire: FormData, nom: string) => {
   const valeur = formulaire.get(nom);
   return typeof valeur === "string" ? valeur : "";
 };
-
-const succes = (titre: string, detail: string) => ({ type: "succes" as const, titre, detail });
 
 /** Après un envoi : on relit, et l’on n’annonce que ce qui vient de ce compte. */
 async function lireEnvoi(id: string) {
@@ -38,11 +42,7 @@ async function lireEnvoi(id: string) {
   if (!resultat.ok) {
     if (sessionRefusee(resultat)) redirect(CONNEXION_EXPIREE);
     // Absent ou invisible, sans distinction et sans titre.
-    return annoncerEt(CHEMIN_DOCUMENTS, {
-      type: "erreur",
-      titre: "Document introuvable",
-      detail: "Ce document n’existe pas, ou votre compte ne permet pas de le consulter.",
-    });
+    return annoncer(CHEMIN_DOCUMENTS, FAITS_DOCUMENTS["document-introuvable"]);
   }
   return { acteur, document: resultat.document };
 }
@@ -50,19 +50,16 @@ async function lireEnvoi(id: string) {
 export async function confirmerDepot(id: string): Promise<void> {
   const { acteur, document } = await lireEnvoi(id);
   if (document.auteur.id !== acteur) redirect(CHEMIN_DOCUMENTS);
-  await annoncerEt(
-    lienFiche(document.id),
-    succes("Document déposé", "Il est enregistré comme brouillon."),
-  );
+  await annoncer(lienFiche(document.id), FAITS_DOCUMENTS["document-depose"]);
 }
 
 export async function confirmerVersion(documentId: string): Promise<void> {
   const { acteur, document } = await lireEnvoi(documentId);
   const [derniere] = document.versions;
   if (derniere?.auteur.id !== acteur) redirect(lienFiche(document.id));
-  await annoncerEt(
+  await annoncer(
     lienFiche(document.id),
-    succes("Nouvelle version ajoutée", `La version ${derniere.numero} est la version courante.`),
+    FAITS_DOCUMENTS["version-ajoutee"](derniere.numero),
   );
 }
 
@@ -75,19 +72,18 @@ export async function soumettreInfos(
     titre: texte(formulaire, "titre"),
     description: texte(formulaire, "description"),
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    succes("Document modifié", "Le titre et la description sont à jour."),
-    { conserver: ["titre", "description"] },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["document-modifie"], {
+    conserver: ["titre", "description"],
+  });
 }
 
 export async function soumettreDeplacement(
   _etat: EtatFormulaire,
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
-  const { espace, dossierId } = lireDestination(texte(formulaire, "destination"));
+  const { espace, dossierId } = lireDestination(
+    texte(formulaire, "destination"),
+  );
   const change = espace !== texte(formulaire, "espaceActuel");
   const resultat = await deplacerDocument({
     id: texte(formulaire, "id"),
@@ -95,11 +91,7 @@ export async function soumettreDeplacement(
     dossierId,
     visibilite: change ? texte(formulaire, "visibilite") : "",
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    succes("Document déplacé", "Il est rangé à son nouvel emplacement."),
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["document-deplace"]);
 }
 
 export async function soumettreStatut(
@@ -110,11 +102,7 @@ export async function soumettreStatut(
     id: texte(formulaire, "id"),
     statut: texte(formulaire, "statut"),
   });
-  return conclureLot(
-    resultat,
-    formulaire,
-    succes("Statut changé", "Le nouveau statut est enregistré."),
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["statut-change"]);
 }
 
 export async function soumettreVisibilite(
@@ -128,13 +116,15 @@ export async function soumettreVisibilite(
     // Les personnes cochées ne comptent que pour « Personnes désignées ».
     acces:
       visibilite === "RESTREINT"
-        ? formulaire.getAll("acces").filter((v): v is string => typeof v === "string")
+        ? formulaire
+            .getAll("acces")
+            .filter((v): v is string => typeof v === "string")
         : undefined,
   });
-  return conclureLot(
+  return conclure(
     resultat,
     formulaire,
-    succes("Visibilité enregistrée", "Les accès au document sont à jour."),
+    FAITS_DOCUMENTS["visibilite-enregistree"],
   );
 }
 
@@ -143,9 +133,12 @@ export async function soumettreReprise(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const numero = texte(formulaire, "numero");
-  const resultat = await restaurerVersion({ documentId: texte(formulaire, "id"), numero });
-  return conclureLot(resultat, formulaire, ({ numero: nouveau }) =>
-    succes("Version reprise", `La version ${numero} est reprise en version ${nouveau}.`),
+  const resultat = await restaurerVersion({
+    documentId: texte(formulaire, "id"),
+    numero,
+  });
+  return conclure(resultat, formulaire, ({ numero: nouveau }) =>
+    FAITS_DOCUMENTS["version-reprise"](numero, nouveau),
   );
 }
 
@@ -162,14 +155,7 @@ export async function soumettreLien(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await lierDocument(lien(formulaire));
-  return conclureLot(
-    resultat,
-    formulaire,
-    succes(
-      "Lien ajouté",
-      "Le document est une référence de la dépense\u00A0: il ne vaut pas justificatif.",
-    ),
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["lien-ajoute"]);
 }
 
 export async function soumettreDeliaison(
@@ -177,7 +163,7 @@ export async function soumettreDeliaison(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await delierDocument(lien(formulaire));
-  return conclureLot(resultat, formulaire, succes("Lien retiré", "Le document reste en place."));
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["lien-retire"]);
 }
 
 export async function soumettreSuppression(
@@ -185,10 +171,10 @@ export async function soumettreSuppression(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await supprimerDocument(texte(formulaire, "id"));
-  return conclureLot(
+  return conclure(
     resultat,
     formulaire,
-    succes("Document mis à la corbeille", "Il peut être restauré pendant le délai affiché."),
+    FAITS_DOCUMENTS["document-a-la-corbeille"],
     { destination: CHEMIN_CORBEILLE },
   );
 }
@@ -198,12 +184,9 @@ export async function soumettreRestauration(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await restaurerDocument(texte(formulaire, "id"));
-  return conclureLot(
-    resultat,
-    formulaire,
-    succes("Document restauré", "Il est de nouveau dans la bibliothèque."),
-    { destination: ({ id }) => lienFiche(id) },
-  );
+  return conclure(resultat, formulaire, FAITS_DOCUMENTS["document-restaure"], {
+    destination: ({ id }) => lienFiche(id),
+  });
 }
 
 export async function soumettrePurge(
@@ -213,17 +196,14 @@ export async function soumettrePurge(
   if (texte(formulaire, "irreversible") !== "on") {
     return {
       erreurs: {
-        irreversible: ["Cochez la case pour confirmer que la suppression est irréversible."],
+        irreversible: [
+          "Cochez la case pour confirmer que la suppression est irréversible.",
+        ],
       },
     };
   }
   const resultat = await purgerDocument(texte(formulaire, "id"));
-  return conclureLot(resultat, formulaire, ({ fichiersNonEffaces }) =>
-    succes(
-      "Document supprimé définitivement",
-      fichiersNonEffaces > 0
-        ? "Un fichier n’a pas pu être effacé du disque\u00A0: prévenez l’administrateur technique."
-        : "Ses fichiers ont été effacés.",
-    ),
+  return conclure(resultat, formulaire, ({ fichiersNonEffaces }) =>
+    FAITS_DOCUMENTS["document-purge"](fichiersNonEffaces),
   );
 }

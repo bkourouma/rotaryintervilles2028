@@ -11,7 +11,7 @@ import {
   lireFiltresReunions,
   PLENIERE,
 } from "@/components/admin/projet/reunions/saisies";
-import { BandeauProjet } from "@/components/admin/projet/socle/BandeauProjet";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { accorder, jourAvecSemaine } from "@/components/admin/projet/socle/formats";
 import { MarqueStatutCompteRendu } from "@/components/admin/projet/socle/Marques";
 import { construireLien, type ParametresUrl } from "@/components/admin/url";
@@ -46,7 +46,7 @@ export default async function PageReunions({
       >
         {peutCreer && comptesRendus.total > 0 ? nouveau : null}
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
       <form method="get" action={CHEMIN} className={styles.filtres}>
         <ListeDeroulante
           name="filtre"

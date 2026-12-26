@@ -3,6 +3,7 @@
 import type { z } from "zod";
 
 import {
+  estClos,
   LIBELLES_PRIORITE_ACTIVITE,
   LIBELLES_STATUT_ACTIVITE,
   type PrioriteActivite,
@@ -20,7 +21,13 @@ import {
 } from "@/server/projet/validation/commun";
 
 import { nettoyerTerme } from "../../recherche/memoire";
-import { jourEnLettres } from "../socle/formats";
+import {
+  jourEnLettres,
+  LIBELLES_PERIODE,
+  type Periode,
+  periodeDe,
+  PERIODES,
+} from "../socle/formats";
 
 export interface Filtres {
   commission?: CommissionId;
@@ -32,6 +39,8 @@ export interface Filtres {
   echeanceAu?: string;
   enRetard?: true;
   texte?: string;
+  /** Période du tableau de bord : ouvertes seulement. Posée par « Tout voir ». */
+  periode?: Periode;
 }
 
 const lire = <T>(schema: z.ZodType<T>, valeur: unknown): T | undefined => {
@@ -58,6 +67,7 @@ export function nettoyerFiltres(source: Record<string, unknown>): Filtres {
       ? true
       : undefined,
     texte: lire(rechercheTexteSchema, nettoyerTerme(source.texte)),
+    periode: PERIODES.find((periode) => periode === source.periode),
   };
   return Object.fromEntries(
     Object.entries(filtres).filter(([, valeur]) => valeur !== undefined),
@@ -69,11 +79,35 @@ export function compterFiltres({ echeanceDu, echeanceAu, ...autres }: Filtres): 
   return Object.keys(autres).length + (echeanceDu || echeanceAu ? 1 : 0);
 }
 
-/** Part des filtres que le moteur applique ; la personne l’est ici, participants compris. */
-export function filtresMoteur(filtres: Filtres): Omit<Filtres, "personne"> {
+/**
+ * Part des filtres que le moteur connaît ; la personne (participants compris) et la période ne
+ * s’appliquent qu’ici.
+ */
+export function filtresMoteur(filtres: Filtres): Omit<Filtres, "personne" | "periode"> {
   const moteur = { ...filtres };
   delete moteur.personne;
+  delete moteur.periode;
   return moteur;
+}
+
+/**
+ * L’activité passe-t-elle les filtres ? Mêmes règles que le moteur, pour ne pas relire la base.
+ * Le texte fait exception : il porte sur la description, que seul le moteur lit.
+ */
+export function retenue(activite: ResumeActivite, filtres: Filtres, jour: string): boolean {
+  const { commission, statut, priorite, personne, echeanceDu, echeanceAu, enRetard, periode } =
+    filtres;
+  const { echeance } = activite;
+  return (
+    (!commission || activite.commission === commission) &&
+    (!statut || activite.statut === statut) &&
+    (!priorite || activite.priorite === priorite) &&
+    (!echeanceDu || (echeance !== null && echeance >= echeanceDu)) &&
+    (!echeanceAu || (echeance !== null && echeance <= echeanceAu)) &&
+    (!enRetard || activite.enRetard) &&
+    (!periode || (!estClos(activite.statut) && periodeDe(echeance, jour) === periode)) &&
+    (!personne || estAffecte(activite, personne))
+  );
 }
 
 export function estAffecte(
@@ -120,6 +154,7 @@ export function decrireFiltres(
 ): string[] {
   const { commission, statut, priorite, personne, echeanceDu, echeanceAu, enRetard, texte } =
     filtres;
+  const { periode } = filtres;
   const nom = personnes.find(({ id }) => id === personne)?.nom;
   return [
     texte && `texte «\u00A0${texte}\u00A0»`,
@@ -129,5 +164,7 @@ export function decrireFiltres(
     priorite && `priorité ${LIBELLES_PRIORITE_ACTIVITE[priorite].toLowerCase()}`,
     (echeanceDu || echeanceAu) && periodeEnLettres(echeanceDu, echeanceAu),
     enRetard && "en retard",
+    periode &&
+      `période «\u00A0${LIBELLES_PERIODE[periode]}\u00A0», hors terminées et annulées`,
   ].filter((texteFiltre): texteFiltre is string => Boolean(texteFiltre));
 }

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 
 import { ConfirmationAction } from "@/components/admin/ConfirmationAction";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnTetePage } from "@/components/admin/EnTetePage";
-import { estAdministrateur, exigerCompte, exigerResultat } from "@/components/admin/garde";
+import {
+  estAdministrateur,
+  exigerCompte,
+  exigerResultat,
+} from "@/components/admin/garde";
 import { ReserveAdministrateurs } from "@/components/admin/ReserveAdministrateurs";
 import { Marque } from "@/components/admin/Statut";
 import { Montant } from "@/components/admin/Valeurs";
@@ -30,7 +34,9 @@ export default async function PageReglages() {
   const { comptes } = exigerResultat(await listerComptesProjet());
   const alerte = messageApprobateurs(comptes);
   // Un compte désactivé ne figure que s’il garde une habilitation à retirer.
-  const affiches = comptes.filter((compte) => compte.actif || compte.tresorerie);
+  const affiches = comptes.filter(
+    (compte) => compte.actif || compte.tresorerie,
+  );
 
   return (
     <>
@@ -39,10 +45,13 @@ export default async function PageReglages() {
         description="Seuil de seconde approbation et comptes de trésorerie."
         parent={{ href: "/admin/finances", libelle: "Budget" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
       <div className={styles.page}>
         {alerte ? (
-          <Bandeau type="erreur" titre="Les dépenses risquent de rester bloquées">
+          <Bandeau
+            type="erreur"
+            titre="Les dépenses risquent de rester bloquées"
+          >
             {alerte}
           </Bandeau>
         ) : null}
@@ -56,15 +65,15 @@ export default async function PageReglages() {
               "Aucun seuil : une seule approbation suffit, quel que soit le montant."
             ) : (
               <>
-                Au-delà de <Montant valeur={seuilFcfa} />, une dépense demande une seconde
-                approbation, par un administrateur différent.
+                Au-delà de <Montant valeur={seuilFcfa} />, une dépense demande
+                une seconde approbation, par un administrateur différent.
               </>
             )}
           </Texte>
           <Texte>
-            La personne qui saisit ou modifie une dépense ne l’approuve jamais. Au-delà du
-            seuil, il faut donc deux comptes habilités autres qu’elle, dont un administrateur
-            pour la seconde approbation.
+            La personne qui saisit ou modifie une dépense ne l’approuve jamais.
+            Au-delà du seuil, il faut donc deux comptes habilités autres
+            qu’elle, dont un administrateur pour la seconde approbation.
           </Texte>
           <FormulaireChamps
             action={enregistrerSeuil}
@@ -87,8 +96,8 @@ export default async function PageReglages() {
             Comptes de trésorerie
           </Titre>
           <Texte>
-            Un compte de trésorerie gère les lignes du budget, saisit, approuve et paie les
-            dépenses. Un administrateur le peut déjà.
+            Un compte de trésorerie gère les lignes du budget, saisit, approuve
+            et paie les dépenses. Un administrateur le peut déjà.
           </Texte>
           <ul className={`${styles.liste} ${styles.comptes}`}>
             {affiches.map((compte) => (
@@ -98,7 +107,9 @@ export default async function PageReglages() {
                 </Titre>
                 <div className={styles.ligneInfos}>
                   <span>{compte.email}</span>
-                  {compte.role === "ADMINISTRATEUR" ? <span>Administrateur</span> : null}
+                  {compte.role === "ADMINISTRATEUR" ? (
+                    <span>Administrateur</span>
+                  ) : null}
                   {compte.actif ? null : (
                     <Marque ton="barre" signe="barre">
                       Désactivé
@@ -125,8 +136,8 @@ export default async function PageReglages() {
                       couleur="corail"
                     >
                       <p>
-                        Ce compte ne pourra plus agir au titre de la trésorerie. Ses
-                        approbations déjà données restent comptées.
+                        Ce compte ne pourra plus agir au titre de la trésorerie.
+                        Ses approbations déjà données restent comptées.
                       </p>
                     </ConfirmationAction>
                   ) : compte.role === "ADMINISTRATEUR" ? null : (
@@ -142,8 +153,8 @@ export default async function PageReglages() {
                       enCours="Habilitation"
                     >
                       <p>
-                        Ce compte pourra gérer les lignes du budget, saisir, approuver et payer
-                        des dépenses.
+                        Ce compte pourra gérer les lignes du budget, saisir,
+                        approuver et payer des dépenses.
                       </p>
                     </ConfirmationAction>
                   )}

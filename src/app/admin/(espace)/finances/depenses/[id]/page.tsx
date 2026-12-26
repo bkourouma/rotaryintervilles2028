@@ -7,7 +7,7 @@ import { EnTetePage } from "@/components/admin/EnTetePage";
 import { exigerCompte, exigerResultat } from "@/components/admin/garde";
 import { formatDateHeure } from "@/components/admin/format";
 import { Montant } from "@/components/admin/Valeurs";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { EnvoiFichier } from "@/components/admin/documents/partage/EnvoiFichier";
 import { formatTaille } from "@/components/admin/documents/partage/fichiers";
 import { etatDepense, MarqueDepense } from "@/components/admin/finances/etat";
@@ -20,7 +20,10 @@ import {
   supprimerLaDepense,
 } from "@/components/admin/finances/depenses/actions";
 import styles from "@/components/admin/finances/depenses/depenses.module.css";
-import { DepenseIntrouvable, lireDepense } from "@/components/admin/finances/depenses/lecture";
+import {
+  DepenseIntrouvable,
+  lireDepense,
+} from "@/components/admin/finances/depenses/lecture";
 import {
   attendApprobation,
   avertissementModification,
@@ -40,11 +43,18 @@ import { lirePiecesJointes } from "@/server/projet/actions/pieces-jointes";
 import { formaterJour } from "@/server/projet/dates";
 import { peutVoirPieceJointe } from "@/server/projet/droits";
 import { profilConnecte } from "@/server/projet/profil";
-import { libelleTypeFichier, TAILLE_MAX_PIECE_JOINTE } from "@/server/projet/stockage/types";
+import {
+  libelleTypeFichier,
+  TAILLE_MAX_PIECE_JOINTE,
+} from "@/server/projet/stockage/types";
 
 export const metadata: Metadata = { title: "Dépense" };
 
-export default async function PageDepense({ params }: { params: Promise<{ id: string }> }) {
+export default async function PageDepense({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await exigerCompte();
   const { id } = await params;
   const depense = await lireDepense(id);
@@ -69,20 +79,20 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
   // Peut-il voir les justificatifs des autres ? Sinon la liste ne montre que les siens.
   const voitJustificatifs = Boolean(
     profil &&
-      peutVoirPieceJointe(profil, {
-        auteurId: "",
-        supprimeeLe: null,
-        depense: {
-          statut: depense.statut,
-          saisieParId: depense.saisiePar.id,
-          modifieeParId: depense.modifieePar?.id ?? null,
-          valideeParId: depense.valideePar?.id ?? null,
-          montantFcfa: depense.montantFcfa,
-          annuleeLe: depense.annulation?.le ?? null,
-          approbations: [],
-          ligne: { commission: depense.commission },
-        },
-      }),
+    peutVoirPieceJointe(profil, {
+      auteurId: "",
+      supprimeeLe: null,
+      depense: {
+        statut: depense.statut,
+        saisieParId: depense.saisiePar.id,
+        modifieeParId: depense.modifieePar?.id ?? null,
+        valideeParId: depense.valideePar?.id ?? null,
+        montantFcfa: depense.montantFcfa,
+        annuleeLe: depense.annulation?.le ?? null,
+        approbations: [],
+        ligne: { commission: depense.commission },
+      },
+    }),
   );
   const { droits } = depense;
   const supprimable = droits.supprimer && pieces.length === 0;
@@ -94,16 +104,24 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
         titre={depense.libelle}
         parent={{ href: CHEMIN_DEPENSES, libelle: "Dépenses" }}
       />
-      <BandeauLot />
+      <BandeauResultat />
 
       <div className={styles.fiche}>
         {/* Ce qu’il faut pour décider tient sur le premier écran : état, montant, actions. */}
         <section className={styles.decision} aria-label="État et actions">
           <div className={styles.resume}>
             <MarqueDepense etat={etat} />
-            <p className={depense.annulation ? `${styles.montant} ${styles.ancienne}` : styles.montant}>
+            <p
+              className={
+                depense.annulation
+                  ? `${styles.montant} ${styles.ancienne}`
+                  : styles.montant
+              }
+            >
               <span className="lecteur-seul">
-                {depense.annulation ? "Montant annulé\u00A0: " : "Montant\u00A0: "}
+                {depense.annulation
+                  ? "Montant annulé\u00A0: "
+                  : "Montant\u00A0: "}
               </span>
               <Montant valeur={depense.montantFcfa} />
             </p>
@@ -124,7 +142,9 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
           ) : null}
           {parcours.attente ? <p>{parcours.attente}</p> : null}
           {raison ? (
-            <p>{espacer(`Vous ne pouvez pas approuver cette dépense. ${raison}`)}</p>
+            <p>
+              {espacer(`Vous ne pouvez pas approuver cette dépense. ${raison}`)}
+            </p>
           ) : null}
           <div className={styles.actions}>
             {droits.valider && attendApprobation(depense) ? (
@@ -136,7 +156,10 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
                 couleurLibelle="jaune"
                 action={approuverDepense}
                 retour={chemin}
-                champs={{ ...champs, empreinte: empreinteDepense(depense, pieces) }}
+                champs={{
+                  ...champs,
+                  empreinte: empreinteDepense(depense, pieces),
+                }}
                 envoyer="Confirmer l’approbation"
                 enCours="Approbation…"
               >
@@ -229,14 +252,23 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
           <Faits
             faits={[
               { terme: "Date", fait: formaterJour(depense.date) },
-              { terme: "Bénéficiaire", fait: depense.beneficiaire ?? "Non précisé" },
+              {
+                terme: "Bénéficiaire",
+                fait: depense.beneficiaire ?? "Non précisé",
+              },
               {
                 terme: "Saisie par",
                 fait: `${depense.saisiePar.nom}, le ${formatDateHeure(depense.createdAt)}`,
                 large: true,
               },
               ...(depense.modifieePar
-                ? [{ terme: "Dernière modification par", fait: depense.modifieePar.nom, large: true }]
+                ? [
+                    {
+                      terme: "Dernière modification par",
+                      fait: depense.modifieePar.nom,
+                      large: true,
+                    },
+                  ]
                 : []),
               ...(depense.payeeLe && depense.payeePar
                 ? [
@@ -260,7 +292,9 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
             <ol className={styles.etapes}>
               {parcours.etapes.map(({ texte, annulee }) => (
                 <li key={texte}>
-                  {annulee ? <span className="lecteur-seul">Annulée. </span> : null}
+                  {annulee ? (
+                    <span className="lecteur-seul">Annulée. </span>
+                  ) : null}
                   {texte}
                 </li>
               ))}
@@ -276,12 +310,17 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
           </Titre>
           {!voitJustificatifs ? (
             <p>
-              Les justificatifs sont réservés à la trésorerie, aux administrateurs, au responsable
-              de la commission et à la personne qui les a déposés.
+              Les justificatifs sont réservés à la trésorerie, aux
+              administrateurs, au responsable de la commission et à la personne
+              qui les a déposés.
             </p>
           ) : null}
           {peutJoindre && avertissement ? (
-            <p>{espacer(`Toucher aux justificatifs annule l’approbation. ${avertissement}`)}</p>
+            <p>
+              {espacer(
+                `Toucher aux justificatifs annule l’approbation. ${avertissement}`,
+              )}
+            </p>
           ) : null}
           {pieces.length > 0 ? (
             <ul className={styles.pieces}>
@@ -346,12 +385,17 @@ export default async function PageDepense({ params }: { params: Promise<{ id: st
               Documents de référence
             </Titre>
             <p>
-              {espacer("Un document de référence ne vaut pas justificatif : il ne compte pas pour l’approbation.")}
+              {espacer(
+                "Un document de référence ne vaut pas justificatif : il ne compte pas pour l’approbation.",
+              )}
             </p>
             <ul className={styles.pieces}>
               {documents.map((document) => (
                 <li key={document.id}>
-                  <Link href={`/admin/documents/fiche/${document.id}`} className={styles.lien}>
+                  <Link
+                    href={`/admin/documents/fiche/${document.id}`}
+                    className={styles.lien}
+                  >
                     {document.titre}
                   </Link>
                 </li>

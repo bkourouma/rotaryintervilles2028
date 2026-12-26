@@ -3,9 +3,17 @@ import type { Metadata } from "next";
 import { EnTetePage } from "@/components/admin/EnTetePage";
 import { EtatVide } from "@/components/admin/EtatVide";
 import { formatDateHeure } from "@/components/admin/format";
-import { exigerCompte, exigerResultat, sessionRefusee } from "@/components/admin/garde";
+import {
+  exigerCompte,
+  exigerResultat,
+  sessionRefusee,
+} from "@/components/admin/garde";
 import { lireListe } from "@/components/admin/lecture";
-import { lirePage, lireTexte, type ParametresUrl } from "@/components/admin/url";
+import {
+  lirePage,
+  lireTexte,
+  type ParametresUrl,
+} from "@/components/admin/url";
 import {
   CHEMIN_DOCUMENTS,
   lienEspace,
@@ -19,9 +27,16 @@ import { confirmerVersion } from "@/components/admin/documents/fiche/actions";
 import { Telecharger } from "@/components/admin/documents/fiche/Champs";
 import styles from "@/components/admin/documents/fiche/Fiche.module.css";
 import { FormulaireInfos } from "@/components/admin/documents/fiche/FormulaireInfos";
-import { Commandes, type Destination } from "@/components/admin/documents/fiche/Gestion";
-import { Journal, Liens, Versions } from "@/components/admin/documents/fiche/Sections";
-import { BandeauLot } from "@/components/admin/documents/partage/BandeauLot";
+import {
+  Commandes,
+  type Destination,
+} from "@/components/admin/documents/fiche/Gestion";
+import {
+  Journal,
+  Liens,
+  Versions,
+} from "@/components/admin/documents/fiche/Sections";
+import { BandeauResultat } from "@/components/admin/BandeauResultat";
 import { Depliant } from "@/components/admin/documents/partage/Depliant";
 import { EnvoiFichier } from "@/components/admin/documents/partage/EnvoiFichier";
 import { Marque } from "@/components/admin/Statut";
@@ -41,7 +56,10 @@ import type { DetailDocument } from "@/server/documents/lectures/documents";
 import { listerDepenses } from "@/server/projet/actions/budget";
 import { formaterJour } from "@/server/projet/dates";
 import { TAILLE_MAX_DOCUMENT } from "@/server/projet/stockage/types";
-import { LONGUEUR_MAX_TEXTE_LONG, LONGUEUR_MAX_TITRE } from "@/server/projet/validation/commun";
+import {
+  LONGUEUR_MAX_TEXTE_LONG,
+  LONGUEUR_MAX_TITRE,
+} from "@/server/projet/validation/commun";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -67,15 +85,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Destinations d’un déplacement, avec leurs dossiers. */
-async function lireDestinations(document: DetailDocument): Promise<Destination[]> {
+async function lireDestinations(
+  document: DetailDocument,
+): Promise<Destination[]> {
   return Promise.all(
     document.destinations.map(async ({ commission, nom }) => {
-      const arbre = await arborescenceDossiers({ espace: commission ?? "commun" });
+      const arbre = await arborescenceDossiers({
+        espace: commission ?? "commun",
+      });
       const dossiers = arbre.ok ? optionsDossiers(arbre.dossiers) : [];
       return {
         nom,
         options: [
-          { valeur: valeurDestination(commission), libelle: `${nom}, hors dossier` },
+          {
+            valeur: valeurDestination(commission),
+            libelle: `${nom}, hors dossier`,
+          },
           ...dossiers.map((d) => ({
             valeur: valeurDestination(commission, d.valeur),
             libelle: d.libelle,
@@ -119,9 +144,10 @@ export default async function PageFiche({ params, searchParams }: Props) {
           titre={INTROUVABLE}
           actions={<Capsule href={CHEMIN_DOCUMENTS}>Bibliothèque</Capsule>}
         >
-          Ce document n’existe pas, ou votre compte ne permet pas de le consulter.
+          Ce document n’existe pas, ou votre compte ne permet pas de le
+          consulter.
         </EtatVide>
-        <BandeauLot />
+        <BandeauResultat />
       </>
     );
   }
@@ -150,11 +176,20 @@ export default async function PageFiche({ params, searchParams }: Props) {
   );
   const depenses = await lireDepenses(document);
   const journal = droits.voirJournal
-    ? await lireListe(page, (p) => journalDocument({ documentId: id, page: p, parPage: 10 }))
+    ? await lireListe(page, (p) =>
+        journalDocument({ documentId: id, page: p, parPage: 10 }),
+      )
     : null;
   const noms = {
-    comptes: new Map([...comptes, ...document.versions.map((v) => v.auteur)].map((c) => [c.id, c.nom])),
-    dossiers: new Map(document.dossier ? [[document.dossier.id, document.dossier.nom]] : []),
+    comptes: new Map(
+      [...comptes, ...document.versions.map((v) => v.auteur)].map((c) => [
+        c.id,
+        c.nom,
+      ]),
+    ),
+    dossiers: new Map(
+      document.dossier ? [[document.dossier.id, document.dossier.nom]] : [],
+    ),
   };
 
   return (
@@ -167,13 +202,14 @@ export default async function PageFiche({ params, searchParams }: Props) {
             parcourt
               ? {
                   href: lienEspace(espace.commission, document.dossier?.id),
-                  libelle: document.dossier?.nom ?? nomEspace(espace.commission),
+                  libelle:
+                    document.dossier?.nom ?? nomEspace(espace.commission),
                 }
               : { href: CHEMIN_DOCUMENTS, libelle: "Documents" }
           }
         />
       </div>
-      <BandeauLot />
+      <BandeauResultat />
       <div className={styles.page}>
         <section aria-labelledby="titre-document" className={styles.section}>
           <h2 id="titre-document" className="lecteur-seul">
@@ -181,8 +217,20 @@ export default async function PageFiche({ params, searchParams }: Props) {
           </h2>
           <div className={styles.resume}>
             <Marque
-              ton={document.statut === "VALIDE" ? "terre" : document.statut === "ARCHIVE" ? "barre" : "eau"}
-              signe={document.statut === "VALIDE" ? "coche" : document.statut === "ARCHIVE" ? "barre" : "horloge"}
+              ton={
+                document.statut === "VALIDE"
+                  ? "terre"
+                  : document.statut === "ARCHIVE"
+                    ? "barre"
+                    : "eau"
+              }
+              signe={
+                document.statut === "VALIDE"
+                  ? "coche"
+                  : document.statut === "ARCHIVE"
+                    ? "barre"
+                    : "horloge"
+              }
             >
               {document.libelleStatut}
             </Marque>
@@ -201,23 +249,41 @@ export default async function PageFiche({ params, searchParams }: Props) {
               ...(document.description
                 ? [{ terme: "Description", fait: document.description }]
                 : []),
-              { terme: "Déposé par", fait: `${document.auteur.nom}, le ${formatDateHeure(document.creeLe)}` },
-              { terme: "Modifié", fait: `le ${formatDateHeure(document.modifieLe)}` },
-              ...(versionCourante ? [{ terme: "Fichier", fait: versionCourante.nomFichier }] : []),
+              {
+                terme: "Déposé par",
+                fait: `${document.auteur.nom}, le ${formatDateHeure(document.creeLe)}`,
+              },
+              {
+                terme: "Modifié",
+                fait: `le ${formatDateHeure(document.modifieLe)}`,
+              },
+              ...(versionCourante
+                ? [{ terme: "Fichier", fait: versionCourante.nomFichier }]
+                : []),
               ...(document.etiquettes.length
-                ? [{ terme: "Étiquettes", fait: document.etiquettes.join(", ") }]
+                ? [
+                    {
+                      terme: "Étiquettes",
+                      fait: document.etiquettes.join(", "),
+                    },
+                  ]
                 : []),
               ...(document.acces && document.visibilite === "RESTREINT"
                 ? [
                     {
                       terme: "Personnes désignées",
-                      fait: document.acces.map((p) => p.nom).join(", ") || "Aucune",
+                      fait:
+                        document.acces.map((p) => p.nom).join(", ") || "Aucune",
                     },
                   ]
                 : []),
             ]}
           />
-          <Commandes document={document} destinations={destinations} comptes={comptes} />
+          <Commandes
+            document={document}
+            destinations={destinations}
+            comptes={comptes}
+          />
         </section>
 
         <section aria-labelledby="versions" className={styles.section}>
@@ -237,7 +303,8 @@ export default async function PageFiche({ params, searchParams }: Props) {
                 >
                   <div className={styles.champs}>
                     <Texte serre>
-                      La nouvelle version devient la version courante. Les anciennes restent.
+                      La nouvelle version devient la version courante. Les
+                      anciennes restent.
                     </Texte>
                     <EnvoiFichier
                       route={`/api/documents/${encodeURIComponent(id)}/versions`}
@@ -248,7 +315,12 @@ export default async function PageFiche({ params, searchParams }: Props) {
                       libelleFichier="Fichier de la nouvelle version"
                       libelles={{ note: "Note", fichier: "Fichier" }}
                     >
-                      <ZoneTexte name="note" label="Note sur cette version" rows={2} maxLength={500} />
+                      <ZoneTexte
+                        name="note"
+                        label="Note sur cette version"
+                        rows={2}
+                        maxLength={500}
+                      />
                     </EnvoiFichier>
                   </div>
                 </Depliant>

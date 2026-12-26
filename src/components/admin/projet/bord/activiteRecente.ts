@@ -13,18 +13,17 @@ export interface EntreeRecente {
   le: Date;
 }
 
-/** Lignes lues avant fusion ; un compte de changements ne dépasse pas cette fenêtre. */
-const LIGNES_LUES = 40;
+/** Lignes lues par lot avant fusion. */
+const LIGNES_PAR_LOT = 40;
+/** Borne de lecture : au-delà, on montre ce qu’on a trouvé. */
+const LOTS_MAX = 25;
 
-/**
- * Derniers changements des activités que ce compte voit, du plus récent au plus ancien. Les
- * changements d’un même auteur sur le même champ d’une activité n’en font qu’un, le dernier.
- */
-export async function lireActiviteRecente(profil: Profil, limite = 5): Promise<EntreeRecente[]> {
-  const lignes = await db.historiqueActivite.findMany({
+function lireLot(profil: Profil, apresId?: string) {
+  return db.historiqueActivite.findMany({
     where: { activite: { commission: { in: commissionsVisibles(profil) } } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: LIGNES_LUES,
+    take: LIGNES_PAR_LOT,
+    ...(apresId && { cursor: { id: apresId }, skip: 1 }),
     select: {
       id: true,
       champ: true,
@@ -35,12 +34,28 @@ export async function lireActiviteRecente(profil: Profil, limite = 5): Promise<E
       activite: { select: { id: true, titre: true } },
     },
   });
-  const groupes = new Map<string, { derniere: (typeof lignes)[number]; nombre: number }>();
-  for (const ligne of lignes) {
-    const cle = JSON.stringify([ligne.auteurId, ligne.activite.id, ligne.champ]);
-    const groupe = groupes.get(cle);
-    if (groupe) groupe.nombre += 1;
-    else groupes.set(cle, { derniere: ligne, nombre: 1 });
+}
+
+type Ligne = Awaited<ReturnType<typeof lireLot>>[number];
+
+/**
+ * Derniers changements des activités que ce compte voit, du plus récent au plus ancien. Les
+ * changements d’un même auteur sur le même champ d’une activité n’en font qu’un, le dernier ;
+ * leur nombre porte sur les lignes lues. On lit par lots jusqu’à `limite` entrées distinctes.
+ */
+export async function lireActiviteRecente(profil: Profil, limite = 5): Promise<EntreeRecente[]> {
+  const groupes = new Map<string, { derniere: Ligne; nombre: number }>();
+  let apresId: string | undefined;
+  for (let lot = 0; lot < LOTS_MAX && groupes.size < limite; lot += 1) {
+    const lignes = await lireLot(profil, apresId);
+    for (const ligne of lignes) {
+      const cle = JSON.stringify([ligne.auteurId, ligne.activite.id, ligne.champ]);
+      const groupe = groupes.get(cle);
+      if (groupe) groupe.nombre += 1;
+      else groupes.set(cle, { derniere: ligne, nombre: 1 });
+    }
+    if (lignes.length < LIGNES_PAR_LOT) break;
+    apresId = lignes[lignes.length - 1].id;
   }
   return [...groupes.values()].slice(0, limite).map(({ derniere, nombre }) => {
     const { id, champ, apres, createdAt, auteur, activite } = derniere;

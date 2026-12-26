@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +9,7 @@ import {
   navigationPour,
   type EntreeMenu,
 } from "@/components/admin/navigation";
+import { etatCourant } from "@/components/admin/navigation.courant";
 
 const titres = (role: "MEMBRE" | "ADMINISTRATEUR", entrees?: readonly EntreeMenu[]) =>
   navigationPour(role, entrees).groupes.map(({ titre }) => titre);
@@ -84,6 +85,64 @@ describe("droits et groupes", () => {
       "Finances",
       "Communication",
       "Comité",
+    ]);
+  });
+});
+
+// Routes lues dans le dossier : une page ajoutée est vérifiée d’office. `[x]` : faux identifiant.
+const ROUTES = readdirSync(
+  fileURLToPath(new URL("../../src/app/admin/(espace)", import.meta.url)),
+  { recursive: true, encoding: "utf8" },
+)
+  .map((fichier) => fichier.replaceAll("\\", "/"))
+  .filter((fichier) => /(^|\/)page\.tsx$/.test(fichier))
+  .map((fichier) => `/admin/${fichier}`.replace(/\/page\.tsx$/, "").replace(/\[[^\]]+\]/g, "x1"));
+
+describe.each(["MEMBRE", "ADMINISTRATEUR"] as const)("surlignage, %s", (role) => {
+  const { principaux, secondaires } = navigationPour(role);
+  const liens = [...principaux, ...secondaires, { href: MON_COMPTE, couvertes: undefined }];
+  const courantes = (chemin: string) =>
+    liens.flatMap(({ href, couvertes }) => {
+      const etat = etatCourant(href, chemin, couvertes);
+      return etat ? [{ href, etat }] : [];
+    });
+
+  it("découvre les routes", () => {
+    expect(ROUTES).toContain("/admin");
+    expect(ROUTES).toContain("/admin/finances/depenses/x1/modifier");
+  });
+
+  it.each(ROUTES)("marque une seule entrée sur %s", (route) => {
+    // Seule justification : la page réservée, dont le membre n’a pas l’entrée.
+    const attendu = role === "MEMBRE" && route === "/admin/comptes" ? 0 : 1;
+    const marquees = courantes(route);
+    expect(marquees).toHaveLength(attendu);
+    for (const { href, etat } of marquees) expect(etat).toBe(href === route ? "page" : "true");
+  });
+
+  it("choisit l’entrée la plus précise", () => {
+    const cas = {
+      "/admin/projet": "/admin/projet",
+      "/admin/projet/activites/calendrier": "/admin/projet/activites",
+      "/admin/projet/jalons": "/admin/projet/jalons",
+      "/admin/finances/reglages": "/admin/finances",
+      "/admin/finances/depenses/x1": "/admin/finances/depenses",
+    };
+    for (const [route, href] of Object.entries(cas)) {
+      expect(courantes(route).map((c) => c.href), route).toEqual([href]);
+    }
+  });
+});
+
+describe("liens envoyés au navigateur", () => {
+  it("ne nomme pas une sous-entrée interdite dans les entrées couvertes", () => {
+    const entrees: EntreeMenu[] = [
+      { href: "/admin/a", libelle: "A" },
+      { href: "/admin/a/b", libelle: "B", role: "ADMINISTRATEUR" },
+    ];
+    expect(JSON.stringify(navigationPour("MEMBRE", entrees))).not.toContain("/admin/a/b");
+    expect(navigationPour("ADMINISTRATEUR", entrees).secondaires[0].couvertes).toEqual([
+      "/admin/a/b",
     ]);
   });
 });

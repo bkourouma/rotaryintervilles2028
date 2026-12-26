@@ -1,8 +1,12 @@
 "use server";
 
-import { conclureLot } from "@/components/admin/documents/partage/conclure";
+import { conclure } from "@/components/admin/conclure";
 import type { EtatFormulaire } from "@/components/admin/etatFormulaire";
-import { accorderTresorerie, retirerTresorerie } from "@/server/projet/actions/appartenances";
+import { FAITS_FINANCES } from "@/components/admin/finances/faits";
+import {
+  accorderTresorerie,
+  retirerTresorerie,
+} from "@/server/projet/actions/appartenances";
 import { reglerSeuilApprobation } from "@/server/projet/actions/budget";
 
 export async function enregistrerSeuil(
@@ -12,17 +16,10 @@ export async function enregistrerSeuil(
   const resultat = await reglerSeuilApprobation({
     seuilFcfa: formulaire.get("seuilFcfa"),
   });
-  return conclureLot(
+  return conclure(
     resultat,
     formulaire,
-    ({ seuilFcfa }) => ({
-      type: "succes",
-      titre: "Seuil enregistré",
-      detail:
-        seuilFcfa === null
-          ? "Aucun seuil\u00A0: une seule approbation suffit."
-          : "La règle s’applique aux prochaines approbations.",
-    }),
+    ({ seuilFcfa }) => FAITS_FINANCES["seuil-enregistre"](seuilFcfa),
     { conserver: ["seuilFcfa"] },
   );
 }
@@ -32,11 +29,7 @@ export async function accorder(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await accorderTresorerie(formulaire.get("compteId"));
-  return conclureLot(resultat, formulaire, {
-    type: "succes",
-    titre: "Trésorerie accordée",
-    detail: "Ce compte peut maintenant saisir, approuver et payer des dépenses.",
-  });
+  return conclure(resultat, formulaire, FAITS_FINANCES["tresorerie-accordee"]);
 }
 
 export async function retirer(
@@ -44,9 +37,5 @@ export async function retirer(
   formulaire: FormData,
 ): Promise<EtatFormulaire> {
   const resultat = await retirerTresorerie(formulaire.get("compteId"));
-  return conclureLot(resultat, formulaire, {
-    type: "succes",
-    titre: "Trésorerie retirée",
-    detail: "Les approbations déjà données restent comptées.",
-  });
+  return conclure(resultat, formulaire, FAITS_FINANCES["tresorerie-retiree"]);
 }

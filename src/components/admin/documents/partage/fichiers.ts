@@ -1,5 +1,8 @@
 // Contrôle d’un fichier avant l’envoi et textes d’aide. Module pur : le moteur reste seul juge.
-import { extensionAdmise, messageTropGros } from "@/server/projet/stockage/types";
+import {
+  extensionAdmise,
+  messageTropGros,
+} from "@/server/projet/stockage/types";
 
 export const TYPES_ANNONCES =
   "PDF, images (JPEG, PNG, WebP), Word, Excel et PowerPoint récents (.docx, .xlsx, .pptx), " +
@@ -15,7 +18,10 @@ export const CONSEIL_FORMATS =
  * pour un fichier vide ou trop gros.
  */
 export function refusDeType(messages: readonly string[] | undefined): boolean {
-  return messages?.some((m) => /^Ce type de fichier n['’]est pas accepté/.test(m)) ?? false;
+  return (
+    messages?.some((m) => /^Ce type de fichier n['’]est pas accepté/.test(m)) ??
+    false
+  );
 }
 
 /** « 25 Mo » */
@@ -35,7 +41,11 @@ const ANCIENS = /\.(doc|dot|xls|xlt|ppt|pps|pot)$/i;
 const HEIC = /\.(heic|heif)$/i;
 
 /** Pourquoi ce fichier serait refusé, et quoi faire ; `null` s’il peut être envoyé. */
-export function refusFichier(nom: string, taille: number, tailleMax: number): string | null {
+export function refusFichier(
+  nom: string,
+  taille: number,
+  tailleMax: number,
+): string | null {
   if (ANCIENS.test(nom)) {
     return "Les anciens formats Office (.doc, .xls, .ppt) sont refusés. Enregistrez le fichier en PDF ou en format récent (.docx, .xlsx, .pptx).";
   }

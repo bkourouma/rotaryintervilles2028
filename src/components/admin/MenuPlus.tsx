@@ -8,8 +8,8 @@ import { ID_CONTENU } from "@/components/site/LienEvitement";
 import { etatCourant } from "./navigation.courant";
 
 interface PropsMenuPlus {
-  /** Adresses du panneau, pour marquer l’onglet quand l’une d’elles est ouverte. */
-  hrefs: readonly string[];
+  /** Liens du panneau, pour marquer l’onglet quand l’un d’eux est courant. */
+  liens: readonly { href: string; couvertes?: readonly string[] }[];
   className?: string;
   onglet: ReactNode;
   children: ReactNode;
@@ -17,9 +17,9 @@ interface PropsMenuPlus {
 
 /**
  * Panneau « Plus » de la barre basse : un dépliant natif, utilisable sans JavaScript.
- * Avec : se referme à la navigation, sur Échap et au toucher en dehors.
+ * Avec : se referme à la navigation, sur Échap, au toucher en dehors et quand le focus en sort.
  */
-export function MenuPlus({ hrefs, className, onglet, children }: PropsMenuPlus) {
+export function MenuPlus({ liens, className, onglet, children }: PropsMenuPlus) {
   const panneau = useRef<HTMLDetailsElement>(null);
   const chemin = usePathname();
 
@@ -33,7 +33,9 @@ export function MenuPlus({ hrefs, className, onglet, children }: PropsMenuPlus) 
   }, [chemin]);
 
   useEffect(() => {
-    const toucher = (evenement: PointerEvent) => {
+    // Toucher en dehors, ou focus passé ailleurs. `focusin` voit aussi le retour depuis la
+    // barre du navigateur ; un toucher qui ne donne le focus à rien ne ferme rien.
+    const sortir = (evenement: Event) => {
       const { current } = panneau;
       if (current?.open && !current.contains(evenement.target as Node)) current.open = false;
     };
@@ -43,10 +45,12 @@ export function MenuPlus({ hrefs, className, onglet, children }: PropsMenuPlus) 
       current.open = false;
       current.querySelector("summary")?.focus();
     };
-    document.addEventListener("pointerdown", toucher);
+    document.addEventListener("pointerdown", sortir);
+    document.addEventListener("focusin", sortir);
     document.addEventListener("keydown", touche);
     return () => {
-      document.removeEventListener("pointerdown", toucher);
+      document.removeEventListener("pointerdown", sortir);
+      document.removeEventListener("focusin", sortir);
       document.removeEventListener("keydown", touche);
     };
   }, []);
@@ -55,7 +59,9 @@ export function MenuPlus({ hrefs, className, onglet, children }: PropsMenuPlus) 
     <details
       ref={panneau}
       className={className}
-      data-courant={hrefs.some((href) => etatCourant(href, chemin)) || undefined}
+      data-courant={
+        liens.some(({ href, couvertes }) => etatCourant(href, chemin, couvertes)) || undefined
+      }
     >
       <summary>{onglet}</summary>
       <div>{children}</div>

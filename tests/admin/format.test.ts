@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { FAITS } from "@/components/admin/faits";
+import { FAITS_COMPTES } from "@/components/admin/comptes/faits";
+import { FAITS_INSCRIPTIONS } from "@/components/admin/faitsInscriptions";
 import {
   accorder,
   apostrophes,
@@ -173,11 +174,24 @@ describe("cheminRetour", () => {
       cheminRetour("/admin/dossiers?recherche=personne%40example.test&club=X&fait=a&ref=b#ancre"),
     ).toBe("/admin/dossiers");
   });
+
+  it("suit la liste de paramètres du module, sans céder sur les saisies libres", () => {
+    const parametres = ["page", "mois"];
+    expect(cheminRetour("/admin/clubs?statut=PAYE&mois=2027-03&page=2", parametres)).toBe(
+      "/admin/clubs?page=2&mois=2027-03",
+    );
+    expect(cheminRetour("/admin/clubs?mois=personne%40example.test", parametres)).toBe(
+      "/admin/clubs",
+    );
+    expect(cheminRetour("//ailleurs.example?mois=2027-03", parametres)).toBe("/admin");
+  });
 });
 
 describe("résultats annoncés", () => {
   it("n’emploie que des textes composés", () => {
-    for (const { titre, detail } of Object.values(FAITS)) {
+    const faits = [...Object.values(FAITS_INSCRIPTIONS), ...Object.values(FAITS_COMPTES)];
+    expect(faits).toHaveLength(14);
+    for (const { titre, detail } of faits) {
       expect(titre + detail).not.toContain("'");
       expect(titre + detail).not.toMatch(/ [:;?!]/);
     }

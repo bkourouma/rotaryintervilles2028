@@ -1,5 +1,9 @@
 // Dépôt sans JavaScript : voir `partage/relais.ts`.
-import { CHEMIN_DEPOT, lienFiche } from "@/components/admin/documents/fiche/affichage";
+import {
+  CHEMIN_DEPOT,
+  lienFiche,
+} from "@/components/admin/documents/fiche/affichage";
+import { FAITS_DOCUMENTS } from "@/components/admin/documents/faits";
 import { relayer } from "@/components/admin/documents/partage/relais";
 import { construireLien } from "@/components/admin/url";
 import { recevoirDocument } from "@/server/documents/routes";
@@ -14,11 +18,7 @@ export function POST(request: Request): Promise<Response> {
     }),
     succes: (id) => ({
       destination: lienFiche(id),
-      annonce: {
-        type: "succes",
-        titre: "Document déposé",
-        detail: "Il est enregistré comme brouillon.",
-      },
+      fait: FAITS_DOCUMENTS["document-depose"],
     }),
   });
 }

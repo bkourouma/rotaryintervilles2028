@@ -11,7 +11,8 @@ import { CHEMINS_VUE } from "./vues";
 
 /**
  * REMPLACE les filtres mémorisés par les champs reçus (`commission`, `statut`, `enRetard`,
- * `responsableId`, tous facultatifs ; une valeur invalide est ignorée), puis ouvre la liste.
+ * `responsableId`, `periode`, tous facultatifs ; une valeur invalide est ignorée), puis ouvre
+ * la liste.
  * `responsableId` retient les activités dont la personne est responsable OU participante.
  */
 export async function voirActivites(formulaire: FormData): Promise<void> {
@@ -23,6 +24,7 @@ export async function voirActivites(formulaire: FormData): Promise<void> {
       statut: formulaire.get("statut"),
       enRetard: formulaire.get("enRetard"),
       personne: formulaire.get("responsableId"),
+      periode: formulaire.get("periode"),
     }),
   );
   redirect(CHEMINS_VUE.liste);

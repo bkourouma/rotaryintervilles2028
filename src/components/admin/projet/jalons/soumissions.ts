@@ -8,43 +8,57 @@ import {
   supprimerJalon,
 } from "@/server/projet/actions/jalons";
 
-import { conclureProjet, type EtatProjet } from "../socle/conclure";
+import { conclure } from "../../conclure";
+import type { EtatFormulaire } from "../../etatFormulaire";
+import { FAITS_PROJET } from "../socle/faits";
+import { PARAMETRES_PROJET } from "../socle/retour";
 import { CHAMPS_JALON_CONSERVES, lireSaisieJalon } from "./saisies";
 
 export async function soumettreCreationJalon(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await creerJalon(lireSaisieJalon(formulaire));
-  return conclureProjet(resultat, formulaire, "jalon-cree", CHAMPS_JALON_CONSERVES);
+  return conclure(resultat, formulaire, FAITS_PROJET["jalon-cree"], {
+    conserver: CHAMPS_JALON_CONSERVES,
+    parametres: PARAMETRES_PROJET,
+  });
 }
 
 export async function soumettreModificationJalon(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await modifierJalon({
     id: formulaire.get("id"),
     ...lireSaisieJalon(formulaire),
   });
-  return conclureProjet(resultat, formulaire, "jalon-modifie", CHAMPS_JALON_CONSERVES);
+  return conclure(resultat, formulaire, FAITS_PROJET["jalon-modifie"], {
+    conserver: CHAMPS_JALON_CONSERVES,
+    parametres: PARAMETRES_PROJET,
+  });
 }
 
 export async function soumettreStatutJalon(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await changerStatutJalon({
     id: formulaire.get("id"),
     statut: formulaire.get("statut"),
   });
-  return conclureProjet(resultat, formulaire, "jalon-statut-change", ["statut"]);
+  return conclure(resultat, formulaire, FAITS_PROJET["jalon-statut-change"], {
+    conserver: ["statut"],
+    parametres: PARAMETRES_PROJET,
+  });
 }
 
 export async function soumettreSuppressionJalon(
-  _etat: EtatProjet,
+  _etat: EtatFormulaire,
   formulaire: FormData,
-): Promise<EtatProjet> {
+): Promise<EtatFormulaire> {
   const resultat = await supprimerJalon(formulaire.get("jalonId"));
-  return conclureProjet(resultat, formulaire, "jalon-supprime");
+  return conclure(resultat, formulaire, FAITS_PROJET["jalon-supprime"], {
+    parametres: PARAMETRES_PROJET,
+  });
 }

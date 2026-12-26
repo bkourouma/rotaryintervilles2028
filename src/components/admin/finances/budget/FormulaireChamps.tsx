@@ -66,15 +66,26 @@ export function FormulaireChamps({
   }, [etat]);
 
   const formulaire = (
-    <form action={soumettre} className={styles.formulaire} aria-busy={attente || undefined}>
+    <form
+      action={soumettre}
+      className={styles.formulaire}
+      aria-busy={attente || undefined}
+    >
       <input type="hidden" name={CHAMP_RETOUR} value={retour} />
       {Object.entries(champs).map(([nom, valeur]) => (
         <input key={nom} type="hidden" name={nom} value={valeur} />
       ))}
       {refuse ? (
-        <Bandeau ref={bandeau} tabIndex={-1} type="erreur" titre="L’action n’a pas été faite">
+        <Bandeau
+          ref={bandeau}
+          tabIndex={-1}
+          type="erreur"
+          titre="L’action n’a pas été faite"
+        >
           {generales.length > 0
-            ? generales.map((message) => <p key={message}>{espacer(apostrophes(message))}</p>)
+            ? generales.map((message) => (
+                <p key={message}>{espacer(apostrophes(message))}</p>
+              ))
             : "Corrigez le champ signalé ci-dessous, puis recommencez."}
         </Bandeau>
       ) : null}
@@ -110,9 +121,13 @@ export function FormulaireChamps({
       {/* Ouvre un panneau sur place : pastille point, comme `ConfirmationAction`. */}
       <summary
         id={depliant.ancre}
-        className={[capsule.capsule, capsule.lilas, capsule.s, capsule.point, styles.commande].join(
-          " ",
-        )}
+        className={[
+          capsule.capsule,
+          capsule.lilas,
+          capsule.s,
+          capsule.point,
+          styles.commande,
+        ].join(" ")}
         data-actif={ouvert || undefined}
       >
         <span className={capsule.libelle}>

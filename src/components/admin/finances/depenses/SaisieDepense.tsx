@@ -11,7 +11,10 @@ import {
   useTransition,
 } from "react";
 
-import { type ActionFormulaire, ETAT_INITIAL } from "@/components/admin/etatFormulaire";
+import {
+  type ActionFormulaire,
+  ETAT_INITIAL,
+} from "@/components/admin/etatFormulaire";
 import { apostrophes } from "@/components/admin/format";
 import { Bandeau } from "@/components/ui/Bandeau";
 import { Capsule } from "@/components/ui/Capsule";
@@ -19,7 +22,10 @@ import { Champ } from "@/components/ui/Champ";
 import { ListeDeroulante } from "@/components/ui/ListeDeroulante";
 import { MessageChamp } from "@/components/ui/MessageChamp";
 import { espacer } from "@/components/ui/Texte.typo";
-import { ACCEPT_FICHIER, TAILLE_MAX_PIECE_JOINTE } from "@/server/projet/stockage/types";
+import {
+  ACCEPT_FICHIER,
+  TAILLE_MAX_PIECE_JOINTE,
+} from "@/server/projet/stockage/types";
 
 import {
   CONSEIL_FORMATS,
@@ -53,13 +59,17 @@ interface PropsSaisieDepense {
   /** Présent en modification. */
   depenseId?: string;
   /** Présents en saisie : permettent d’envoyer un justificatif dans la foulée. */
-  creer?: (formulaire: FormData) => Promise<{ id: string } | { erreurs: Record<string, string[]> }>;
+  creer?: (
+    formulaire: FormData,
+  ) => Promise<{ id: string } | { erreurs: Record<string, string[]> }>;
   confirmer?: (depenseId: string, pieceId: string) => Promise<void>;
 }
 
-type Reponse = { ok: true; id: string } | { ok: false; erreurs: Record<string, string[]> };
+type Reponse =
+  { ok: true; id: string } | { ok: false; erreurs: Record<string, string[]> };
 
-const PANNE = "L’envoi a été interrompu. Vérifiez votre connexion, puis réessayez.";
+const PANNE =
+  "L’envoi a été interrompu. Vérifiez votre connexion, puis réessayez.";
 const sansAbonnement = () => () => {};
 
 /** `XMLHttpRequest` : `fetch` ne dit pas où en est l’envoi. */
@@ -73,14 +83,18 @@ function transmettre(
     const corps = new FormData();
     corps.set("fichier", fichier);
     const requete = new XMLHttpRequest();
-    requete.open("POST", `/api/projet/pieces-jointes?depenseId=${encodeURIComponent(depenseId)}`);
+    requete.open(
+      "POST",
+      `/api/projet/pieces-jointes?depenseId=${encodeURIComponent(depenseId)}`,
+    );
     requete.responseType = "json";
     requete.upload.onprogress = (evenement) => {
       if (evenement.lengthComputable) {
         avancer(Math.round((evenement.loaded / evenement.total) * 100));
       }
     };
-    requete.onload = () => resoudre((requete.response as Reponse | null) ?? panne);
+    requete.onload = () =>
+      resoudre((requete.response as Reponse | null) ?? panne);
     requete.onerror = () => resoudre(panne);
     requete.onabort = () => resoudre(panne);
     requete.send(corps);
@@ -97,13 +111,24 @@ export function SaisieDepense({
   creer,
   confirmer,
 }: PropsSaisieDepense) {
-  const [etat, soumettre, attente] = useActionState(action, ETAT_INITIAL, retour);
+  const [etat, soumettre, attente] = useActionState(
+    action,
+    ETAT_INITIAL,
+    retour,
+  );
   // Le champ de fichier n’existe qu’avec JavaScript : sans lui, il s’ajoute sur la fiche.
-  const enrichi = useSyncExternalStore(sansAbonnement, () => true, () => false);
+  const enrichi = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
   const bandeau = useRef<HTMLDivElement>(null);
   const verrou = useRef(false);
   const [creee, setCreee] = useState<string | null>(null);
-  const [erreursLocales, setErreurs] = useState<Record<string, string[]> | null>(null);
+  const [erreursLocales, setErreurs] = useState<Record<
+    string,
+    string[]
+  > | null>(null);
   const [progression, setProgression] = useState<number | null>(null);
   const [occupe, setOccupe] = useState(false);
   // Refus dès le choix du fichier : signalé sur place, sans déplacer le focus.
@@ -194,13 +219,18 @@ export function SaisieDepense({
       className={styles.formulaire}
       aria-busy={enCours || undefined}
     >
-      {depenseId ? <input type="hidden" name="depenseId" value={depenseId} /> : null}
+      {depenseId ? (
+        <input type="hidden" name="depenseId" value={depenseId} />
+      ) : null}
       {creee ? (
         <Bandeau type="information" titre="La dépense est enregistrée">
           {espacer(
             "Il ne reste que le justificatif. Réessayez ici, sans ressaisir la dépense, ou ajoutez-le plus tard depuis sa fiche.",
           )}{" "}
-          <Link href={`${retour.replace(/\/nouvelle$/, "")}/${creee}`} className={styles.lien}>
+          <Link
+            href={`${retour.replace(/\/nouvelle$/, "")}/${creee}`}
+            className={styles.lien}
+          >
             Voir la fiche de la dépense
           </Link>
         </Bandeau>
@@ -210,10 +240,16 @@ export function SaisieDepense({
           ref={bandeau}
           tabIndex={-1}
           type="erreur"
-          titre={creee ? "Le justificatif n’a pas été envoyé" : "La dépense n’a pas été enregistrée"}
+          titre={
+            creee
+              ? "Le justificatif n’a pas été envoyé"
+              : "La dépense n’a pas été enregistrée"
+          }
         >
           {generales.length > 0
-            ? generales.map((message) => <p key={message}>{espacer(message)}</p>)
+            ? generales.map((message) => (
+                <p key={message}>{espacer(message)}</p>
+              ))
             : "Corrigez le champ signalé ci-dessous, puis recommencez."}
         </Bandeau>
       ) : null}
@@ -288,7 +324,9 @@ export function SaisieDepense({
               type="file"
               accept={ACCEPT_FICHIER}
               aria-describedby={
-                erreurFichier ? "justificatif-aide justificatif-erreur" : "justificatif-aide"
+                erreurFichier
+                  ? "justificatif-aide justificatif-erreur"
+                  : "justificatif-aide"
               }
               aria-invalid={erreurFichier ? true : undefined}
               onChange={(evenement) => {
@@ -296,7 +334,11 @@ export function SaisieDepense({
                 setErreurs(null);
                 setRefusChoisi(
                   choisi
-                    ? refusFichier(choisi.name, choisi.size, TAILLE_MAX_PIECE_JOINTE)
+                    ? refusFichier(
+                        choisi.name,
+                        choisi.size,
+                        TAILLE_MAX_PIECE_JOINTE,
+                      )
                     : null,
                 );
               }}
@@ -314,8 +356,16 @@ export function SaisieDepense({
 
       {progression !== null ? (
         <div className={styles.progression} role="status">
-          <progress max={100} value={progression} aria-label="Progression de l’envoi" />
-          <span>{progression < 100 ? `Envoi\u00A0: ${progression}\u00A0%` : "Vérification…"}</span>
+          <progress
+            max={100}
+            value={progression}
+            aria-label="Progression de l’envoi"
+          />
+          <span>
+            {progression < 100
+              ? `Envoi\u00A0: ${progression}\u00A0%`
+              : "Vérification…"}
+          </span>
         </div>
       ) : null}
 

@@ -1,14 +1,23 @@
 import barre from "@/components/admin/recherche/BarreListe.module.css";
 import { Capsule } from "@/components/ui/Capsule";
 import { Champ } from "@/components/ui/Champ";
-import { ListeDeroulante, type OptionListe } from "@/components/ui/ListeDeroulante";
+import {
+  ListeDeroulante,
+  type OptionListe,
+} from "@/components/ui/ListeDeroulante";
 import {
   LIBELLES_VISIBILITE_DOCUMENT,
   VISIBILITES_DOCUMENT,
 } from "@/server/documents/constantes";
-import { LIBELLES_TRI_DOCUMENT, TRIS_DOCUMENT } from "@/server/documents/validation/lectures";
+import {
+  LIBELLES_TRI_DOCUMENT,
+  TRIS_DOCUMENT,
+} from "@/server/documents/validation/lectures";
 
-import { effacerRechercheBibliotheque, rechercherBibliotheque } from "./actions";
+import {
+  effacerRechercheBibliotheque,
+  rechercherBibliotheque,
+} from "./actions";
 import styles from "./Bibliotheque.module.css";
 import { CHEMIN_BIBLIOTHEQUE, lienBibliotheque, OPTIONS_TYPE } from "./filtres";
 
@@ -18,7 +27,11 @@ function Caches({ valeurs }: { valeurs: Record<string, string> }) {
   ));
 }
 
-export function EffacerRechercheDocuments({ conserves }: { conserves: Record<string, string> }) {
+export function EffacerRechercheDocuments({
+  conserves,
+}: {
+  conserves: Record<string, string>;
+}) {
   return (
     <form action={effacerRechercheBibliotheque}>
       <Caches valeurs={conserves} />
@@ -46,7 +59,11 @@ export function BarreDocuments({
   return (
     <div className={barre.barre}>
       <search>
-        <form key={terme} action={rechercherBibliotheque} className={styles.recherche}>
+        <form
+          key={terme}
+          action={rechercherBibliotheque}
+          className={styles.recherche}
+        >
           <Caches valeurs={conserves} />
           <Champ
             label="Titre, description ou nom de fichier"
@@ -73,7 +90,9 @@ export function BarreDocuments({
       <details className={barre.filtres}>
         <summary>
           Filtres et tri
-          {actifs > 0 ? ` (${actifs}\u00A0${actifs > 1 ? "actifs" : "actif"})` : ""}
+          {actifs > 0
+            ? ` (${actifs}\u00A0${actifs > 1 ? "actifs" : "actif"})`
+            : ""}
         </summary>
         <form
           key={JSON.stringify(conserves)}
@@ -112,8 +131,18 @@ export function BarreDocuments({
             }))}
             defaultValue={conserves.visibilite ?? ""}
           />
-          <Champ label="Déposé à partir du" name="du" type="date" defaultValue={conserves.du} />
-          <Champ label="Déposé jusqu’au" name="au" type="date" defaultValue={conserves.au} />
+          <Champ
+            label="Déposé à partir du"
+            name="du"
+            type="date"
+            defaultValue={conserves.du}
+          />
+          <Champ
+            label="Déposé jusqu’au"
+            name="au"
+            type="date"
+            defaultValue={conserves.au}
+          />
           <ListeDeroulante
             label="Trier par"
             name="tri"

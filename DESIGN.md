@@ -431,12 +431,21 @@ Chaque page garde le plan-guide et a sa propre composition : ruban des jours (pr
 - Une liste d’informations n’a ni contour ni capsule : ces formes sont réservées aux commandes et aux choix.
 - Les montants écrits hors `Texte`, `Titre` et `ListeFaits` passent par `espacer()`.
 
+## Règles du parcours d’inscription et de paiement
+
+Composants dans `src/components/inscription/` ; ils valent aussi pour le club, le suivi et le retour de paiement.
+- **Barre d’actions** (`commun/BarreActions`) : « Précédent » à gauche, action principale à droite. Sur téléphone elle reste sous le pouce, avec un rivage à l’encre pour bord, sans ombre. Elle passe en `statique` quand elle cacherait un choix à faire voir (étape 1) ou un montant à lire (paiement).
+- **Montant** : à payer, il domine l’écran (`--titre-m`) et n’est écrit qu’une fois. La référence aussi : le bloc de paiement ne la répète pas, sauf à côté des coordonnées de règlement, comme référence à rappeler. Le total affiché est toujours celui du serveur.
+- **Coque légère** : logos et « Accueil » seulement. Chaque écran hors étapes s’ouvre par `commun/Tete`, un `h1` de taille m et une presqu’île à droite ; les sections restent en taille s. Seule la confirmation prend toute la largeur, avec un seul mouvement, réservé au dossier payé.
+- **Champs** : dans le parcours, les champs facultatifs sont marqués à l’écran et les champs obligatoires sont annoncés aux lecteurs d’écran (`aria-required`), sans marque visible. Ailleurs, la marque « obligatoire » de la section « Inputs » reste la règle. Un choix sans réponse se dit avec son nom, par `messageChoix` : « Choisissez votre qualité. »
+- **Jaune** : commandes, choix coché, étape en cours, référence à noter. Les listes alternent lilas et crème ; la fiche en cours d’édition est en crème, cernée d’encre.
+
 ## Version outil (espace du comité)
 
 L’espace `/admin` garde les jetons, la police et les capsules du site, au service d’un travail répété : retrouver, comparer, décider. Ni rivage entre les sections, ni titre géant, ni illustration hors des états vides.
 
 - **Échelle dense.** `Outil.module.css` redéfinit les mêmes jetons sur la racine, en valeurs fixes : texte 1.0625rem, titres de 1.375rem à 2.75rem, marge de 1 à 2.5rem. Jamais sous 1rem ; chiffres tabulaires partout.
-- **Tailles et rayons propres aux modules.** En plus des jetons : 1rem (mentions, compteurs, onglets), 1.125rem (liens de menu, texte dense), 1.25rem (marque, identifiants), 1.75rem (grands nombres) et 2.75rem (le plus grand titre ou montant) ; rayons 1.0625rem et 1.5rem à côté de `ligne`, `tuile` et `capsule`. Ne pas en ajouter d’autre sans la noter ici.
+- **Tailles propres aux modules.** Elles sont relevées dans « Tailles de la version outil », plus bas.
 - **Statuts à pictogramme.** Une `Marque` associe un signe, un libellé et un aplat ; la couleur ne dit rien seule. Dans la fiche d’un paiement à vérifier, le jaune est réservé à « Valider » : le verdict prend la terre, le bleu ou le corail.
 - **Navigation.** Barre latérale en terre dès 64rem ; en dessous, bandeau court et barre basse à trois onglets, plus un panneau « Plus » en `details`. La page courante porte la capsule jaune, le compteur est en encre. Les entrées sont rangées par groupe (Inscriptions, Organisation, Finances, Communication, Comité) ; un groupe vide ne s’affiche pas. Dans la barre latérale, seul le menu défile : la marque, le compte et la déconnexion restent en place. Le panneau « Plus » défile en entier.
 - **Liste dense en fiches.** Un tableau au large, une fiche par ligne sur téléphone, avec un contour encre de `--trait` et le rayon `ligne`. Un paiement à vérifier tient en une bande : qui, montant, référence, moyen et date, commandes à droite. Les montants attendu, demandé et reçu ne se détaillent que s’ils diffèrent.
@@ -447,16 +456,51 @@ L’espace `/admin` garde les jetons, la police et les capsules du site, au serv
 
 1. **La page**, sous `src/app/admin/(espace)/<rubrique>/page.tsx` : la coque vient du layout. Première instruction, `await exigerCompte()`, avant toute lecture : le layout ne protège rien à lui seul. Pour une page réservée, rendre `ReserveAdministrateurs` avant de lire quoi que ce soit.
 2. **L’en-tête** : `EnTetePage` porte le seul `<h1>` de la page.
-3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Un nouveau compteur s’ajoute à `CleCompteur` et reçoit son nombre dans `Coque`, lu par le layout. La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
-4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et finit par `conclure`.
+3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Une pastille nouvelle suit « Pastilles du menu ». La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
+4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et suit « Action et annonce ».
 
-### Règles du parcours d’inscription et de paiement
-Composants dans `src/components/inscription/` ; ils valent aussi pour le club, le suivi et le retour de paiement.
-- **Barre d’actions** (`commun/BarreActions`) : « Précédent » à gauche, action principale à droite. Sur téléphone elle reste sous le pouce, avec un rivage à l’encre pour bord, sans ombre. Elle passe en `statique` quand elle cacherait un choix à faire voir (étape 1) ou un montant à lire (paiement).
-- **Montant** : à payer, il domine l’écran (`--titre-m`) et n’est écrit qu’une fois. La référence aussi : le bloc de paiement ne la répète pas, sauf à côté des coordonnées de règlement, comme référence à rappeler. Le total affiché est toujours celui du serveur.
-- **Coque légère** : logos et « Accueil » seulement. Chaque écran hors étapes s’ouvre par `commun/Tete`, un `h1` de taille m et une presqu’île à droite ; les sections restent en taille s. Seule la confirmation prend toute la largeur, avec un seul mouvement, réservé au dossier payé.
-- **Champs** : dans le parcours, les champs facultatifs sont marqués à l’écran et les champs obligatoires sont annoncés aux lecteurs d’écran (`aria-required`), sans marque visible. Ailleurs, la marque « obligatoire » de la section « Inputs » reste la règle. Un choix sans réponse se dit avec son nom, par `messageChoix` : « Choisissez votre qualité. »
-- **Jaune** : commandes, choix coché, étape en cours, référence à noter. Les listes alternent lilas et crème ; la fiche en cours d’édition est en crème, cernée d’encre.
+### Action et annonce
+
+Une seule recette pour tout l’espace ; les exemples sont dans `src/components/admin/README.md`.
+
+1. **Le fait.** Chaque module déclare ses textes dans son dossier : `declarerFaits("module", { cle: fait })`, fixe ou calculé par une fonction. Le code vaut `module.cle`. Les textes sont écrits côté serveur.
+2. **Depuis une action.** `conclure(resultat, formulaire, fait, options)`, où `fait` peut être `(resultat) => fait` ; sans résultat de moteur, `annoncer(destination, fait, reference?)`. Options : `conserver`, `destination`, `parametres`.
+3. **Depuis une route**, réussite ou erreur : `poserTemoin(acteur, fait, reference?)`, puis réponse 303 avec `Cache-Control: no-store`.
+4. **Sur la page d’arrivée.** `<BandeauResultat />`, sans prop, sous l’en-tête, une seule fois par page. Sans lui, rien n’est annoncé.
+
+La preuve de l’action est un témoin à usage unique, lié au compte, valable 30 s, en mémoire du serveur (500 au total, 5 par compte) : une adresse seule n’annonce rien. Une réussite ou une information prend le focus ; une erreur est lue en alerte, sans le prendre.
+
+`parametres` **remplace** la liste des paramètres repris au retour (`statut`, `formule`, `typeDossier`, `type`, `page`) : seulement des paramètres à valeurs fermées, jamais la recherche ni le club. `destination` n’est pas filtrée : elle est toujours écrite par le serveur.
+
+### Cookies de recherche et de filtres
+
+Chaque module déclare ses noms, préfixés `comite_`, dans un module pur (`COOKIES_A_OUBLIER`) ; `cookiesAOublier.ts` les réunit (une ligne d’import et une entrée) et la déconnexion les efface. Ils sont posés sur le chemin `/admin`, `httpOnly` et `sameSite: "strict"`. `tests/admin/cookies.test.ts` refuse un nom ni déclaré ni conservé.
+
+### Pastilles du menu
+
+Un nombre à traiter, à côté d’une entrée.
+
+1. `navigation.ts` : la clé dans `CleCompteur`, `compteur` sur l’entrée de `ENTREES`.
+2. `Coque.tsx` : le libellé lu après le nombre, au singulier et au pluriel (`SUITES`).
+3. `pastilles.ts` : la lecture dans `lireNombres`. Un refus ou un échec donne `null` : pas de pastille, pas de page cassée, pas de redirection. Elle ne compte rien au-delà des droits du compte, et jamais un total partiel.
+4. Les tests : les objets `nombres` reçoivent la nouvelle clé.
+
+Zéro et `null` n’affichent rien ; au-delà de 99, « 99+ ».
+
+Sur téléphone, l’onglet « Plus » porte la somme des pastilles des entrées qu’il contient (les onglets de la barre basse, comme Paiements, n’y comptent pas), lue « N à traiter ».
+
+### Tailles de la version outil
+
+Relevé des CSS de l’espace, en plus des jetons. Ne pas ajouter de valeur sans la noter ici.
+
+- **Texte.** 1rem (mentions, compteurs, onglets), 1.0625rem (`--texte-s`, `--texte-m` : texte courant), 1.125rem (liens de menu, texte dense), 1.25rem (`--texte-l` : marque, identifiants), 1.375rem (`--titre-s`), 1.5rem (marque de la barre latérale), 1.625rem (`--titre-m`), 1.75rem (grands nombres). `--titre-l` : 2rem, 2.5rem dès 64rem. `--titre-xl` : 2.25rem, 2.75rem dès 64rem ; 2.75rem est aussi le plus grand montant.
+- **Cibles.** Au moins `--cible` (2.75rem) ; 3.25rem pour les champs d’envoi de fichier et certains champs de finances ; onglets de la barre basse de 4.5rem de haut, 3.5rem de large au moins.
+- **Repères dessinés.** Points de 0.5 à 1rem ; pictogrammes en pastille de 1.375, 1.5 ou 1.75rem ; compteur d’au moins 1.625rem ; repère d’onglet de 3.25 × 1.875rem ; jauges de 0.75 ou 0.875rem de haut.
+- **Rayons.** `ligne` (1.25rem), `tuile`, `capsule`, les cercles, 1.0625rem (statuts, cases du calendrier), 1.5rem (quelques blocs en aplat ou cernés), `--espace-2` (petits blocs du tableau de bord).
+- **Contours.** `--trait` pour les commandes ; 0.125rem pour les statuts, jauges, cases et séparations internes.
+- **Coque.** Barre latérale de 15.5rem et rivage de 1.25rem ; barre basse de 4.5rem (32rem de large au plus) ; contenu limité à 82rem, 100rem dès 64rem.
+- **Largeurs maximales.** Pages : 62, 76, 80 ou 84rem. Listes et fiches : 48, 52, 56 ou 64rem. Formulaires et panneaux : 32, 40 ou 44rem. Connexion : 30rem. Segments de vue : 26rem. Texte : 65 à 70ch ou `--mesure`.
+- **Colonnes.** Minimums des grilles automatiques : 8.5, 9.5, 12, 14 ou 20rem ; colonnes latérales de 15 à 24rem.
 
 ## Gestion de projet (espace du comité)
 
@@ -467,7 +511,7 @@ Composants dans `src/components/inscription/` ; ils valent aussi pour le club, l
 - **Repères** (`Marques`). Des `Marque` : signe, libellé et aplat. Retard jamais sur une activité close ; priorité montrée sur les cartes si haute ou critique ; un compte rendu validé se dit « Publié ».
 - **Changement de statut** (`ChangerStatut`). Toujours explicite : un dépliant « Changer le statut », les seuls statuts permis au compte, motif obligatoire pour « Bloquée », la conséquence dite pour les statuts qui closent. Fonctionne sans JavaScript. Rien sans droit.
 - **Vues.** Liste, tableau et calendrier sont trois adresses, choisies par des liens (`Segments`) sous le même en-tête et les mêmes filtres (`CadreActivites`).
-- **Filtres en cookie** (`memoriser`). Ils ne passent jamais par l’adresse : gardés 30 minutes, liés au compte, communs aux trois vues. Les filtres actifs sont redits en toutes lettres, avec de quoi les effacer. Depuis un autre écran, un formulaire (`voirActivites`) les remplace puis ouvre la liste.
+- **Filtres en cookie** (`memoriser`). Ils ne passent jamais par l’adresse : gardés 30 minutes, liés au compte, communs aux trois vues. Les filtres actifs sont redits en toutes lettres, avec de quoi les effacer. Depuis un autre écran, un formulaire (`voirActivites`) les remplace puis ouvre la liste. Le cookie suit « Cookies de recherche et de filtres ».
 - **Tableau par statut.** Sous 64rem, une colonne à la fois, choisie par des liens ; au-delà, toutes (trois puis deux, cinq de front dès 80rem). 25 cartes par colonne, puis « Tout voir en liste ». Glisser une carte (souris, grand écran) n’est qu’un raccourci du même contrôle.
 - **Calendrier.** La semaine jour par jour sur téléphone et tablette, avec les jalons du mois sans jour précis. Dès 64rem, la grille du mois au-dessus : trois entrées par case (quatre s’il n’en reste qu’une), la semaine détaillée teintée en lilas.
 - **Frise des jalons.** Un trait continu et un point par étape : eau à venir, terre atteint, corail dépassé. Le repère écrit dit le même état.
@@ -483,4 +527,4 @@ Deux outils de la version « outil », sans nouveau jeton ni nouvelle forme.
 - **Envoi de fichier.** `EnvoiFichier` (`components/admin/documents/partage/`) annonce les types et la limite avant l’envoi, montre la progression, et garde la saisie et le fichier choisi après un refus. Un refus dit quoi faire. Sans JavaScript, le formulaire part vers une route `relayer` de l’écran.
 - **Consulter avant de modifier.** La fiche d’un document montre les versions d’abord ; l’ajout d’une version et la modification du titre sont repliés, et rouverts en cas d’erreur.
 - **Bibliothèque.** En tuiles, l’espace commun et les espaces qui ont des documents ; les autres dans « Autres espaces ». Un document lié à une dépense se présente à part, avec la mention « ne vaut pas justificatif ».
-- **Annonces.** Les actions de ces écrans finissent par `conclureLot` et les pages d’arrivée posent `<BandeauLot />`, pendant de `BandeauResultat` à textes libres écrits par le serveur.
+- **Annonces.** Elles suivent « Action et annonce » (version outil).

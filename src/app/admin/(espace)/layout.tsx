@@ -5,7 +5,7 @@ import { Coque } from "@/components/admin/Coque";
 import { EcranErreur } from "@/components/admin/EcranErreur";
 import styles from "@/components/admin/EcranErreur.module.css";
 import { exigerCompte } from "@/components/admin/garde";
-import { listerPaiementsAVerifier } from "@/server/actions/admin";
+import { lireNombres } from "@/components/admin/pastilles";
 import type { CompteConnecte } from "@/server/auth/garde";
 
 /**
@@ -26,10 +26,10 @@ export default async function LayoutEspace({ children }: { children: ReactNode }
       </main>
     );
   }
-  const file = await listerPaiementsAVerifier({ parPage: 1 });
+  const nombres = await lireNombres();
 
   return (
-    <Coque compte={compte} aVerifier={file.ok ? file.total : null}>
+    <Coque compte={compte} nombres={nombres}>
       {children}
     </Coque>
   );

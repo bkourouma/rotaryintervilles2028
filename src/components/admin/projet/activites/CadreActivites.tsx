@@ -4,7 +4,7 @@ import { Capsule } from "@/components/ui/Capsule";
 
 import { EnTetePage } from "../../EnTetePage";
 import { EtatVide } from "../../EtatVide";
-import { BandeauProjet } from "../socle/BandeauProjet";
+import { BandeauResultat } from "../../BandeauResultat";
 import styles from "./CadreActivites.module.css";
 import type { EcranActivites } from "./donnees";
 import { compterFiltres } from "./filtres";
@@ -40,7 +40,7 @@ export function CadreActivites({
       <EnTetePage titre={titre} description={description}>
         {peutCreer ? <Capsule href={NOUVELLE_ACTIVITE}>Nouvelle activité</Capsule> : null}
       </EnTetePage>
-      <BandeauProjet />
+      <BandeauResultat />
       <div className={styles.outils}>
         <Segments
           nom="Vues des activités"

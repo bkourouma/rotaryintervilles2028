@@ -55,3 +55,26 @@ it("fusionne les changements répétés d’un auteur sur le même champ, le plu
   expect(phrases[1]).not.toContain("changements)");
   expect(phrases[2]).toContain(": 30 %.");
 });
+
+it("lit au-delà du premier lot pour garder 5 entrées distinctes", async () => {
+  const compte = await membre("transport");
+  const { id } = await activite({ auteurId: compte.id });
+  const ligne = (champ: string, seconde: number) => ({
+    activiteId: id,
+    auteurId: compte.id,
+    champ,
+    apres: "10",
+    createdAt: new Date(Date.UTC(2027, 0, 1, 10, 0, seconde)),
+  });
+  const anciens = ["creation", "titre", "description", "priorite", "statut"];
+  await db.historiqueActivite.createMany({
+    data: [
+      ...anciens.map((champ, rang) => ligne(champ, rang)),
+      ...Array.from({ length: 90 }, (_, rang) => ligne("avancement", 100 + rang)),
+    ],
+  });
+
+  const entrees = await lireActiviteRecente(await profilDe(compte));
+  expect(entrees).toHaveLength(5);
+  expect(entrees[0].phrase.replace(/\u00A0/g, " ")).toContain("(90 changements)");
+});

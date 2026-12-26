@@ -28,7 +28,12 @@ function memeOrigine({ headers }: Request): boolean {
 }
 
 export async function POST(requete: Request): Promise<Response> {
-  if (!memeOrigine(requete)) return new Response("Demande refusée.", { status: 403 });
+  if (!memeOrigine(requete)) {
+    return new Response("Demande refusée.", {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   if (!(await compteConnecte())) return redirection(CONNEXION_EXPIREE);
 
   let saisie: FormData;
