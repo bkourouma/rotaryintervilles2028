@@ -152,12 +152,21 @@
   }
 }
 
+/* Tablette et ordinateur : les largeurs suivent l’unité du plan (--u), les hauteurs et les corps
+   une unité à part (--v). Elle vaut --u tant que l’écran est assez haut, puis se resserre pour
+   que « S’inscrire » reste visible sans défiler, jusqu’à la taille où le texte deviendrait trop
+   petit ; le fond s’étire à la même mesure. */
 @media (min-width: 37.5rem) {
   .scene {
     --u: calc(100vw / 768);
+    --v: clamp(
+      0.5px,
+      (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 916,
+      var(--u)
+    );
     --manque: 0px;
 
-    height: calc(940 * var(--u));
+    height: calc(940 * var(--v));
   }
   .planMobile {
     display: none;
@@ -166,9 +175,9 @@
     display: block;
   }
   .titre {
-    top: calc(58 * var(--u));
+    top: calc(58 * var(--v));
     left: calc(35 * var(--u));
-    font-size: calc(92 * var(--u));
+    font-size: calc(92 * var(--v));
   }
   .ligneCourte {
     display: inline;
@@ -176,36 +185,37 @@
   .quand,
   .signature {
     left: calc(35 * var(--u));
-    font-size: calc(31 * var(--u));
+    font-size: max(1.125rem, calc(31 * var(--v)));
   }
   .quand {
-    top: calc(346 * var(--u));
+    top: calc(346 * var(--v));
   }
   .signature {
-    top: calc(446 * var(--u));
+    top: calc(446 * var(--v));
   }
   .antilope {
-    top: calc(240 * var(--u));
-    left: calc(420 * var(--u));
-    width: calc(308 * var(--u));
+    top: calc(240 * var(--v));
+    left: calc(574 * var(--u) - 154 * var(--v));
+    width: calc(308 * var(--v));
   }
   .lieux .lieu {
-    font-size: max(1.125rem, calc(26 * var(--u)));
+    font-size: max(1.125rem, calc(26 * var(--v)));
   }
   .hotel {
-    top: calc(588 * var(--u));
+    top: calc(588 * var(--v));
     left: calc(35 * var(--u));
   }
+  /* Les capsules gardent leur taille quand le plan se resserre : celle-ci reste sous la première. */
   .plage {
-    top: calc(660 * var(--u));
+    top: max(calc(660 * var(--v)), calc(588 * var(--v) + 3.125rem));
     left: calc(60 * var(--u));
   }
   .village {
-    top: calc(762 * var(--u));
+    top: calc(762 * var(--v));
     left: calc(448 * var(--u));
   }
   .actions {
-    top: calc(832 * var(--u));
+    top: calc(832 * var(--v));
     right: auto;
     left: calc(35 * var(--u));
   }
@@ -214,8 +224,13 @@
 @media (min-width: 64rem) {
   .scene {
     --u: calc(100vw / 1440);
+    --v: clamp(
+      0.5px,
+      (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 750,
+      var(--u)
+    );
 
-    height: calc(780 * var(--u));
+    height: calc(780 * var(--v));
   }
   .planTablette {
     display: none;
@@ -224,44 +239,44 @@
     display: block;
   }
   .titre {
-    top: calc(70 * var(--u));
+    top: calc(70 * var(--v));
     left: calc(66 * var(--u));
-    font-size: calc(150 * var(--u));
+    font-size: calc(150 * var(--v));
   }
   .quand,
   .signature {
-    font-size: max(1.125rem, calc(29 * var(--u)));
+    font-size: max(1.125rem, calc(29 * var(--v)));
   }
   .quand {
-    top: calc(524 * var(--u));
+    top: calc(524 * var(--v));
     left: calc(70 * var(--u));
   }
   .signature {
-    top: calc(524 * var(--u));
-    left: calc(396 * var(--u));
+    top: calc(524 * var(--v));
+    left: calc(70 * var(--u) + max(326 * var(--v), 12.75rem));
   }
   .antilope {
-    top: calc(196 * var(--u));
-    left: calc(1032 * var(--u));
-    width: calc(300 * var(--u));
+    top: calc(196 * var(--v));
+    left: calc(1182 * var(--u) - 150 * var(--v));
+    width: calc(300 * var(--v));
   }
   .lieux .lieu {
-    font-size: max(1.125rem, calc(25 * var(--u)));
+    font-size: max(1.125rem, calc(25 * var(--v)));
   }
   .hotel {
-    top: calc(492 * var(--u));
+    top: calc(492 * var(--v));
     left: calc(826 * var(--u));
   }
   .plage {
-    top: calc(622 * var(--u));
+    top: calc(622 * var(--v));
     left: calc(782 * var(--u));
   }
   .village {
-    top: calc(706 * var(--u));
+    top: calc(706 * var(--v));
     left: calc(1010 * var(--u));
   }
   .actions {
-    top: calc(652 * var(--u));
+    top: calc(652 * var(--v));
     left: calc(66 * var(--u));
   }
 }

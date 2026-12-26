@@ -41,7 +41,8 @@
 
 @media (min-width: 37.5rem) {
   .appel {
-    --u: calc(100vw / 768);
+    /* Dans l’ouverture, les capsules suivent l’unité resserrée du plan (--v). */
+    --u: var(--v, calc(100vw / 768));
 
     justify-content: flex-start;
     gap: calc(14 * var(--u));
@@ -52,8 +53,8 @@
     --depart: calc(24 * var(--u));
     --suite: calc(13 * var(--u));
 
-    min-height: calc(78 * var(--u));
-    font-size: calc(36 * var(--u));
+    min-height: max(var(--cible), calc(78 * var(--u)));
+    font-size: max(1.25rem, calc(36 * var(--u)));
   }
   .appel .club {
     min-height: max(var(--cible), calc(60 * var(--u)));
@@ -63,7 +64,7 @@
 
 @media (min-width: 64rem) {
   .appel {
-    --u: calc(100vw / 1440);
+    --u: var(--v, calc(100vw / 1440));
 
     gap: calc(18 * var(--u));
   }
@@ -74,7 +75,7 @@
     --suite: calc(16 * var(--u));
 
     min-height: max(3.5rem, calc(88 * var(--u)));
-    font-size: calc(42 * var(--u));
+    font-size: max(1.5rem, calc(42 * var(--u)));
   }
   .appel .club {
     min-height: max(var(--cible), calc(66 * var(--u)));
