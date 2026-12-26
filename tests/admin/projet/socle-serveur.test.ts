@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CarteActivite, ListeActivites } from "@/components/admin/projet/socle/CarteActivite";
 import { ChangerStatut } from "@/components/admin/projet/socle/ChangerStatut";
-import { conclureProjet } from "@/components/admin/projet/socle/conclure";
+import { conclure } from "@/components/admin/conclure";
 import { statutsPermis } from "@/components/admin/projet/socle/droits";
 import { lireOuRefuser } from "@/components/admin/projet/socle/lecture";
 import { MarqueStatutJalon } from "@/components/admin/projet/socle/Marques";
-import { consommerTemoinProjet } from "@/components/admin/projet/socle/temoin";
+import { FAITS_PROJET } from "@/components/admin/projet/socle/faits";
+import { PARAMETRES_PROJET } from "@/components/admin/projet/socle/retour";
+import { consommerTemoin } from "@/components/admin/temoin";
 import { compteConnecte } from "@/server/auth/garde";
 import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
 import type { ResumeActivite } from "@/server/projet/lectures/vues";
@@ -123,22 +125,39 @@ describe("conclusion", () => {
   it("revient à la page et annonce une seule fois", async () => {
     const formulaire = new FormData();
     formulaire.set("retour", "/admin/projet/activites?page=2");
-    await expect(conclureProjet({ ok: true }, formulaire, "activite-creee")).rejects.toThrow(
-      "redirection /admin/projet/activites?page=2",
-    );
-    expect((await consommerTemoinProjet("compte1"))?.code).toBe("activite-creee");
-    expect(await consommerTemoinProjet("compte1")).toBeNull();
+    await expect(
+      conclure({ ok: true }, formulaire, FAITS_PROJET["activite-creee"], {
+        parametres: PARAMETRES_PROJET,
+      }),
+    ).rejects.toThrow("redirection /admin/projet/activites?page=2");
+    expect((await consommerTemoin("compte1"))?.fait).toEqual(FAITS_PROJET["activite-creee"]);
+    expect(await consommerTemoin("compte1")).toBeNull();
+  });
+
+  it("garde les réglages du calendrier et du tableau au retour", async () => {
+    for (const adresse of [
+      "/admin/projet/activites/calendrier?mois=2027-03&semaine=2027-03-01",
+      "/admin/projet/activites/tableau?groupe=commission&colonne=EN_COURS",
+    ]) {
+      const formulaire = new FormData();
+      formulaire.set("retour", adresse);
+      await expect(
+        conclure({ ok: true }, formulaire, FAITS_PROJET["activite-statut-change"], {
+          parametres: PARAMETRES_PROJET,
+        }),
+      ).rejects.toThrow(`redirection ${adresse}`);
+    }
   });
 
   it("rend les saisies multiples après un refus", async () => {
     const formulaire = new FormData();
     formulaire.append("participantIds", "a");
     formulaire.append("participantIds", "b");
-    const etat = await conclureProjet(
+    const etat = await conclure(
       { ok: false, erreurs: { titre: ["Titre requis."] } },
       formulaire,
-      "activite-creee",
-      ["participantIds", "titre"],
+      FAITS_PROJET["activite-creee"],
+      { conserver: ["participantIds", "titre"] },
     );
     expect(etat.listes).toEqual({ participantIds: ["a", "b"], titre: [] });
     expect(etat.valeurs).toEqual({ participantIds: "a" });

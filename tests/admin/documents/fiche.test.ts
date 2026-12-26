@@ -1,8 +1,12 @@
+import { existsSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import {
   delaisCorbeille,
   descriptionVisibilite,
+  lienCible,
   lireDestination,
   optionsDossiers,
   optionsStatut,
@@ -12,6 +16,7 @@ import {
   traduireDetails,
   valeurDestination,
 } from "@/components/admin/documents/fiche/affichage";
+import { DocumentsLies } from "@/components/admin/projet/fiche/DocumentsLies";
 import { refusFichier } from "@/components/admin/documents/partage/fichiers";
 import type { Profil } from "@/server/projet/droits";
 
@@ -141,5 +146,23 @@ describe("délais de la corbeille", () => {
 
   it("un autre compte n’entend pas parler de purge", () => {
     expect(delaisCorbeille(supprime, false, "2027-01-10").purge).toBeNull();
+  });
+});
+
+describe("liens croisés", () => {
+  it("chaque type de cible mène à sa fiche", () => {
+    expect(lienCible("activite", "a1")).toBe("/admin/projet/activites/a1");
+    expect(lienCible("compteRendu", "r1")).toBe("/admin/projet/reunions/r1");
+    expect(lienCible("depense", "d 1")).toBe("/admin/finances/depenses/d%201");
+  });
+
+  it("« Documents liés » mène à la fiche du document, qui existe", () => {
+    const rendu = renderToStaticMarkup(
+      createElement(DocumentsLies, {
+        documents: [{ id: "doc1", titre: "Plan fictif", espace: { nom: "Transport" } }],
+      }),
+    );
+    expect(rendu).toContain('href="/admin/documents/fiche/doc1"');
+    expect(existsSync("src/app/admin/(espace)/documents/fiche/[id]/page.tsx")).toBe(true);
   });
 });

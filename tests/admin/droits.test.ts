@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActionAnnulation, ActionsPaiement } from "@/components/admin/ActionsPaiement";
 import { Coque } from "@/components/admin/Coque";
+import { FAITS_INSCRIPTIONS } from "@/components/admin/faitsInscriptions";
 import { FichePaiement } from "@/components/admin/FichePaiement";
 import {
   estAdministrateur,
@@ -134,7 +135,13 @@ describe("navigation selon le rôle", () => {
     return [...principaux, ...secondaires].map(({ href }) => href);
   };
   const rendre = (role: RoleComite, aVerifier: number | null = 0) =>
-    renderToStaticMarkup(Coque({ compte: compte(role), aVerifier, children: "contenu" }));
+    renderToStaticMarkup(
+      Coque({
+        compte: compte(role),
+        nombres: { aVerifier, nonLues: null, aApprouver: null },
+        children: "contenu",
+      }),
+    );
 
   it("réserve les comptes aux administrateurs", () => {
     expect(estAdministrateur(compte("ADMINISTRATEUR"))).toBe(true);
@@ -311,7 +318,7 @@ describe("formulaires de paiement", () => {
       soumettreValidation({}, formulaire({ paiementId: "p1", retour })),
     ).rejects.toThrow(RETOUR);
     expect(await consommerTemoin("compte-essai")).toMatchObject({
-      code: "paiement-valide",
+      fait: FAITS_INSCRIPTIONS["paiement-valide"],
       reference: "DAL-ABCD2345",
     });
     expect(moteur.validerPaiement).toHaveBeenCalledWith("p1");
@@ -329,7 +336,11 @@ describe("formulaires de paiement", () => {
     vi.mocked(moteur.refuserPaiement).mockResolvedValue({ ok: false, erreurs });
     await expect(
       soumettreRefus({}, formulaire({ paiementId: "p1", motif: "Versement absent", retour })),
-    ).resolves.toEqual({ erreurs, valeurs: { motif: "Versement absent" } });
+    ).resolves.toEqual({
+      erreurs,
+      valeurs: { motif: "Versement absent" },
+      listes: { motif: ["Versement absent"] },
+    });
     expect(moteur.refuserPaiement).toHaveBeenCalledWith("p1", "Versement absent");
   });
 
@@ -341,7 +352,9 @@ describe("formulaires de paiement", () => {
     await expect(
       soumettreValidation({}, formulaire({ paiementId: "p1", retour })),
     ).rejects.toThrow(RETOUR);
-    expect(await consommerTemoin("compte-essai")).toMatchObject({ code: "paiement-deja-traite" });
+    expect(await consommerTemoin("compte-essai")).toMatchObject({
+      fait: FAITS_INSCRIPTIONS["paiement-deja-traite"],
+    });
   });
 
   it("mène à la connexion si la session est coupée pendant l’action", async () => {
@@ -367,7 +380,7 @@ describe("formulaires de paiement", () => {
       soumettreReverification({}, formulaire({ paiementId: "p1", retour })),
     ).rejects.toThrow(RETOUR);
     expect(await consommerTemoin("compte-essai")).toMatchObject({
-      code,
+      fait: FAITS_INSCRIPTIONS[code],
       reference: "CLB-ABCD2345",
     });
   });

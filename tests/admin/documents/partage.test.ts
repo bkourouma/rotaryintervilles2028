@@ -1,6 +1,6 @@
-// Annonce à usage unique, suite des actions, relais sans JavaScript et confirmation d’un envoi.
+// Suite des actions, relais sans JavaScript et confirmation d’un envoi.
 // Next et la session sont simulés : aucune base, aucun serveur.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const etat = vi.hoisted(() => ({
   cookies: new Map<string, string>(),
@@ -32,7 +32,9 @@ vi.mock("next/navigation", () => ({
   RedirectType: { replace: "replace", push: "push" },
 }));
 
-vi.mock("@/server/auth/garde", () => ({ compteConnecte: async () => etat.compte }));
+vi.mock("@/server/auth/garde", () => ({
+  compteConnecte: async () => etat.compte,
+}));
 vi.mock("@/server/auth/session", () => ({ nomCookie: (nom: string) => nom }));
 vi.mock("@/server/documents/actions/lectures", () => ({
   detailDocument: async () => etat.detail,
@@ -40,22 +42,27 @@ vi.mock("@/server/documents/actions/lectures", () => ({
 vi.mock("@/server/documents/actions/documents", () => ({}));
 vi.mock("@/server/documents/actions/liens", () => ({}));
 
-import { confirmerDepot, confirmerVersion } from "@/components/admin/documents/fiche/actions";
 import {
-  consommerAnnonce,
-  COOKIE_ANNONCE,
-  poserAnnonce,
-} from "@/components/admin/documents/partage/annonce";
-import { conclureLot } from "@/components/admin/documents/partage/conclure";
-import { CONSEIL_FORMATS, refusDeType } from "@/components/admin/documents/partage/fichiers";
+  confirmerDepot,
+  confirmerVersion,
+} from "@/components/admin/documents/fiche/actions";
+import { conclure } from "@/components/admin/conclure";
+import { declarerFaits } from "@/components/admin/faits";
+import {
+  CONSEIL_FORMATS,
+  refusDeType,
+} from "@/components/admin/documents/partage/fichiers";
 import { relayer } from "@/components/admin/documents/partage/relais";
 import { apostrophes } from "@/components/admin/format";
+import { consommerTemoin } from "@/components/admin/temoin";
 import { CONNEXION_EXPIREE } from "@/components/admin/url";
 import { AccesRefuseError } from "@/server/erreurs";
 import { MESSAGES_FICHIER } from "@/server/projet/stockage";
 import { messageTropGros } from "@/server/projet/stockage/types";
 
-const ANNONCE = { type: "succes", titre: "Fait", detail: "C’est enregistré." } as const;
+const { fait: ANNONCE } = declarerFaits("essai", {
+  fait: { type: "succes", titre: "Fait", detail: "C’est enregistré." },
+});
 
 /** Adresse de la redirection levée par `appel`. */
 async function redirection(appel: Promise<unknown>): Promise<string> {
@@ -74,41 +81,6 @@ beforeEach(() => {
   etat.compte = { acteur: "compte-a" };
   etat.detail = null;
 });
-afterEach(() => vi.useRealTimers());
-
-describe("annonce", () => {
-  it("se lit une seule fois", async () => {
-    await poserAnnonce("compte-a", ANNONCE);
-    expect(await consommerAnnonce("compte-a")).toMatchObject(ANNONCE);
-    expect(await consommerAnnonce("compte-a")).toBeNull();
-  });
-
-  it("expire après trente secondes", async () => {
-    vi.useFakeTimers();
-    await poserAnnonce("compte-a", ANNONCE);
-    vi.advanceTimersByTime(30_001);
-    expect(await consommerAnnonce("compte-a")).toBeNull();
-  });
-
-  it("est liée au compte qui l’a produite", async () => {
-    await poserAnnonce("compte-a", ANNONCE);
-    expect(await consommerAnnonce("compte-b")).toBeNull();
-  });
-
-  it("ignore un cookie inventé", async () => {
-    etat.cookies.set(COOKIE_ANNONCE, "Document supprimé");
-    expect(await consommerAnnonce("compte-a")).toBeNull();
-  });
-
-  it("n’est pas consommée par un préchargement", async () => {
-    await poserAnnonce("compte-a", ANNONCE);
-    etat.entetes = new Headers({ "sec-purpose": "prefetch" });
-    expect(await consommerAnnonce("compte-a")).toBeNull();
-    etat.entetes = new Headers();
-    expect(await consommerAnnonce("compte-a")).toMatchObject(ANNONCE);
-  });
-});
-
 describe("conclusion d’une action", () => {
   const formulaire = () => {
     const saisies = new FormData();
@@ -119,17 +91,25 @@ describe("conclusion d’une action", () => {
 
   it("annonce puis redirige en cas de succès", async () => {
     const adresse = await redirection(
-      conclureLot({ ok: true }, formulaire(), ANNONCE, { destination: "/admin/documents" }),
+      conclure({ ok: true }, formulaire(), ANNONCE, {
+        destination: "/admin/documents",
+      }),
     );
     expect(adresse).toBe("/admin/documents");
-    expect(await consommerAnnonce("compte-a")).toMatchObject(ANNONCE);
+    expect(await consommerTemoin("compte-a")).toMatchObject({ fait: ANNONCE });
   });
 
   it("rend les erreurs et les seules saisies demandées", async () => {
     const erreurs = { titre: ["Trop court."] };
     expect(
-      await conclureLot({ ok: false, erreurs }, formulaire(), ANNONCE, { conserver: ["titre"] }),
-    ).toEqual({ erreurs, valeurs: { titre: "Saisi" } });
+      await conclure({ ok: false, erreurs }, formulaire(), ANNONCE, {
+        conserver: ["titre"],
+      }),
+    ).toEqual({
+      erreurs,
+      valeurs: { titre: "Saisi" },
+      listes: { titre: ["Saisi"] },
+    });
     expect(etat.cookies.size).toBe(0);
   });
 
@@ -138,7 +118,7 @@ describe("conclusion d’une action", () => {
       ok: false as const,
       erreurs: { _global: [new AccesRefuseError().message] },
     };
-    expect(await redirection(conclureLot(resultat, formulaire(), ANNONCE))).toBe(
+    expect(await redirection(conclure(resultat, formulaire(), ANNONCE))).toBe(
       CONNEXION_EXPIREE,
     );
   });
@@ -164,7 +144,10 @@ describe("relais sans JavaScript", () => {
     relayer(new Request("http://localhost/envoi", { method: "POST" }), {
       traiter: async () => Response.json(corps, { status: statut }),
       retour: "/admin/documents/deposer",
-      succes: (id) => ({ destination: `/admin/documents/fiche/${id}`, annonce: ANNONCE }),
+      succes: (id) => ({
+        destination: `/admin/documents/fiche/${id}`,
+        fait: ANNONCE,
+      }),
     });
 
   it("renvoie à la connexion sans session", async () => {
@@ -178,19 +161,22 @@ describe("relais sans JavaScript", () => {
     const reponse = await relais(201, { ok: true, id: "abc" });
     expect(reponse.status).toBe(303);
     expect(reponse.headers.get("Location")).toBe("/admin/documents/fiche/abc");
-    expect(await consommerAnnonce("compte-a")).toMatchObject(ANNONCE);
+    expect(await consommerTemoin("compte-a")).toMatchObject({ fait: ANNONCE });
   });
 
   it.each([
     [MESSAGES_FICHIER.TYPE_REFUSE, true],
     [MESSAGES_FICHIER.CONTENU_REFUSE, false],
   ])("revient au formulaire après un refus (%s)", async (message, conseil) => {
-    const reponse = await relais(400, { ok: false, erreurs: { fichier: [message] } });
+    const reponse = await relais(400, {
+      ok: false,
+      erreurs: { fichier: [message] },
+    });
     expect(reponse.headers.get("Location")).toBe("/admin/documents/deposer");
-    const annonce = await consommerAnnonce("compte-a");
-    expect(annonce?.type).toBe("erreur");
-    expect(annonce?.detail).toContain(apostrophes(message));
-    expect(annonce?.detail.includes(CONSEIL_FORMATS)).toBe(conseil);
+    const annonce = await consommerTemoin("compte-a");
+    expect(annonce?.fait.type).toBe("erreur");
+    expect(annonce?.fait.detail).toContain(apostrophes(message));
+    expect(annonce?.fait.detail.includes(CONSEIL_FORMATS)).toBe(conseil);
   });
 });
 
@@ -199,11 +185,13 @@ describe("confirmation d’un envoi sur un document invisible", () => {
     ["dépôt", confirmerDepot],
     ["version", confirmerVersion],
   ])("refuse proprement, sans titre (%s)", async (_, confirmer) => {
-    etat.detail = { ok: false, erreurs: { _global: ["Document introuvable."] } };
+    etat.detail = {
+      ok: false,
+      erreurs: { _global: ["Document introuvable."] },
+    };
     expect(await redirection(confirmer("abc"))).toBe("/admin/documents");
-    expect(await consommerAnnonce("compte-a")).toMatchObject({
-      type: "erreur",
-      titre: "Document introuvable",
+    expect(await consommerTemoin("compte-a")).toMatchObject({
+      fait: { type: "erreur", titre: "Document introuvable" },
     });
   });
 });

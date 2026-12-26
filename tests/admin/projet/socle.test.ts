@@ -17,7 +17,8 @@ import {
   texteEcheance,
   texteRetard,
 } from "@/components/admin/projet/socle/formats";
-import { cheminRetourProjet } from "@/components/admin/projet/socle/retour";
+import { PARAMETRES_PROJET } from "@/components/admin/projet/socle/retour";
+import { cheminRetour } from "@/components/admin/url";
 
 const plat = (texte: string | null) => texte?.replace(/\u00A0/g, " ");
 // Un vendredi.
@@ -62,6 +63,8 @@ describe("dates et échéances", () => {
 });
 
 describe("page de retour", () => {
+  const retourProjet = (valeur: unknown) => cheminRetour(valeur, PARAMETRES_PROJET);
+
   it("reste dans l’espace du comité", () => {
     for (const valeur of [
       null,
@@ -69,17 +72,27 @@ describe("page de retour", () => {
       "//exemple.test",
       "/administration",
     ]) {
-      expect(cheminRetourProjet(valeur)).toBe("/admin");
+      expect(retourProjet(valeur)).toBe("/admin");
     }
   });
 
   it("ne conserve que les paramètres à valeurs fermées", () => {
     expect(
-      cheminRetourProjet(
+      retourProjet(
         "/admin/projet/activites?vue=calendrier&mois=2027-03&page=2&texte=nom&colonne=EN_COURS#x",
       ),
     ).toBe("/admin/projet/activites?page=2&mois=2027-03&colonne=EN_COURS&vue=calendrier");
-    expect(cheminRetourProjet("/admin/projet?filtre=a%20b&page=1")).toBe("/admin/projet");
+    expect(retourProjet("/admin/projet?filtre=a%20b&page=1")).toBe("/admin/projet");
+  });
+
+  it("garde les réglages du calendrier et du tableau", () => {
+    for (const adresse of [
+      "/admin/projet/activites/calendrier?mois=2027-03&semaine=2027-03-01",
+      "/admin/projet/activites/tableau?groupe=commission&colonne=EN_COURS",
+      "/admin/notifications?filtre=non-lues",
+    ]) {
+      expect(retourProjet(adresse)).toBe(adresse);
+    }
   });
 });
 

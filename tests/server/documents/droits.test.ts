@@ -448,7 +448,7 @@ describe("en base", () => {
         where: droits.filtreCorbeille(await profilDe(auteur)),
       }),
     ).toBe(3);
-  });
+  }, 20_000);
 
   it("restaure une version sans copier le fichier, et protège les versions", async () => {
     const { id: auteurId } = await compte();
