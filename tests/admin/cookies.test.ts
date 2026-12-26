@@ -15,6 +15,7 @@ import {
   rechercherClubs,
   rechercherDossiers,
 } from "@/components/admin/recherche/actions";
+import { rechercherEntreprises } from "@/components/admin/sponsors/entreprises/memoriser";
 import { seDeconnecter } from "@/components/admin/soumissionsSession";
 
 interface Options {
@@ -92,6 +93,7 @@ describe("déconnexion", () => {
     await chercher(rechercherDossiers);
     await chercher(rechercherClubs);
     await chercher(rechercherBibliotheque);
+    await chercher(rechercherEntreprises);
     await memoriserFiltres("compte-a", { statut: "EN_COURS" });
     expect(bocal.size).toBe(COOKIES_A_OUBLIER.length);
 

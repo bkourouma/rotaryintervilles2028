@@ -72,7 +72,14 @@ describe("droits et groupes", () => {
     const { groupes } = navigationPour("MEMBRE");
     const liens = (titre: string) => adresses(groupes.find((g) => g.titre === titre)!.liens);
     expect(liens("Organisation")).toContain("/admin/documents");
-    expect(liens("Finances")).toEqual(["/admin/finances", "/admin/finances/depenses"]);
+    expect(liens("Finances")).toEqual([
+      "/admin/finances",
+      "/admin/finances/depenses",
+      "/admin/finances/recettes",
+      "/admin/finances/tresorerie",
+      "/admin/finances/rapports",
+      "/admin/sponsors",
+    ]);
   });
 
   it("range les groupes dans l’ordre fixé, quel que soit celui des entrées", () => {
