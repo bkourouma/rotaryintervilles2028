@@ -66,7 +66,11 @@ export const ENTREES: readonly EntreeMenu[] = [
     groupe: "finances",
     compteur: "aApprouver",
   },
-  { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
+  { href: "/admin/messages", libelle: "Messages reçus", groupe: "communication" },
+  { href: "/admin/communication", libelle: "Envois", groupe: "communication" },
+  { href: "/admin/communication/modeles", libelle: "Modèles", groupe: "communication" },
+  { href: "/admin/mon-profil", libelle: "Mon profil", groupe: "comite" },
+  { href: "/admin/annuaire", libelle: "Annuaire", groupe: "comite" },
   { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
 ];
 

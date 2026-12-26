@@ -528,3 +528,22 @@ Deux outils de la version « outil », sans nouveau jeton ni nouvelle forme.
 - **Consulter avant de modifier.** La fiche d’un document montre les versions d’abord ; l’ajout d’une version et la modification du titre sont repliés, et rouverts en cas d’erreur.
 - **Bibliothèque.** En tuiles, l’espace commun et les espaces qui ont des documents ; les autres dans « Autres espaces ». Un document lié à une dépense se présente à part, avec la mention « ne vaut pas justificatif ».
 - **Annonces.** Elles suivent « Action et annonce » (version outil).
+
+## Communication et profils (espace du comité)
+
+Écrans sous `/admin/communication`, `/admin/mon-profil` et `/admin/annuaire`, dans la version outil, sans nouveau jeton.
+
+- **Nouveau message en quatre étapes.** `Etapes` : canal, destinataires, message, vérification. Les trois premières sont un seul formulaire, utilisable sans JavaScript ; la quatrième relit le brouillon enregistré. Choix en `ChoixCapsules`, filtres rares sous « Plus de filtres ».
+- **Variables.** Des capsules eau, une par donnée de la personne, insèrent au curseur ; sans JavaScript, à la fin du texte.
+- **Qui le recevra.** Le nombre en grand, les écartés détaillés par motif, les noms repliés. À la vérification, ce bloc est le seul aplat terre, sur toute la largeur.
+- **Envoi.** « Envoyer maintenant » (ou « Préparer les liens ») en jaune et « Planifier » en lilas sont deux confirmations en deux temps qui redisent le nombre.
+- **Suivi d’un envoi.** Bloc lilas avec la jauge (`Progression`) et les compteurs, puis le message, les motifs d’écart en liens, et les personnes en fiches filtrées par des capsules à compteur. Statuts en `Marque` (`communication/commun/marques.tsx`).
+- **WhatsApp, une personne à la fois.** Carte cernée : nom, numéro, « Ouvrir dans WhatsApp » pleine largeur en jaune. Après ouverture, ce bouton passe en lilas (« Rouvrir ») et « Marquer comme envoyé » devient direct, précédé de la question « Avez-vous appuyé sur « Envoyer » ? ». La file suit, la personne du moment en lilas.
+- **Confirmation isolée.** Une `ConfirmationAction` seule dans une page en grille s’entoure d’une rangée `.commandes` (flex) : sans elle, la capsule s’étire et le panneau part en fin de page.
+- **Mon profil.** Complétude (éléments sur 5, ce qui manque) et « Ce qui est public » en tête, permanents ; photo, puis trois groupes de champs : public, annuaire interne, coordonnées jamais publiques ; aperçu de la carte publique, à droite au large. Un avertissement précède l’envoi ou l’enregistrement qui publie ou retire le profil.
+- **Portrait.** Carré aux coins ronds et contour encre ; sans photo, les initiales. Photos servies sans l’optimiseur d’images.
+- **Annuaire.** Fiches en grille au large, une par ligne sur téléphone : portrait, nom, fonction, coordonnées en toutes lettres, puis « Appeler », « Écrire », « WhatsApp » en lilas. Recherche et filtres en cookie.
+- **Colonne d’une page.** En-tête, bandeau et contenu partagent la même largeur maximale (`communication/commun/Colonne.tsx`) : 40, 44, 56 ou 64rem.
+- **Catégorie et modèles.** Un modèle d’information fait passer l’envoi en « information », et une note le dit ; un modèle pratique n’élargit jamais un envoi d’information. Un brouillon enregistré en information ne propose plus « Message pratique » : la catégorie relue en base fait foi. Avant l’enregistrement, un texte repris d’un modèle d’information, ou identique à celui d’un modèle ou d’un envoi d’information, reste en information, de même si le modèle repris n’est plus lisible. L’étape « Message » rappelle en permanence canal, catégorie, cible et nombre de destinataires.
+- **Après un marquage WhatsApp.** La carte passe à la personne suivante : sous le bandeau standard, une ligne nomme la personne marquée, relue côté serveur d’après l’identifiant de la ligne. Aucun nom dans le témoin ni dans l’adresse.
+- **« e-mail ».** La police n’a pas le trait d’union insécable : `lier()` entoure le mot d’un `nowrap`.

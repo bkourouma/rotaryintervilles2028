@@ -4,6 +4,7 @@
 // `optionsRecherche`) : l’effacement reprend ces attributs.
 // `tests/admin/cookies.test.ts` échoue sur un nom de cookie ni déclaré ni conservé.
 import { COOKIES_A_OUBLIER as bibliotheque } from "./documents/bibliotheque/memoire";
+import { COOKIES_A_OUBLIER as annuaire } from "./profils/annuaire/memoire";
 import { COOKIES_A_OUBLIER as activites } from "./projet/activites/cookies";
 import { COOKIES_A_OUBLIER as recherches } from "./recherche/memoire";
 
@@ -11,4 +12,5 @@ export const COOKIES_A_OUBLIER: readonly string[] = [
   ...recherches,
   ...activites,
   ...bibliotheque,
+  ...annuaire,
 ];
