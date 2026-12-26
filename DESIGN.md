@@ -449,3 +449,18 @@ L’espace `/admin` garde les jetons, la police et les capsules du site, au serv
 2. **L’en-tête** : `EnTetePage` porte le seul `<h1>` de la page.
 3. **L’entrée de menu** : une ligne dans `ENTREES` (`src/components/admin/navigation.ts`) avec `libelle`, `href`, `groupe`, et au besoin `role` (droit requis) ou `compteur` (pastille). Le masquage par droit ne remplace pas la garde de la page. Un nouveau compteur s’ajoute à `CleCompteur` et reçoit son nombre dans `Coque`, lu par le layout. La barre basse du téléphone garde trois onglets (`pictogramme`) ; le reste va dans « Plus ».
 4. **Les écritures** : une action « use server » mince, qui convertit le formulaire, appelle l’action du moteur (elle vérifie la session et les droits) et finit par `conclure`.
+
+## Gestion de projet (espace du comité)
+
+Écrans sous `/admin/projet`, dans la version outil. Composants partagés : `components/admin/projet/socle` ; vues des activités : `components/admin/projet/activites`.
+
+- **Carte d’activité** (`CarteActivite`, `ListeActivites`). Contour encre, sans aplat. Dans l’ordre : titre lié, commission, repères, échéance en toutes lettres, motif de blocage (3 lignes au plus), responsable, participants (« Avec Untel et 2 autres »), avancement (seulement au-delà de 0 %), sous-tâches, commandes.
+- **Carte compacte** (`compacte`, tableau par statut seulement) : ni participants ni repère de statut, que le titre de colonne dit déjà. Le repère de retard reste.
+- **Repères** (`Marques`). Des `Marque` : signe, libellé et aplat. Retard jamais sur une activité close ; priorité montrée sur les cartes si haute ou critique ; un compte rendu validé se dit « Publié ».
+- **Changement de statut** (`ChangerStatut`). Toujours explicite : un dépliant « Changer le statut », les seuls statuts permis au compte, motif obligatoire pour « Bloquée », la conséquence dite pour les statuts qui closent. Fonctionne sans JavaScript. Rien sans droit.
+- **Vues.** Liste, tableau et calendrier sont trois adresses, choisies par des liens (`Segments`) sous le même en-tête et les mêmes filtres (`CadreActivites`).
+- **Filtres en cookie** (`memoriser`). Ils ne passent jamais par l’adresse : gardés 30 minutes, liés au compte, communs aux trois vues. Les filtres actifs sont redits en toutes lettres, avec de quoi les effacer. Depuis un autre écran, un formulaire (`voirActivites`) les remplace puis ouvre la liste.
+- **Tableau par statut.** Sous 64rem, une colonne à la fois, choisie par des liens ; au-delà, toutes (trois puis deux, cinq de front dès 80rem). 25 cartes par colonne, puis « Tout voir en liste ». Glisser une carte (souris, grand écran) n’est qu’un raccourci du même contrôle.
+- **Calendrier.** La semaine jour par jour sur téléphone et tablette, avec les jalons du mois sans jour précis. Dès 64rem, la grille du mois au-dessus : trois entrées par case (quatre s’il n’en reste qu’une), la semaine détaillée teintée en lilas.
+- **Frise des jalons.** Un trait continu et un point par étape : eau à venir, terre atteint, corail dépassé. Le repère écrit dit le même état.
+- **Vide et bavardage.** Sans rien à mesurer, pas de barre ni de zéro écrit : une phrase par commission vide, et les commissions sans activité réunies sous « Sans activité » sur le tableau de bord. « Activité récente » : 5 entrées, les changements répétés d’un même auteur sur un même champ fusionnés.
