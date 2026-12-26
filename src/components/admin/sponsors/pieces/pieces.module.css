@@ -1,0 +1,50 @@
+.bloc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bloc p {
+  margin: 0;
+}
+.titre {
+  font-size: var(--texte-l);
+}
+.liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Séparation par un trait : le bloc vit déjà dans un article cerné. */
+.piece {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-3);
+  min-width: 0;
+  padding-bottom: var(--espace-2);
+  border-bottom: 0.125rem solid var(--encre);
+}
+.piece > div:first-child {
+  min-width: 0;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+.bloc .avis {
+  max-width: var(--mesure);
+  margin-bottom: var(--espace-3);
+}
