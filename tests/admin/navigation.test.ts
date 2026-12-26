@@ -64,7 +64,14 @@ describe("droits et groupes", () => {
   it("masque un groupe vide, y compris faute de droit", () => {
     expect(titres("ADMINISTRATEUR")).toContain("Comité");
     expect(titres("MEMBRE")).not.toContain("Comité");
-    expect(titres("ADMINISTRATEUR")).not.toContain("Finances");
+    expect(titres("MEMBRE")).toContain("Finances");
+  });
+
+  it("montre au membre les trois écrans du comité, chacun dans son groupe", () => {
+    const { groupes } = navigationPour("MEMBRE");
+    const liens = (titre: string) => adresses(groupes.find((g) => g.titre === titre)!.liens);
+    expect(liens("Organisation")).toContain("/admin/documents");
+    expect(liens("Finances")).toEqual(["/admin/finances", "/admin/finances/depenses"]);
   });
 
   it("range les groupes dans l’ordre fixé, quel que soit celui des entrées", () => {

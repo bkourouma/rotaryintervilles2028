@@ -1,0 +1,58 @@
+.formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  max-width: 40rem;
+}
+.formulaire > * {
+  width: 100%;
+}
+.formulaire .envoyer {
+  width: auto;
+  white-space: normal;
+  line-height: 1.1;
+}
+.commande {
+  list-style: none;
+}
+.commande::-webkit-details-marker {
+  display: none;
+}
+/* Le point reste à sa place et grossit à l’ouverture. */
+.commande > :first-child {
+  transform: none !important;
+}
+.commande > :last-child {
+  right: var(--bord) !important;
+}
+.depliant[open] > .commande > :last-child {
+  transform: scale(1.5);
+}
+.depliant[open] > summary {
+  margin-bottom: var(--espace-3);
+}
+.formulaire input[type="file"] {
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--espace-2);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-ligne);
+  font: inherit;
+  cursor: pointer;
+}
+.formulaire input[type="file"]::file-selector-button {
+  min-height: var(--cible);
+  margin-right: var(--espace-3);
+  padding: 0 var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  background: var(--eau);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+}
+.depliant[open] {
+  flex-basis: 100%;
+  min-width: 0;
+}

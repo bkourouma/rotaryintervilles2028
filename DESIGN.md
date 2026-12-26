@@ -472,3 +472,15 @@ Composants dans `src/components/inscription/` ; ils valent aussi pour le club, l
 - **Calendrier.** La semaine jour par jour sur téléphone et tablette, avec les jalons du mois sans jour précis. Dès 64rem, la grille du mois au-dessus : trois entrées par case (quatre s’il n’en reste qu’une), la semaine détaillée teintée en lilas.
 - **Frise des jalons.** Un trait continu et un point par étape : eau à venir, terre atteint, corail dépassé. Le repère écrit dit le même état.
 - **Vide et bavardage.** Sans rien à mesurer, pas de barre ni de zéro écrit : une phrase par commission vide, et les commissions sans activité réunies sous « Sans activité » sur le tableau de bord. « Activité récente » : 5 entrées, les changements répétés d’un même auteur sur un même champ fusionnés.
+
+## Documents et dépenses (espace du comité)
+
+Deux outils de la version « outil », sans nouveau jeton ni nouvelle forme.
+
+- **La décision en tête.** La fiche d’une dépense s’ouvre sur un bloc qui réunit état, montant, commission et ligne, attente en cours (ou la raison pour laquelle ce compte ne peut pas approuver) et actions. Les faits, le parcours d’approbation et les justificatifs suivent. Sur la vue du budget, seule la file « À approuver par vous » porte l’aplat jaune.
+- **État d’une dépense.** `MarqueDepense` (`components/admin/finances/etat.tsx`) : en attente, seconde approbation attendue, approuvée, payée, annulée. L’annulation se teste avant le statut ; une dépense annulée reste visible, étiquetée et barrée.
+- **Montants.** Prévu, engagé, payé et reste en chiffres tabulaires, barre d’exécution, dépassement dit en toutes lettres et en corail. Les commissions sans budget passent après, en liste compacte sous « Sans budget ».
+- **Envoi de fichier.** `EnvoiFichier` (`components/admin/documents/partage/`) annonce les types et la limite avant l’envoi, montre la progression, et garde la saisie et le fichier choisi après un refus. Un refus dit quoi faire. Sans JavaScript, le formulaire part vers une route `relayer` de l’écran.
+- **Consulter avant de modifier.** La fiche d’un document montre les versions d’abord ; l’ajout d’une version et la modification du titre sont repliés, et rouverts en cas d’erreur.
+- **Bibliothèque.** En tuiles, l’espace commun et les espaces qui ont des documents ; les autres dans « Autres espaces ». Un document lié à une dépense se présente à part, avec la mention « ne vaut pas justificatif ».
+- **Annonces.** Les actions de ces écrans finissent par `conclureLot` et les pages d’arrivée posent `<BandeauLot />`, pendant de `BandeauResultat` à textes libres écrits par le serveur.
