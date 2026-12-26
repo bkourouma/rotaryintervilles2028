@@ -139,6 +139,8 @@ model DossierInscription {
   updatedAt        DateTime      @updatedAt
   payeLe           DateTime?
   annuleLe         DateTime?
+  // Fournie par le formulaire : un second envoi avec la même clé ne crée rien.
+  cleIdempotence   String?       @unique
   participants     Participant[]
   paiements        Paiement[]
 
@@ -192,6 +194,8 @@ model InscriptionClub {
   updatedAt        DateTime      @updatedAt
   payeLe           DateTime?
   annuleLe         DateTime?
+  // Fournie par le formulaire : un second envoi avec la même clé ne crée rien.
+  cleIdempotence   String?       @unique
   paiements        Paiement[]
 
   @@index([statut])
@@ -395,6 +399,7 @@ enum TypeNotification {
   MENTION
   DECISION_REUNION
   DEPENSE_A_VALIDER
+  RELANCE_SPONSOR
 }
 
 enum TypeRappel {
@@ -1116,6 +1121,8 @@ model LogoSponsor {
   entrepriseId String            @unique
   entreprise   Entreprise        @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
   createdAt    DateTime          @default(now())
+  // Logo très clair sur fond transparent : invisible sur une plaque blanche. Absent : non mesuré.
+  tresClair    Boolean?
   declinaisons DeclinaisonLogo[]
 }
 
@@ -1644,4 +1651,15 @@ model ProfilComite {
   masqueParId       String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
+}
+
+// Session fermée par une déconnexion : son jeton, même copié, n'est plus accepté.
+// La ligne n'a plus d'objet une fois le jeton expiré.
+model SessionRevoquee {
+  // Identifiant aléatoire du jeton de session.
+  id        String   @id
+  expireLe  DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expireLe])
 }

@@ -9,6 +9,7 @@ import {
   type Porteur,
   type UsageJeton,
 } from "./jetons";
+import { revoquerSession, sessionRevoquee } from "./revocations";
 
 const enProduction = () => process.env.NODE_ENV === "production";
 
@@ -42,17 +43,20 @@ async function lireJeton(usage: UsageJeton): Promise<Jeton | null> {
   return configuration.valide ? verifierJeton(usage, jeton, configuration.cle) : null;
 }
 
-/** Vrai si le jeton a été émis pour ce compte et n'a pas été révoqué depuis. */
+/** Vrai si le jeton a été émis pour ce compte, dont les accès n'ont pas changé depuis. */
 export function correspond(porteur: Porteur, compte: Porteur): boolean {
   return porteur.id === compte.id && porteur.versionSession === compte.versionSession;
 }
 
 /**
- * Porteur annoncé par un cookie authentique. N'accorde RIEN à lui seul : passer
- * par `garde.ts`, qui confronte le jeton au compte en base.
+ * Porteur annoncé par un cookie authentique, dont la session n'a pas été fermée.
+ * N'accorde RIEN à lui seul : passer par `garde.ts`, qui confronte le jeton au
+ * compte en base.
  */
 export async function porteurDeSession(): Promise<Porteur | null> {
-  return (await lireJeton("session"))?.porteur ?? null;
+  const jeton = await lireJeton("session");
+  if (!jeton || (await sessionRevoquee(jeton.id))) return null;
+  return jeton.porteur;
 }
 
 /**
@@ -79,9 +83,27 @@ export async function ouvrirSession(compte: Porteur): Promise<void> {
   }
 }
 
-/** Efface la session ; l'appareil reste connu, ce qui ne donne aucun accès. */
+/**
+ * Ferme la session en cours, et elle seule : le cookie est effacé et le jeton révoqué,
+ * si bien qu'une copie n'est plus acceptée. Les autres sessions du compte restent
+ * ouvertes. L'appareil reste connu, ce qui ne donne aucun accès.
+ *
+ * Ne lève pas si la base refuse la révocation : le cookie est effacé dans tous les cas,
+ * mais une copie du jeton resterait valable jusqu'à son expiration. C'est signalé sur la
+ * console ; changer ou réinitialiser le mot de passe coupe alors toutes les sessions.
+ */
 export async function fermerSession(): Promise<void> {
+  const jeton = await lireJeton("session");
   // Pas de `delete()` : il omet `Secure`, et le navigateur ignorerait alors
   // l'effacement d'un cookie `__Host-`.
   (await cookies()).set(nomCookie("session"), "", options(0));
+  if (!jeton) return;
+  try {
+    await revoquerSession(jeton.id);
+  } catch (erreur) {
+    // Ni message ni pile : une erreur Prisma peut reprendre l'identifiant du jeton.
+    console.error(
+      `Session du comité fermée sans être révoquée : ${erreur instanceof Error ? erreur.name : typeof erreur}`,
+    );
+  }
 }
