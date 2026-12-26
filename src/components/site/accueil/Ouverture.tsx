@@ -20,8 +20,8 @@ export function Ouverture() {
   return (
     <section className={styles.scene} aria-labelledby="titre-accueil">
       <Rivage forme="daloaMobile" etire className={`${styles.plan} ${styles.planMobile}`} />
-      <Rivage forme="daloaTablette" className={`${styles.plan} ${styles.planTablette}`} />
-      <Rivage forme="daloaBureau" className={`${styles.plan} ${styles.planBureau}`} />
+      <Rivage forme="daloaTablette" etire className={`${styles.plan} ${styles.planTablette}`} />
+      <Rivage forme="daloaBureau" etire className={`${styles.plan} ${styles.planBureau}`} />
       <Antilope className={styles.antilope} />
 
       <h1 id="titre-accueil" className={styles.titre} aria-label={evenement.nom}>
