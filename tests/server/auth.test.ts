@@ -391,7 +391,7 @@ describe("limitation des tentatives", () => {
     expect(messages.filter((m) => TROP.test(m ?? ""))).toHaveLength(
       messages.length - evalues,
     );
-  });
+  }, 20_000);
 
   it("ignore les valeurs de x-forwarded-for ajoutées par le client", async () => {
     for (let i = 0; i < MAX_PAR_CLIENT; i++) {

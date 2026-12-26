@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // Un dossier temporaire par lancement, supprimé à la fin.
+    globalSetup: ["./tests/server/helpers/temporaire.ts"],
   },
 });

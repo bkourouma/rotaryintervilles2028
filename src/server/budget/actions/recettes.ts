@@ -10,6 +10,7 @@ import {
   modificationRecetteSchema,
   recetteIdSchema,
   saisieRecetteSchema,
+  validationRecetteSchema,
 } from "../validation";
 
 export async function listerRecettes(
@@ -39,8 +40,8 @@ export async function supprimerRecette(entree: unknown): Promise<Resultat<{ id: 
 }
 
 export async function validerRecette(entree: unknown): Promise<Resultat<{ id: string }>> {
-  return ecritureBudget(recetteIdSchema, entree, ({ recetteId }, profil) =>
-    recettes.valider(profil, recetteId),
+  return ecritureBudget(validationRecetteSchema, entree, ({ recetteId, empreinte }, profil) =>
+    recettes.valider(profil, recetteId, empreinte),
   );
 }
 

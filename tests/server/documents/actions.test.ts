@@ -81,11 +81,11 @@ describe("dossiers", () => {
       details,
     });
     expect(await traces()).toEqual([
-      trace("CREE", "Espace transport ; nom « Étapes »"),
-      trace("RENOMME", "Espace transport ; nom « Étapes » → « Parcours »"),
-      trace("DEPLACE", `Espace transport → transport ; dossier parent racine → ${haut.id}`),
-      trace("DEPLACE", `Espace transport → commun ; dossier parent ${haut.id} → racine`),
-      trace("SUPPRIME", "Espace commun ; nom « Parcours »"),
+      trace("CREE", "Espace transport\u00A0; nom «\u00A0Étapes\u00A0»"),
+      trace("RENOMME", "Espace transport\u00A0; nom «\u00A0Étapes\u00A0» → «\u00A0Parcours\u00A0»"),
+      trace("DEPLACE", `Espace transport → transport\u00A0; dossier parent racine → ${haut.id}`),
+      trace("DEPLACE", `Espace transport → commun\u00A0; dossier parent ${haut.id} → racine`),
+      trace("SUPPRIME", "Espace commun\u00A0; nom «\u00A0Parcours\u00A0»"),
     ]);
   });
 

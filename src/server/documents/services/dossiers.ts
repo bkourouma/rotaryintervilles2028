@@ -19,10 +19,10 @@ import { consigner, MESSAGES_DOCUMENT, type Tx } from "./commun";
 
 export const MESSAGES_DOSSIER = {
   NOM_PRIS: "Un dossier porte déjà ce nom à cet endroit.",
-  CYCLE: "Un dossier ne peut pas être rangé dans lui-même ou dans l'un de ses sous-dossiers.",
-  NON_VIDE: "Ce dossier n'est pas vide : déplacez ou supprimez d'abord son contenu.",
+  CYCLE: "Un dossier ne peut pas être rangé dans lui-même ou dans l’un de ses sous-dossiers.",
+  NON_VIDE: "Ce dossier n’est pas vide\u00A0: déplacez ou supprimez d’abord son contenu.",
   VISIBILITE_COMMISSION:
-    "Des documents de ce dossier (corbeille comprise) sont réservés aux membres de la commission : changez leur visibilité avant de le déplacer vers l'espace commun.",
+    "Des documents de ce dossier (corbeille comprise) sont réservés aux membres de la commission\u00A0: changez leur visibilité avant de le déplacer vers l’espace commun.",
 } as const;
 
 const nomEspace = (commission: string | null) => commission ?? "commun";
@@ -89,7 +89,7 @@ export async function creerDossier(
     const { id } = await tx.dossierDocument.create({
       data: { nom, commission, parentId, auteurId: profil.id },
     });
-    await tracer(tx, profil, "CREE", id, `Espace ${nomEspace(commission)} ; nom « ${nom} »`);
+    await tracer(tx, profil, "CREE", id, `Espace ${nomEspace(commission)}\u00A0; nom «\u00A0${nom}\u00A0»`);
     return { id };
   });
 }
@@ -104,7 +104,7 @@ export async function renommerDossier(
     if (nom === dossier.nom) return { id };
     await exigerNomLibre(tx, { ...dossier, nom }, id);
     await tx.dossierDocument.update({ where: { id }, data: { nom } });
-    const details = `Espace ${nomEspace(dossier.commission)} ; nom « ${dossier.nom} » → « ${nom} »`;
+    const details = `Espace ${nomEspace(dossier.commission)}\u00A0; nom «\u00A0${dossier.nom}\u00A0» → «\u00A0${nom}\u00A0»`;
     await tracer(tx, profil, "RENOMME", id, details);
     return { id };
   });
@@ -154,7 +154,7 @@ export async function deplacerDossier(
           { ...document, commission },
           "DEPLACEMENT",
           profil.id,
-          `Avec son dossier : espace ${nomEspace(dossier.commission)} → ${nomEspace(commission)}`,
+          `Avec son dossier\u00A0: espace ${nomEspace(dossier.commission)} → ${nomEspace(commission)}`,
         );
       }
     }
@@ -164,7 +164,7 @@ export async function deplacerDossier(
       profil,
       "DEPLACE",
       id,
-      `Espace ${nomEspace(dossier.commission)} → ${nomEspace(commission)} ; dossier parent ${dossier.parentId ?? "racine"} → ${parentId ?? "racine"}`,
+      `Espace ${nomEspace(dossier.commission)} → ${nomEspace(commission)}\u00A0; dossier parent ${dossier.parentId ?? "racine"} → ${parentId ?? "racine"}`,
     );
     return { id };
   });
@@ -179,7 +179,7 @@ export async function supprimerDossier(id: string, profil: Profil): Promise<{ id
     const documents = await tx.document.count({ where: { dossierId: id, supprimeLe: null } });
     if (sousDossiers + documents > 0) throw new ErreurMetier(MESSAGES_DOSSIER.NON_VIDE);
     await tx.dossierDocument.delete({ where: { id } });
-    const details = `Espace ${nomEspace(dossier.commission)} ; nom « ${dossier.nom} »`;
+    const details = `Espace ${nomEspace(dossier.commission)}\u00A0; nom «\u00A0${dossier.nom}\u00A0»`;
     await tracer(tx, profil, "SUPPRIME", id, details);
     return { id };
   });

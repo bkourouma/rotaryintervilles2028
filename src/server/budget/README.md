@@ -37,7 +37,7 @@ il révèle son montant.
 | `listerRecettes` | `{ categorieId?, statut?, page?, parPage? }` | `Page<VueRecette>` (avec `droits` par ligne) | |
 | `saisirRecette` | `{ categorieId, libelle, montantFcfa, date, documentId?, depenseRembourseeId? }` | `{ id }` | catégorie hors service ; `date` future ; justificatif ; remboursement |
 | `modifierRecette` | `{ recetteId, …mêmes champs? }` | `{ id }` | idem ; « Recette introuvable. » (`recetteId`) |
-| `supprimerRecette`, `validerRecette` | `{ recetteId }` | `{ id }` | validée ou annulée ; saisie ou modifiée par vous |
+| `supprimerRecette`, `validerRecette` | `{ recetteId }` (`validerRecette` : `empreinte?`) | `{ id }` | validée ou annulée ; saisie ou modifiée par vous |
 | `annulerRecette` | `{ recetteId, motif }` | `{ id }` | seule une recette validée |
 | `listerPrevisions` | aucune | `{ previsions, totalFcfa, droits: { gerer } }` | |
 | `creerPrevision` | `{ type, formule?, categorieId?, libelle?, montantPrevuFcfa }` | `{ id }` | en double (`libelle`) |
@@ -50,11 +50,15 @@ il révèle son montant.
 | `modifierCategorieRecette` | `{ categorieId, libelle?, active? }` | `{ id }` | idem ; introuvable |
 | `lireTableauDeBordBudget` | aucune | `TableauDeBord` | |
 | `lireTresorerie` | `{ du?, au? }` (mois) | `Tresorerie` | 120 mois au plus (`au`) |
-| `lireSituationCommissions` | `{ commission? }` | `Situation` | |
+| `lireSituationCommissions` | `{ commission? }` | `Situation` (dépense en attente : `administrateurRequis?`, seconde approbation réservée à un administrateur) | |
 | `lireCompteRenduFinancier` | aucune | `{ compteRendu, dernierArrete, posterieurAuDernierArrete }` | |
 | `arreterComptes` | `{ date, note? }` | `{ id }` | `date` future |
 | `listerArretes` | aucune | `{ arretes }` | |
 | `lireArrete` | `{ arreteId }` | `Arrete` (avec `compteRendu`, `integre`) | « Arrêté introuvable. » |
+
+`VueRecette.empreinte?` rendue à `validerRecette` fait refuser (`_global`, « modifiée
+entre-temps ») une recette changée depuis sa lecture, nouvelle version du justificatif
+comprise. Absente : aucun contrôle.
 
 Une catégorie ne se supprime pas : elle se désactive (quatre au départ : Dons, Subventions,
 Ventes, Autres). Le justificatif d'une recette est facultatif (tout document visible du

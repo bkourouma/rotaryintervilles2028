@@ -77,7 +77,7 @@ export async function purgerDocument(
     if (!peutPurgerDocument(profil, document)) {
       const fin = ajouterJours(aujourdhui(document.supprimeLe!), JOURS_AVANT_PURGE);
       throw new ErreurMetier(
-        `Ce document ne pourra être supprimé définitivement qu'après le ${formaterJour(fin)}.`,
+        `Ce document ne pourra être supprimé définitivement qu’après le ${formaterJour(fin)}.`,
       );
     }
 

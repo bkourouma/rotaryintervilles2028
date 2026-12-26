@@ -2,6 +2,8 @@
 import { db } from "@/server/db";
 import { trouverCible } from "@/server/inscriptions/cible";
 import { ErreurMetier } from "@/server/inscriptions/executer";
+import { choisirPrestataire } from "@/server/paiement/configuration";
+import { refuseEnLigne } from "@/server/paiement/plafond";
 import type {
   CodeFormule,
   Hebergement,
@@ -55,6 +57,8 @@ export interface VueDossier {
   montantTotalFcfa: number;
   participants: VueParticipant[];
   paiements: VuePaiement[];
+  /** Présent et vrai si le paiement en ligne refuse ce montant : proposer le virement. */
+  virementRequis?: boolean;
 }
 
 export interface VueClub {
@@ -68,6 +72,8 @@ export interface VueClub {
   statut: StatutDossier;
   montantFcfa: number;
   paiements: VuePaiement[];
+  /** Même sens que `VueDossier.virementRequis`. */
+  virementRequis?: boolean;
 }
 
 export type VueInscription = VueDossier | VueClub;
@@ -88,6 +94,11 @@ function vuesPaiements(
   paiements: (Omit<VuePaiement, "date"> & { createdAt: Date })[],
 ): VuePaiement[] {
   return paiements.map(({ createdAt, ...p }) => ({ ...p, date: createdAt }));
+}
+
+/** Champ absent quand le paiement en ligne n'oppose rien. */
+function indicationVirement(montantFcfa: number): { virementRequis?: true } {
+  return refuseEnLigne(choisirPrestataire(), montantFcfa) ? { virementRequis: true } : {};
 }
 
 export async function consulterInscription({
@@ -112,7 +123,12 @@ export async function consulterInscription({
         paiements: derniersPaiements,
       },
     });
-    return { genre: "club", ...club, paiements: vuesPaiements(paiements) };
+    return {
+      genre: "club",
+      ...club,
+      paiements: vuesPaiements(paiements),
+      ...indicationVirement(club.montantFcfa),
+    };
   }
 
   const { paiements, ...dossier } = await db.dossierInscription.findUniqueOrThrow({
@@ -146,5 +162,10 @@ export async function consulterInscription({
       paiements: derniersPaiements,
     },
   });
-  return { genre: "dossier", ...dossier, paiements: vuesPaiements(paiements) };
+  return {
+    genre: "dossier",
+    ...dossier,
+    paiements: vuesPaiements(paiements),
+    ...indicationVirement(dossier.montantTotalFcfa),
+  };
 }

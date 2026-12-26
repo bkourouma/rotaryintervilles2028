@@ -165,6 +165,8 @@ export interface FicheEntreprise {
   masqueeDuSite: boolean;
   ordreAffichage: number;
   aUnLogo: boolean;
+  /** Logo invisible sur fond blanc ; absent : pas de logo ou non mesuré. */
+  logoTresClair?: boolean;
   createdAt: Date;
   updatedAt: Date;
   /** Le contact principal d'abord. */
@@ -205,7 +207,7 @@ export async function lireEntreprise(
     where: { id },
     include: {
       porteur: CHAMPS_PORTEUR,
-      logo: { select: { id: true } },
+      logo: { select: { id: true, tresClair: true } },
       contacts: { orderBy: [{ principal: "desc" }, { createdAt: "asc" }, { id: "asc" }] },
       changements: {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -231,6 +233,7 @@ export async function lireEntreprise(
       masqueeDuSite: e.masqueeDuSite,
       ordreAffichage: e.ordreAffichage,
       aUnLogo: e.logo !== null,
+      ...(typeof e.logo?.tresClair === "boolean" && { logoTresClair: e.logo.tresClair }),
       createdAt: e.createdAt,
       updatedAt: e.updatedAt,
       contacts: e.contacts.map((c) => ({

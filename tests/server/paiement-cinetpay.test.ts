@@ -169,7 +169,6 @@ describe("ouverture", () => {
       ok: true,
       etape: "redirection",
       url: "https://secure.example.test/payment/1",
-      prestataire: "CINETPAY",
       reference: DOSSIER.reference,
       montantFcfa: 70_000,
     });
@@ -262,8 +261,50 @@ describe("ouverture", () => {
 
   it("refuse un montant au-delà du plafond, sans appeler CinetPay", async () => {
     await definirTotal(3_000_000);
-    expect((await demarrerPaiement(DOSSIER)).ok).toBe(false);
+    const resultat = await demarrerPaiement(DOSSIER);
+    expect(resultat).toMatchObject({
+      ok: false,
+      erreurs: { _global: [expect.stringContaining("virement")] },
+    });
+    expect(JSON.stringify(resultat)).not.toMatch(/cinet/i);
     expect(appels).toHaveLength(0);
+    expect(await db.paiement.count()).toBe(0);
+  });
+
+  it("indique dans le suivi que seul le virement convient, puis accepte sa déclaration", async () => {
+    await definirTotal(2_500_000);
+    expect(await retrouverInscription(DOSSIER)).not.toHaveProperty("virementRequis");
+
+    await definirTotal(2_500_001);
+    expect(await retrouverInscription(DOSSIER)).toMatchObject({ virementRequis: true });
+
+    const declaration = await declarerPaiement({
+      ...DOSSIER,
+      moyen: "VIREMENT",
+      referenceTransaction: "REF-PLAFOND",
+    });
+    expect(declaration).toMatchObject({ ok: true, montantFcfa: 2_500_001 });
+    expect((await lireDossier()).statut).toBe("PAIEMENT_A_VERIFIER");
+  });
+
+  it("indique aussi le virement pour une inscription de club hors plafond", async () => {
+    const acces = { reference: "CLB-TEST2345", email: "contact@example.test" };
+    await db.inscriptionClub.create({
+      data: {
+        reference: acces.reference,
+        nomClub: "Club Fictif",
+        ville: "Ville Fictive",
+        contactNom: "Essai",
+        contactPrenoms: "Contact Fictif",
+        contactFonction: "Secrétaire",
+        contactEmail: acces.email,
+        contactTelephone: "+2250700000003",
+        montantFcfa: 3_000_000,
+      },
+    });
+    expect(await retrouverInscription(acces)).toMatchObject({ virementRequis: true });
+    vi.stubEnv("PAYMENT_PROVIDER", "simulation");
+    expect(await retrouverInscription(acces)).not.toHaveProperty("virementRequis");
   });
 
   it("n'accepte qu'un virement en paiement déclaré", async () => {

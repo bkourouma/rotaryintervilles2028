@@ -10,14 +10,14 @@ import type { EtatTransaction } from "./types";
 
 /** Motifs lus par le payeur dans le suivi de son inscription. */
 export const MOTIF_ECHEC = {
-  REFUSE: "Le paiement n'a pas abouti.",
+  REFUSE: "Le paiement n’a pas abouti.",
   EXPIRE: "Le lien de paiement a expiré.",
-  INTERROMPU: "L'ouverture du paiement a été interrompue.",
+  INTERROMPU: "L’ouverture du paiement a été interrompue.",
 } as const;
 
 /** Trace technique, sans donnée du payeur. */
 export function consignerIndisponibilite(reference: string, erreur: unknown): void {
-  const detail = erreur instanceof Error ? `${erreur.name} : ${erreur.message}` : "inconnue";
+  const detail = erreur instanceof Error ? `${erreur.name}\u00A0: ${erreur.message}` : "inconnue";
   console.error(`[paiement] ${reference} : ${detail}`);
 }
 

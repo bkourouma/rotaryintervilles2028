@@ -48,10 +48,10 @@ export async function envoyerEssai(campagneId: string, profil: Profil): Promise<
     prenom: "Prénom",
     nom: "Exemple",
     reference: "REF-EXEMPLE",
-    formule: "Formule d'exemple",
+    formule: "Formule d’exemple",
     montantDu: "0 FCFA",
     statutPaiement: "En attente",
-    club: "Club d'exemple",
+    club: "Club d’exemple",
     lienSuivi: `${site}/inscription/suivi`,
   };
   const rendu = rendreMessage(campagne, exemple, {

@@ -19,9 +19,7 @@ const base = { ok: true as const, reference: "DAL-TEST2345", montantFcfa: 70_000
 
 describe("suiteDemarrage", () => {
   it("couvre les quatre étapes", () => {
-    expect(
-      suiteDemarrage({ ...base, etape: "redirection", url: "/x", prestataire: "SIMULATION" }),
-    ).toEqual({ type: "redirection", url: "/x", montantFcfa: 70_000 });
+    expect(suiteDemarrage({ ...base, etape: "redirection", url: "/x" })).toEqual({ type: "redirection", url: "/x", montantFcfa: 70_000 });
     expect(suiteDemarrage({ ...base, etape: "declaration" })).toEqual({
       type: "declaration",
       montantFcfa: 70_000,

@@ -161,7 +161,7 @@ describe("rappel de paiement revérifié avant l'envoi", () => {
       ok: false,
       erreurs: {
         _global: [
-          "Le paiement de cette inscription n'est plus en attente : ce message ne doit pas partir.",
+          "Le paiement de cette inscription n’est plus en attente\u00A0: ce message ne doit pas partir.",
         ],
       },
     });

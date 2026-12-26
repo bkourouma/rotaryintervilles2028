@@ -59,12 +59,15 @@ export async function saisirReceptionVersement(
   return ecritureSponsoring(schemas.receptionSchema, entree, engagements.saisirReception);
 }
 
-export async function validerVersement(versementId: unknown): Promise<Resultat<{ id: string }>> {
+/** `empreinte` facultative : refus si le versement a changé depuis sa lecture. */
+export async function validerVersement(
+  versementId: unknown,
+  empreinte?: unknown,
+): Promise<Resultat<{ id: string }>> {
   return ecritureSponsoring(
-    schemas.versementIdSchema,
-    versementId,
-    engagements.valider,
-    "versementId",
+    schemas.validationVersementSchema,
+    { versementId, empreinte },
+    (donnees, profil) => engagements.valider(donnees.versementId, profil, donnees.empreinte),
   );
 }
 

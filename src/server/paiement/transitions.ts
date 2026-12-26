@@ -38,10 +38,10 @@ export const ACTEUR_PAYEUR = "payeur";
 export const PAIEMENT_INTROUVABLE = "Ce paiement est introuvable.";
 export const PAIEMENT_DEJA_TRAITE = "Ce paiement a déjà été traité.";
 export const INSCRIPTION_DEJA_PAYEE =
-  "Cette inscription est payée : elle ne peut pas être annulée ici. Le remboursement doit d'abord être décidé par le comité.";
+  "Cette inscription est payée\u00A0: elle ne peut pas être annulée ici. Le remboursement doit d’abord être décidé par le comité.";
 export const INSCRIPTION_DEJA_ANNULEE = "Cette inscription est déjà annulée.";
 const ETAT_MODIFIE =
-  "L'inscription vient d'être modifiée. Actualisez la page puis réessayez.";
+  "L’inscription vient d’être modifiée. Actualisez la page puis réessayez.";
 
 /** Raison pour laquelle une inscription ne peut pas recevoir de paiement. */
 export const REFUS_PAIEMENT: Record<
@@ -51,7 +51,7 @@ export const REFUS_PAIEMENT: Record<
   PAIEMENT_A_VERIFIER:
     "Un paiement est déjà en cours de vérification par le comité pour cette inscription.",
   PAYE: "Cette inscription est déjà payée.",
-  ANNULE: "Cette inscription est annulée : elle ne peut plus être payée.",
+  ANNULE: "Cette inscription est annulée\u00A0: elle ne peut plus être payée.",
 };
 
 async function enTransaction<T>(travail: (tx: Tx) => Promise<T>): Promise<T> {
@@ -188,7 +188,7 @@ export async function reserverPaiement(
         acteur: ACTEUR_PAYEUR,
         action: "PAIEMENT_INITIE",
         cible: cible.reference,
-        details: `paiement ${paiement.id} (${provider.prestataire}) : ${formatFCFA(paiement.montantFcfa)}`,
+        details: `paiement ${paiement.id} (${provider.prestataire})\u00A0: ${formatFCFA(paiement.montantFcfa)}`,
       },
       tx,
     );
@@ -233,7 +233,7 @@ export async function enregistrerEchec(
         acteur,
         action: "PAIEMENT_ECHOUE",
         cible: cible.reference,
-        details: `paiement ${paiementId} : ${motif}`,
+        details: `paiement ${paiementId}\u00A0: ${motif}`,
       },
       tx,
     );
@@ -261,7 +261,7 @@ function montantRecu({ montantFcfa, devise }: Succes): number | null {
 }
 
 const enPhrase = (raisons: string[]) => {
-  const texte = raisons.join(" ; ");
+  const texte = raisons.join("\u00A0; ");
   return `${texte.charAt(0).toUpperCase()}${texte.slice(1)}.`;
 };
 
@@ -318,7 +318,7 @@ export async function enregistrerSucces(
       paiement.montantRecuFcfa === null &&
       recu !== null
     ) {
-      const annonce = `montant annoncé ensuite par le prestataire : ${formatFCFA(recu)}`;
+      const annonce = `montant annoncé ensuite par le prestataire\u00A0: ${formatFCFA(recu)}`;
       await tx.paiement.updateMany({
         where: { id: paiementId, statut: "A_VERIFIER", validePar: null },
         data: {
@@ -334,7 +334,7 @@ export async function enregistrerSucces(
           acteur,
           action: "PAIEMENT_MONTANT_RECU",
           cible: reference,
-          details: `paiement ${paiementId} : ${annonce}`,
+          details: `paiement ${paiementId}\u00A0: ${annonce}`,
         },
         tx,
       );
@@ -372,7 +372,7 @@ export async function enregistrerSucces(
           acteur,
           action: "PAIEMENT_ENCAISSE_A_VERIFIER",
           cible: cible.reference,
-          details: `paiement ${paiementId} : ${raisons.join(" ; ")}`,
+          details: `paiement ${paiementId}\u00A0: ${raisons.join("\u00A0; ")}`,
         },
         tx,
       );
@@ -391,7 +391,7 @@ export async function enregistrerSucces(
         acteur,
         action: "PAIEMENT_CONFIRME",
         cible: cible.reference,
-        details: `paiement ${paiementId} : ${formatFCFA(paiement.montantFcfa)}`,
+        details: `paiement ${paiementId}\u00A0: ${formatFCFA(paiement.montantFcfa)}`,
       },
       tx,
     );
@@ -447,9 +447,9 @@ export async function enregistrerDeclaration(
         action: "PAIEMENT_DECLARE",
         cible: cible.reference,
         details:
-          `paiement ${paiement.id} : ${formatFCFA(paiement.montantFcfa)}, ${moyen}` +
+          `paiement ${paiement.id}\u00A0: ${formatFCFA(paiement.montantFcfa)}, ${moyen}` +
           (memeReference > 0
-            ? ` ; ATTENTION, référence déjà déclarée pour ${memeReference} autre(s) paiement(s)`
+            ? `\u00A0; ATTENTION, référence déjà déclarée pour ${memeReference} autre(s) paiement(s)`
             : ""),
       },
       tx,
@@ -477,14 +477,14 @@ export async function validerPaiement(
     const ouverte = estOuverte(cible.statut);
     if (ouverte && montantFcfa < cible.montantFcfa) {
       throw new ErreurMetier(
-        `Ce paiement de ${formatFCFA(montantFcfa)} ne couvre pas le total dû de ${formatFCFA(cible.montantFcfa)} : il ne peut pas être validé en l'état.`,
+        `Ce paiement de ${formatFCFA(montantFcfa)} ne couvre pas le total dû de ${formatFCFA(cible.montantFcfa)}\u00A0: il ne peut pas être validé en l’état.`,
       );
     }
 
     const recu = paiement.montantRecuFcfa;
     if (ouverte && recu !== null && recu < cible.montantFcfa) {
       throw new ErreurMetier(
-        `Le prestataire n'a annoncé que ${formatFCFA(recu)} reçus pour un total dû de ${formatFCFA(cible.montantFcfa)} : ce paiement ne peut pas être validé en l'état.`,
+        `Le prestataire n’a annoncé que ${formatFCFA(recu)} reçus pour un total dû de ${formatFCFA(cible.montantFcfa)}\u00A0: ce paiement ne peut pas être validé en l’état.`,
       );
     }
     const encaisse = recu ?? montantFcfa;
@@ -503,17 +503,17 @@ export async function validerPaiement(
 
     // La somme est encaissée même si l'inscription n'en a plus besoin.
     let suite = "";
-    if (cible.statut === "PAYE") suite = " ; inscription déjà payée, remboursement à étudier";
-    else if (cible.statut === "ANNULE") suite = " ; inscription annulée, remboursement à étudier";
+    if (cible.statut === "PAYE") suite = "\u00A0; inscription déjà payée, remboursement à étudier";
+    else if (cible.statut === "ANNULE") suite = "\u00A0; inscription annulée, remboursement à étudier";
     else if (encaisse > cible.montantFcfa) {
-      suite = ` ; trop-perçu de ${formatFCFA(encaisse - cible.montantFcfa)}`;
+      suite = `\u00A0; trop-perçu de ${formatFCFA(encaisse - cible.montantFcfa)}`;
     }
     await journaliser(
       {
         acteur,
         action: "PAIEMENT_VALIDE",
         cible: cible.reference,
-        details: `paiement ${paiementId} : ${formatFCFA(encaisse)}${suite}`,
+        details: `paiement ${paiementId}\u00A0: ${formatFCFA(encaisse)}${suite}`,
       },
       tx,
     );
@@ -548,7 +548,7 @@ export async function refuserPaiement(
         acteur,
         action: "PAIEMENT_REFUSE",
         cible: cible.reference,
-        details: `paiement ${paiementId}${motif ? ` : ${motif}` : ""}`,
+        details: `paiement ${paiementId}${motif ? `\u00A0: ${motif}` : ""}`,
       },
       tx,
     );
@@ -581,7 +581,7 @@ export async function annuler(
         acteur,
         action: "INSCRIPTION_ANNULEE",
         cible: cible.reference,
-        details: details.length > 0 ? details.join(" ; ") : undefined,
+        details: details.length > 0 ? details.join("\u00A0; ") : undefined,
       },
       tx,
     );

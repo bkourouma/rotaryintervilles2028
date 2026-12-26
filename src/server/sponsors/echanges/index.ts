@@ -23,7 +23,7 @@ import { cloreNotifications, notifierRelance, relanceDue } from "./relances";
 
 export const MESSAGES_ECHANGE = {
   INTROUVABLE: "Échange introuvable.",
-  SANS_RELANCE: "Aucune relance n'est en attente sur cet échange.",
+  SANS_RELANCE: "Aucune relance n’est en attente sur cet échange.",
   ACTIVITE_EXISTANTE: "Une activité est déjà liée à cet échange.",
 } as const;
 

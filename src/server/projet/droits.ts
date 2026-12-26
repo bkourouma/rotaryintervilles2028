@@ -176,7 +176,7 @@ function permisEnGeneral(profil: Profil, operation: keyof typeof REGLAGES_GENERA
 // --- Refus ---
 
 export const DROITS_INSUFFISANTS =
-  "Vous n'avez pas les droits nécessaires pour effectuer cette opération.";
+  "Vous n’avez pas les droits nécessaires pour effectuer cette opération.";
 
 /** Lève `AccesRefuseError` si la règle a refusé : `exiger(peutCreerActivite(profil, c))`. */
 export function exiger(

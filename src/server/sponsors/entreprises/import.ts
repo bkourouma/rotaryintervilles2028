@@ -70,13 +70,13 @@ function trouverOrigine(saisie: string): OrigineEntreprise | undefined {
 }
 
 function analyser({ cellules, inacheve }: Enregistrement) {
-  if (inacheve) return ["Un guillemet ouvert n'est pas refermé."];
+  if (inacheve) return ["Un guillemet ouvert n’est pas refermé."];
   // Excel ajoute volontiers des colonnes vides en fin de ligne.
   if (cellules.slice(COLONNES_IMPORT.length).some((c) => c !== "")) {
     return [`La ligne a plus de ${COLONNES_IMPORT.length} colonnes.`];
   }
   if (cellules.some((c) => c.includes("\uFFFD"))) {
-    return ["Caractères illisibles : enregistrez le fichier au format CSV UTF-8."];
+    return ["Caractères illisibles\u00A0: enregistrez le fichier au format CSV UTF-8."];
   }
   const erreurs: string[] = [];
   const lire = <S extends z.ZodType>(colonne: number, schema: S): z.output<S> | null => {
@@ -84,7 +84,7 @@ function analyser({ cellules, inacheve }: Enregistrement) {
     if (saisie === "" && colonne !== 0) return null;
     const lu = schema.safeParse(saisie);
     if (lu.success) return lu.data;
-    erreurs.push(`${COLONNES_IMPORT[colonne]} : ${lu.error.issues[0].message}`);
+    erreurs.push(`${COLONNES_IMPORT[colonne]}\u00A0: ${lu.error.issues[0].message}`);
     return null;
   };
 
@@ -107,7 +107,7 @@ function analyser({ cellules, inacheve }: Enregistrement) {
   };
   const avecContact = cellules.slice(7, COLONNES_IMPORT.length).some((c) => c !== "");
   if (avecContact && (cellules[7] ?? "") === "") {
-    erreurs.push("Contact : indiquez son nom.");
+    erreurs.push("Contact\u00A0: indiquez son nom.");
   }
   const { raisonSociale } = entreprise;
   if (erreurs.length > 0 || !origine || raisonSociale === null) return erreurs;
@@ -157,7 +157,7 @@ export async function importer(
       if (existantes.has(cle)) {
         doublons.push({ ligne: lue.ligne, raisonSociale, motif: "Déjà enregistrée." });
       } else if (premiere !== undefined) {
-        const motif = `Même nom qu'à la ligne ${premiere}.`;
+        const motif = `Même nom qu’à la ligne ${premiere}.`;
         doublons.push({ ligne: lue.ligne, raisonSociale, motif });
       } else {
         premieres.set(cle, lue.ligne);
@@ -195,7 +195,7 @@ export async function importer(
         acteur: profil.id,
         action: "ENTREPRISES_IMPORTEES",
         cible: "sponsors",
-        details: `${aCreer.size} entreprise(s) créée(s) ; ${doublons.length} doublon(s)`,
+        details: `${aCreer.size} entreprise(s) créée(s)\u00A0; ${doublons.length} doublon(s)`,
       },
       tx,
     );

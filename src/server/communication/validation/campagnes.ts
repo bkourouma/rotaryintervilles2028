@@ -18,7 +18,7 @@ import { LONGUEUR_MAX_CORPS, LONGUEUR_MAX_OBJET } from "./modeles";
 
 const objet = facultatif(
   texte(1, LONGUEUR_MAX_OBJET).regex(/^[^\u0000-\u001f\u007f\u0085\u2028\u2029]*$/, {
-    error: "L'objet doit tenir sur une seule ligne.",
+    error: "L’objet doit tenir sur une seule ligne.",
   }),
 );
 
@@ -62,7 +62,7 @@ export const modificationCampagneSchema = z.strictObject(
 export const lancementCampagneSchema = z.strictObject(
   {
     campagneId: identifiantSchema,
-    planifieeLe: facultatif(z.coerce.date({ error: "La date saisie n'est pas valide." })),
+    planifieeLe: facultatif(z.coerce.date({ error: "La date saisie n’est pas valide." })),
   },
   { error: erreurDeType() },
 );

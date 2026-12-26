@@ -45,7 +45,7 @@ it("importe entreprises et contacts, signale les doublons sans les recréer", as
     contactsCrees: 1,
     doublons: [
       { ligne: 3, raisonSociale: "DEJA LA fictive", motif: "Déjà enregistrée." },
-      { ligne: 5, raisonSociale: "nouvelle fictive", motif: "Même nom qu'à la ligne 2." },
+      { ligne: 5, raisonSociale: "nouvelle fictive", motif: "Même nom qu’à la ligne 2." },
     ],
   });
   const creee = await db.entreprise.findUniqueOrThrow({
@@ -65,7 +65,7 @@ it("importe entreprises et contacts, signale les doublons sans les recréer", as
   const [trace] = await db.journalAudit.findMany();
   expect(trace).toMatchObject({
     action: "ENTREPRISES_IMPORTEES",
-    details: "2 entreprise(s) créée(s) ; 2 doublon(s)",
+    details: "2 entreprise(s) créée(s)\u00A0; 2 doublon(s)",
   });
 });
 
@@ -83,11 +83,11 @@ it("ne crée rien à la moindre erreur et la rapporte ligne par ligne", async ()
   expect(r.ok).toBe(false);
   if (r.ok) return;
   expect(Object.keys(r.erreurs)).toEqual(["ligne.3", "ligne.4", "ligne.5", "ligne.6"]);
-  expect(r.erreurs["ligne.3"]).toEqual([expect.stringMatching(/^Site web : /)]);
+  expect(r.erreurs["ligne.3"]).toEqual([expect.stringMatching(/^Site web\u00A0: /)]);
   expect(r.erreurs["ligne.4"]).toHaveLength(2);
   expect(r.erreurs["ligne.5"]).toEqual([
-    expect.stringMatching(/^Contact : e-mail : /),
-    "Contact : indiquez son nom.",
+    expect.stringMatching(/^Contact : e-mail\u00A0: /),
+    "Contact\u00A0: indiquez son nom.",
   ]);
   expect(await db.entreprise.count()).toBe(0);
   expect(await db.journalAudit.count()).toBe(0);

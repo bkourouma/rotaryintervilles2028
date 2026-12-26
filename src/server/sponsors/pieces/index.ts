@@ -95,7 +95,7 @@ async function tracer(
     await tx.versementSponsor.update({ where: { id }, data: { recuModifieParId: compteId } });
   }
   await journaliser(
-    { acteur: compteId, action, cible: id, details: `pièce : ${pieceId}` },
+    { acteur: compteId, action, cible: id, details: `pièce\u00A0: ${pieceId}` },
     tx,
   );
 }

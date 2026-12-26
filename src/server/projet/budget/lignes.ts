@@ -59,7 +59,7 @@ export async function creerLigne(
         acteur: profil.id,
         action: "LIGNE_BUDGET_CREEE",
         cible: id,
-        details: `commission : ${donnees.commission}`,
+        details: `commission\u00A0: ${donnees.commission}`,
       },
       tx,
     );
@@ -82,7 +82,7 @@ export async function modifierLigne(
         acteur: profil.id,
         action: "LIGNE_BUDGET_MODIFIEE",
         cible: ligneId,
-        details: `commission : ${ligne.commission}`,
+        details: `commission\u00A0: ${ligne.commission}`,
       },
       tx,
     );
@@ -94,7 +94,7 @@ export async function supprimerLigne(profil: Profil, ligneId: string): Promise<{
   return db.$transaction(async (tx) => {
     const ligne = await relire(tx, profil, ligneId);
     if (ligne._count.depenses > 0) {
-      throw new ErreurMetier("Cette ligne a des dépenses : elle ne peut pas être supprimée.");
+      throw new ErreurMetier("Cette ligne a des dépenses\u00A0: elle ne peut pas être supprimée.");
     }
     await tx.ligneBudget.delete({ where: { id: ligneId } });
     await journaliser(
@@ -102,7 +102,7 @@ export async function supprimerLigne(profil: Profil, ligneId: string): Promise<{
         acteur: profil.id,
         action: "LIGNE_BUDGET_SUPPRIMEE",
         cible: ligneId,
-        details: `commission : ${ligne.commission}`,
+        details: `commission\u00A0: ${ligne.commission}`,
       },
       tx,
     );

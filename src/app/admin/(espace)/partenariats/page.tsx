@@ -7,8 +7,15 @@ import { exigerCompte } from "@/components/admin/garde";
 import { lireListe } from "@/components/admin/lecture";
 import { CarteMessage } from "@/components/admin/messages/CarteMessage";
 import { Pagination } from "@/components/admin/Pagination";
-import { construireLien, lirePage, type ParametresUrl } from "@/components/admin/url";
+import {
+  ACCUEIL_COMITE,
+  construireLien,
+  lirePage,
+  type ParametresUrl,
+} from "@/components/admin/url";
+import { Capsule } from "@/components/ui/Capsule";
 import { listerDemandesPartenariat } from "@/server/actions/admin";
+import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
 import {
   FORMATS_INTERET,
   type FormatInteret,
@@ -35,8 +42,23 @@ export default async function PagePartenariats({
 }) {
   await exigerCompte();
   const parametres = await searchParams;
-  const file = await lireListe(lirePage(parametres), (page) =>
-    listerDemandesPartenariat({ page, parPage: PAR_PAGE }),
+  const demandee = lirePage(parametres);
+  const lister = (page: number) => listerDemandesPartenariat({ page, parPage: PAR_PAGE });
+  const reponse = await lister(demandee);
+  if (!reponse.ok && reponse.erreurs._global?.includes(DROITS_INSUFFISANTS)) {
+    return (
+      <EtatVide
+        niveau={1}
+        titre="Page réservée"
+        actions={<Capsule href={ACCUEIL_COMITE}>Tableau de bord</Capsule>}
+      >
+        Les demandes de partenariat reviennent aux administrateurs et aux comptes habilités au
+        sponsoring.
+      </EtatVide>
+    );
+  }
+  const file = await lireListe(demandee, async (page) =>
+    page === demandee ? reponse : lister(page),
   );
   const lien = (page: number) => construireLien(CHEMIN, { page });
 

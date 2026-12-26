@@ -32,17 +32,17 @@ import { ACTION_DEPENSE_MODIFIEE, depensesModifieesPar } from "./modifications";
 
 type Tx = Prisma.TransactionClient;
 
-const ANNULEE = "Cette dépense est annulée : elle ne peut plus être modifiée, approuvée ni payée.";
-const ANNULEE_CONSERVEE = "Une dépense annulée est conservée : elle ne se supprime pas.";
-const DEJA_VALIDEE = "Cette dépense est validée : elle ne peut plus être modifiée ni supprimée.";
+const ANNULEE = "Cette dépense est annulée\u00A0: elle ne peut plus être modifiée, approuvée ni payée.";
+const ANNULEE_CONSERVEE = "Une dépense annulée est conservée\u00A0: elle ne se supprime pas.";
+const DEJA_VALIDEE = "Cette dépense est validée\u00A0: elle ne peut plus être modifiée ni supprimée.";
 const DOUBLE_REGARD =
-  "Vous avez saisi ou modifié cette dépense : un autre compte habilité doit la valider.";
+  "Vous avez saisi ou modifié cette dépense\u00A0: un autre compte habilité doit la valider.";
 const DEJA_APPROUVEE =
-  "Vous avez déjà approuvé cette dépense : un autre compte doit donner la seconde approbation.";
+  "Vous avez déjà approuvé cette dépense\u00A0: un autre compte doit donner la seconde approbation.";
 const SECONDE_PAR_ADMINISTRATEUR =
   "La seconde approbation de cette dépense revient à un administrateur.";
 const AVEC_HISTORIQUE =
-  "Cette dépense a des approbations enregistrées : elle ne peut pas être supprimée.";
+  "Cette dépense a des approbations enregistrées\u00A0: elle ne peut pas être supprimée.";
 
 async function relire(tx: Tx, profil: Profil, depenseId: string) {
   return exigerVisible(
@@ -73,7 +73,7 @@ async function ligneDeDestination(tx: Tx, ligneId: string) {
 
 function tracer(tx: Tx, profil: Profil, action: string, cible: string, commission: string) {
   return journaliser(
-    { acteur: profil.id, action, cible, details: `commission : ${commission}` },
+    { acteur: profil.id, action, cible, details: `commission\u00A0: ${commission}` },
     tx,
   );
 }
@@ -143,7 +143,7 @@ export async function supprimer(profil: Profil, depenseId: string): Promise<{ id
     // La base refuse de supprimer une dépense à laquelle une pièce reste rattachée.
     if (depense._count.piecesJointes > 0) {
       throw new ErreurMetier(
-        "Cette dépense a des justificatifs enregistrés : elle ne peut pas être supprimée.",
+        "Cette dépense a des justificatifs enregistrés\u00A0: elle ne peut pas être supprimée.",
       );
     }
     await tx.depense.delete({ where: { id: depenseId } });
@@ -203,7 +203,7 @@ export async function payer(profil: Profil, depenseId: string): Promise<{ id: st
       peutPayerDepense(profil, depense),
       depense.valideeParId
         ? undefined
-        : "Cette dépense doit être validée avant d'être marquée payée.",
+        : "Cette dépense doit être validée avant d’être marquée payée.",
     );
     await tx.depense.update({
       where: { id: depenseId },

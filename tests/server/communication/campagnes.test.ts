@@ -218,7 +218,7 @@ describe("brouillons et lancement", () => {
     vi.stubEnv("NODE_ENV", "production");
     await seConnecter(admin);
     const refus = await envois.lancerCampagne({ campagneId: id });
-    expect(JSON.stringify(refus)).toContain("compte d'envoi non configuré");
+    expect(JSON.stringify(refus)).toContain("compte d’envoi non configuré");
     expect(await statutDe(id)).toBe("BROUILLON");
 
     vi.stubEnv("NODE_ENV", "test");

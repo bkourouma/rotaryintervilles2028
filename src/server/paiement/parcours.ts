@@ -6,7 +6,7 @@ import { type Cible, trouverCible } from "@/server/inscriptions/cible";
 import { ErreurMetier } from "@/server/inscriptions/executer";
 import { INSCRIPTION_INTROUVABLE } from "@/server/inscriptions/recherche";
 import { genererTransactionId } from "@/server/reference";
-import type { Prestataire, StatutPaiement } from "@/server/validation/constantes";
+import type { StatutPaiement } from "@/server/validation/constantes";
 import type {
   DonneesDeclarerPaiement,
   DonneesDemarrerPaiement,
@@ -14,6 +14,7 @@ import type {
 
 import { obtenirPrestataire } from ".";
 import { choisirPrestataire } from "./configuration";
+import { refuseEnLigne } from "./plafond";
 import { MONTANT_MAX_FCFA, MONTANT_MIN_FCFA } from "./prestataires/cinetpay";
 import { appliquerEtat, consignerIndisponibilite, MOTIF_ECHEC } from "./rapprochement";
 import {
@@ -31,10 +32,10 @@ export const PAIEMENT_INDISPONIBLE =
 export const PAIEMENT_EN_PREPARATION =
   "Votre paiement est en cours de préparation. Patientez quelques instants puis réessayez.";
 export const MONTANT_MODIFIE =
-  "Votre inscription vient d'être modifiée. Relancez le paiement pour régler le bon montant.";
+  "Votre inscription vient d’être modifiée. Relancez le paiement pour régler le bon montant.";
 export const VIREMENT_SEULEMENT =
   "Seul un virement bancaire peut être déclaré. Pour les autres moyens, utilisez le paiement en ligne.";
-export const SIMULATION_INDISPONIBLE = "La simulation de paiement n'est pas disponible.";
+export const SIMULATION_INDISPONIBLE = "La simulation de paiement n’est pas disponible.";
 export const SIMULATION_INTROUVABLE = "Ce paiement simulé est introuvable.";
 export const SIMULATION_TERMINEE =
   "Ce paiement simulé est terminé. Relancez un paiement depuis votre inscription.";
@@ -44,7 +45,8 @@ const DELAI_PREPARATION_MS = 60_000;
 
 /** Ce que l'interface doit faire après `demarrerPaiement`. */
 export type PaiementDemarre = { reference: string; montantFcfa: number } & (
-  | { etape: "redirection"; url: string; prestataire: Prestataire }
+  /** Le nom du prestataire n'est pas renvoyé : le navigateur n'a pas à le connaître. */
+  | { etape: "redirection"; url: string }
   /** Afficher le formulaire de déclaration (moyen et référence). */
   | { etape: "declaration" }
   /** Le paiement précédent avait abouti : l'inscription est payée. */
@@ -82,7 +84,7 @@ async function ouvrir(
     await enregistrerEchec(
       paiement.id,
       provider.prestataire,
-      "Le paiement en ligne n'a pas pu être ouvert.",
+      "Le paiement en ligne n’a pas pu être ouvert.",
     );
     throw new ErreurMetier(PAIEMENT_INDISPONIBLE);
   }
@@ -103,10 +105,7 @@ export async function demarrer(donnees: DonneesDemarrerPaiement): Promise<Paieme
   const base = { reference: cible.reference, montantFcfa: cible.montantFcfa };
 
   if (!provider.enLigne) return { ...base, etape: "declaration" };
-  if (
-    provider.prestataire === "CINETPAY" &&
-    (cible.montantFcfa < MONTANT_MIN_FCFA || cible.montantFcfa > MONTANT_MAX_FCFA)
-  ) {
+  if (refuseEnLigne(provider.prestataire, cible.montantFcfa)) {
     throw new ErreurMetier(
       `Le paiement en ligne accepte les montants de ${formatFCFA(MONTANT_MIN_FCFA)} à ${formatFCFA(MONTANT_MAX_FCFA)}. Réglez par virement bancaire, puis déclarez votre paiement.`,
     );
@@ -120,7 +119,6 @@ export async function demarrer(donnees: DonneesDemarrerPaiement): Promise<Paieme
       ...suite,
       etape: "redirection",
       url,
-      prestataire: provider.prestataire,
     });
 
     if (nouveau) return redirection(await ouvrir(provider, actuelle, paiement));

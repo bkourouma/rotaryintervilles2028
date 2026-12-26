@@ -22,7 +22,7 @@ import { relireProfil } from "./recettes";
 import type { arretSchema } from "./validation";
 
 export const ARRETE_INTROUVABLE = "Arrêté introuvable.";
-export const ARRETE_FUTUR = "La date d'un arrêté ne peut pas être dans le futur.";
+export const ARRETE_FUTUR = "La date d’un arrêté ne peut pas être dans le futur.";
 
 export interface ResumeArrete {
   id: string;

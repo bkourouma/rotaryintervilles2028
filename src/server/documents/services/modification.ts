@@ -105,7 +105,7 @@ export async function deplacerDocument(
       deplace,
       "DEPLACEMENT",
       profil.id,
-      `Espace ${document.commission ?? "commun"} → ${commission ?? "commun"} ; dossier ${destination ?? "racine"}`,
+      `Espace ${document.commission ?? "commun"} → ${commission ?? "commun"}\u00A0; dossier ${destination ?? "racine"}`,
     );
     if (nouvelle !== document.visibilite) {
       await consigner(tx, deplace, "VISIBILITE", profil.id, `${document.visibilite} → ${nouvelle}`);

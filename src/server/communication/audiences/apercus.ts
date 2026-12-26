@@ -12,7 +12,7 @@ import { calculerAudience } from "./index";
 import type { apercuAudienceSchema, apercuMessageSchema } from "./schemas";
 
 /** Tient la place du vrai lien, propre à chaque destinataire. */
-export const LIEN_DESABONNEMENT_FACTICE = "[aperçu : lien de désabonnement factice]";
+export const LIEN_DESABONNEMENT_FACTICE = "[aperçu\u00A0: lien de désabonnement factice]";
 
 const TAILLE_ECHANTILLON = 100;
 
@@ -92,8 +92,8 @@ export async function apercuMessage(
   if (!choisi) {
     throw new ErreurMetier(
       destinataire
-        ? "Ce destinataire ne fait pas partie de l'audience."
-        : "Cette audience n'a aucun destinataire.",
+        ? "Ce destinataire ne fait pas partie de l’audience."
+        : "Cette audience n’a aucun destinataire.",
       "destinataire",
     );
   }

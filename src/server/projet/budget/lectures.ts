@@ -21,6 +21,8 @@ import {
   peutVoirBudgetCommission,
   peutVoirBudgetGlobal,
   peutVoirDepense,
+  CHAMPS_DROITS_DEPENSE,
+  type DepenseDroits,
   type Profil,
 } from "../droits";
 import { COMMISSIONS, nomCommission, type CommissionId, type PoleId } from "../referentiel";
@@ -204,6 +206,19 @@ function sansIdentifiants<T extends object>(champs: T) {
   return copie as Omit<T, "saisieParId" | "modifieeParId" | "valideeParId">;
 }
 
+/** Dépenses qui attendent leur validation : filtre `enAttente` et décompte. */
+const EN_ATTENTE = { valideeParId: null, annuleeLe: null } satisfies Prisma.DepenseWhereInput;
+
+/** La règle de `droits.valider` : `modifiees` vient de `depensesModifieesPar`. */
+function peutApprouver(
+  profil: Profil,
+  depense: DepenseDroits & { id: string },
+  seuil: number | null,
+  modifiees: ReadonlySet<string>,
+): boolean {
+  return peutValiderDepense(profil, depense, seuil) && !modifiees.has(depense.id);
+}
+
 async function presenter(profil: Profil, depenses: LigneDepense[]): Promise<VueDepense[]> {
   const modifiees = await depensesModifieesPar(
     profil.id,
@@ -233,7 +248,7 @@ async function presenter(profil: Profil, depenses: LigneDepense[]): Promise<VueD
       droits: {
         modifier: peutModifierDepense(profil, depense),
         supprimer: peutSupprimerDepense(profil, depense),
-        valider: peutValiderDepense(profil, depense, seuil) && !modifiees.has(depense.id),
+        valider: peutApprouver(profil, depense, seuil, modifiees),
         payer: peutPayerDepense(profil, depense),
         annuler: peutAnnulerDepense(profil, depense),
       },
@@ -253,7 +268,7 @@ export async function listerDepenses(
     ligne: { commission: commission ?? { in: visibles } },
     ligneId,
     statut,
-    ...(enAttente && { valideeParId: null, annuleeLe: null }),
+    ...(enAttente && EN_ATTENTE),
   };
   const [total, depenses] = await db.$transaction([
     db.depense.count({ where }),
@@ -265,6 +280,26 @@ export async function listerDepenses(
     }),
   ]);
   return paginer(await presenter(profil, depenses), total, filtres);
+}
+
+/**
+ * Nombre de dépenses dont `droits.valider` est vrai pour ce compte, sans charger la liste :
+ * seulement les champs que les règles utilisent, et seulement les dépenses en attente.
+ */
+export async function compterDepensesAApprouver(profil: Profil): Promise<number> {
+  const visibles = commissionsBudgetVisibles(profil);
+  exiger(visibles.length > 0);
+  const enAttente = await db.depense.findMany({
+    where: { ligne: { commission: { in: visibles } }, ...EN_ATTENTE },
+    select: { id: true, ...CHAMPS_DROITS_DEPENSE },
+  });
+  if (enAttente.length === 0) return 0;
+  const modifiees = await depensesModifieesPar(
+    profil.id,
+    enAttente.map(({ id }) => id),
+  );
+  const seuil = await lireSeuil();
+  return enAttente.filter((depense) => peutApprouver(profil, depense, seuil, modifiees)).length;
 }
 
 export async function detailDepense(profil: Profil, depenseId: string): Promise<VueDepense> {

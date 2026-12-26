@@ -14,7 +14,7 @@ import { connexionSchema } from "@/server/validation/comptes";
 const CIBLE = "espace-comite";
 const ANONYME = "anonyme";
 const INDISPONIBLE =
-  "La connexion à l'espace du comité est momentanément indisponible. Contactez l'administrateur du site.";
+  "La connexion à l’espace du comité est momentanément indisponible. Contactez l’administrateur du site.";
 const TROP_DE_TENTATIVES =
   "Trop de tentatives de connexion. Patientez 15 minutes avant de réessayer.";
 // Même réponse que le compte soit inconnu, désactivé ou le mot de passe faux.

@@ -388,7 +388,7 @@ describe("retrait", () => {
       const id = await ajoutee(envoyer(parent));
       await retirerPieceSponsor(id);
       for (const action of [ajout, retrait]) {
-        attendu.push({ acteur: saisisseur.id, action, cible, details: `pièce : ${id}` });
+        attendu.push({ acteur: saisisseur.id, action, cible, details: `pièce\u00A0: ${id}` });
       }
     }
     const traces = await db.journalAudit.findMany({

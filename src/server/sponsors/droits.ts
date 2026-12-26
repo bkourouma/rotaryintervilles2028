@@ -57,6 +57,8 @@ export const REGLAGES = {
   etreCharge: ["ADMINISTRATEUR", "SPONSORING"],
   /** Montant de l'objectif global. */
   reglerObjectif: ["ADMINISTRATEUR"],
+  /** Ordre des sponsors sur le site public. */
+  ordonnerSponsors: ["ADMINISTRATEUR"],
   /** Donner ou retirer l'habilitation « sponsoring ». */
   gererHabilitation: ["ADMINISTRATEUR"],
   /** Nombre de sponsors confirmés et pourcentage de l'objectif : ni nom ni montant. */
@@ -103,6 +105,10 @@ export function peutExporterSponsors(profil: ProfilSponsoring): boolean {
 
 export function peutReglerObjectif(profil: ProfilSponsoring): boolean {
   return permis(profil, "reglerObjectif");
+}
+
+export function peutOrdonnerSponsors(profil: ProfilSponsoring): boolean {
+  return peutGererSponsors(profil) && permis(profil, "ordonnerSponsors");
 }
 
 export function peutGererHabilitationSponsoring(profil: ProfilSponsoring): boolean {

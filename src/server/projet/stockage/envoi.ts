@@ -8,7 +8,7 @@ const CHAMP_FICHIER = "fichier";
 /** Place laissée aux autres champs et aux séparateurs du formulaire. */
 const MARGE_FORMULAIRE = 64 * 1024;
 
-const FORMULAIRE_INVALIDE = "Cet envoi n'est pas valide. Actualisez la page, puis réessayez.";
+const FORMULAIRE_INVALIDE = "Cet envoi n’est pas valide. Actualisez la page, puis réessayez.";
 const FICHIER_ABSENT = "Choisissez un fichier.";
 export const ORIGINE_REFUSEE = "Cet envoi ne vient pas du site.";
 

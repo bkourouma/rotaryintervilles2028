@@ -7,7 +7,7 @@ import type { Profil } from "../profil";
 export const MESSAGES_COMPTE_RENDU = {
   INTROUVABLE: "Compte rendu introuvable.",
   ACTION_INTROUVABLE: "Action introuvable.",
-  VERROUILLE: "Ce compte rendu est validé : repassez-le en brouillon pour le modifier.",
+  VERROUILLE: "Ce compte rendu est validé\u00A0: repassez-le en brouillon pour le modifier.",
   DEJA_VALIDE: "Ce compte rendu est déjà validé.",
   DEJA_BROUILLON: "Ce compte rendu est déjà en brouillon.",
   PRESENT_INVALIDE: "Un des comptes présents est introuvable ou désactivé.",
@@ -15,12 +15,12 @@ export const MESSAGES_COMPTE_RENDU = {
   ACTION_CONVERTIE_RETIREE:
     "Une action déjà convertie en activité ne peut pas être retirée du compte rendu.",
   PIECES_JOINTES:
-    "Des pièces jointes sont rattachées à ce compte rendu : il ne peut pas être supprimé.",
+    "Des pièces jointes sont rattachées à ce compte rendu\u00A0: il ne peut pas être supprimé.",
   ACTIONS_CONVERTIES:
-    "Des actions de ce compte rendu sont devenues des activités : il ne peut pas être supprimé.",
+    "Des actions de ce compte rendu sont devenues des activités\u00A0: il ne peut pas être supprimé.",
   NON_VALIDE: "Validez le compte rendu avant de convertir une action en activité.",
   DEJA_CONVERTIE: "Cette action a déjà été convertie en activité.",
-  COMMISSION_REQUISE: "Choisissez la commission de l'activité.",
+  COMMISSION_REQUISE: "Choisissez la commission de l’activité.",
 } as const;
 
 export async function compteRenduVisible(

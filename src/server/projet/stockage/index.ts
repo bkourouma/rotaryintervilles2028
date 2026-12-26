@@ -55,7 +55,7 @@ export function definirStockage(stockage: Stockage): void {
 
 export const MESSAGES_FICHIER = {
   VIDE: "Ce fichier est vide.",
-  TYPE_REFUSE: `Ce type de fichier n'est pas accepté. Formats admis : ${Object.keys(TYPES_FICHIER).join(", ")}.`,
+  TYPE_REFUSE: `Ce type de fichier n’est pas accepté. Formats admis\u00A0: ${Object.keys(TYPES_FICHIER).join(", ")}.`,
   CONTENU_REFUSE:
     "Le contenu de ce fichier ne correspond pas à son extension, ou le fichier est abîmé ou protégé.",
 } as const;

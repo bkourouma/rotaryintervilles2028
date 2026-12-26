@@ -54,7 +54,7 @@ describe("échéances", () => {
     [7, ["Échéance dans 7 jours : Activité fictive"]],
     [2, ["Échéance dans 2 jours : Activité fictive"]],
     [1, ["Échéance demain : Activité fictive"]],
-    [0, ["Échéance aujourd'hui : Activité fictive"]],
+    [0, ["Échéance aujourd’hui : Activité fictive"]],
   ])("à %i jour(s), envoie %j", async (jours, attendus) => {
     await preparer(dans(jours));
     const bilan = await executerRappels(MAINTENANT);

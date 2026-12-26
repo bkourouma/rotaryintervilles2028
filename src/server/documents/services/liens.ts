@@ -35,7 +35,7 @@ function motifDeRefus({ depense }: ParentPieceDroits): string | undefined {
   if (depense?.valideeParId) etat = "validée";
   if (depense?.statut === "PAYEE") etat = "payée";
   if (depense?.annuleeLe) etat = "annulée";
-  return etat && `Cette dépense est ${etat} : ses documents liés ne peuvent plus être modifiés.`;
+  return etat && `Cette dépense est ${etat}\u00A0: ses documents liés ne peuvent plus être modifiés.`;
 }
 
 /** Déjà lié : rien ne change. */

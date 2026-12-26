@@ -78,7 +78,7 @@ const anneeAdmise = (valeur: string) => {
   const annee = Number(valeur.slice(0, 4));
   return annee >= ANNEE_MIN && annee <= ANNEE_MAX;
 };
-const ANNEE_INVALIDE = `L'année doit être comprise entre ${ANNEE_MIN} et ${ANNEE_MAX}.`;
+const ANNEE_INVALIDE = `L’année doit être comprise entre ${ANNEE_MIN} et ${ANNEE_MAX}.`;
 
 /** Jour « AAAA-MM-JJ » existant (valeur d'un champ `<input type="date">`). */
 export const dateSchema = z
@@ -172,7 +172,7 @@ export const montantPrevuFcfaSchema = montant(0);
 /** Liste d'identifiants sans doublon ; absente vaut vide. */
 export function identifiantsSchema(maximum = 50) {
   return z
-    .array(identifiantSchema, { error: "La valeur saisie n'est pas valide." })
+    .array(identifiantSchema, { error: "La valeur saisie n’est pas valide." })
     .max(maximum, { error: `Choisissez au plus ${maximum} éléments.` })
     .transform((ids) => [...new Set(ids)])
     .default([]);
@@ -187,9 +187,9 @@ export const MAX_ETIQUETTES = 10;
 export const etiquettesSchema = z
   .array(
     texte(1, 40).refine((libelle) => cleEtiquette(libelle) !== "", {
-      error: "La valeur saisie n'est pas valide.",
+      error: "La valeur saisie n’est pas valide.",
     }),
-    { error: "La valeur saisie n'est pas valide." },
+    { error: "La valeur saisie n’est pas valide." },
   )
   .max(MAX_ETIQUETTES, { error: `Saisissez au plus ${MAX_ETIQUETTES} étiquettes.` })
   .transform((libelles) => {

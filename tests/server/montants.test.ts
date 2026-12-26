@@ -141,7 +141,7 @@ describe("montant reçu et motif de vérification", () => {
     await enregistrerSucces(id, "CINETPAY", succes(500));
 
     const refus = await validerPaiementDeclare(id, COMPTE);
-    expect(message(refus)).toMatch(/n'a annoncé que .*ne peut pas être validé/);
+    expect(message(refus)).toMatch(/n’a annoncé que .*ne peut pas être validé/);
     expect((await lire(id)).statut).toBe("A_VERIFIER");
 
     const attendu = {

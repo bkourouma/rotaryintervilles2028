@@ -22,6 +22,8 @@ export type { FormatSponsor, GroupeSponsors } from "./groupes";
 export interface SponsorPublic {
   nom: string;
   logo: ImageLogo;
+  /** Logo invisible sur la plaque blanche ; absent : non mesuré. */
+  logoTresClair?: boolean;
   siteWeb: string | null;
   format: FormatSponsor | null;
 }
@@ -53,7 +55,7 @@ export async function lireSponsorsPublics(): Promise<GroupeSponsors<SponsorPubli
       nomPublic: true,
       siteWeb: true,
       ordreAffichage: true,
-      logo: { select: CHAMPS_IMAGE_LOGO },
+      logo: { select: { ...CHAMPS_IMAGE_LOGO, tresClair: true } },
       engagement: { select: { format: true } },
     },
   });
@@ -64,6 +66,7 @@ export async function lireSponsorsPublics(): Promise<GroupeSponsors<SponsorPubli
       {
         nom: nomAffiche(noms),
         logo: image,
+        tresClair: logo.tresClair,
         siteWeb: lienSur(siteWeb),
         format: engagement?.format ?? null,
         ordre: ordreAffichage,
@@ -72,7 +75,13 @@ export async function lireSponsorsPublics(): Promise<GroupeSponsors<SponsorPubli
   });
   return regrouper(
     lignes,
-    ({ nom, logo, siteWeb }, format): SponsorPublic => ({ nom, logo, siteWeb, format }),
+    ({ nom, logo, tresClair, siteWeb }, format): SponsorPublic => ({
+      nom,
+      logo,
+      ...(tresClair !== null && { logoTresClair: tresClair }),
+      siteWeb,
+      format,
+    }),
   );
 }
 

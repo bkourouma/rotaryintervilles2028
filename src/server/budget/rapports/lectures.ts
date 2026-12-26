@@ -7,7 +7,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { ErreurMetier } from "@/server/inscriptions/executer";
 import { ajouterJours, aujourdhui } from "@/server/projet/dates";
-import { exiger } from "@/server/projet/droits";
+import { lireSeuil } from "@/server/projet/budget/approbations";
+import { CHAMPS_DROITS_DEPENSE, etatApprobation, exiger } from "@/server/projet/droits";
 
 import {
   composerCompteRendu,
@@ -231,15 +232,38 @@ export async function tresorerie(
 
 }
 
+/** Par dépense en attente, la règle `etatApprobation` de la gestion de projet. */
+async function approbationsAttendues(tx: Prisma.TransactionClient) {
+  const seuil = await lireSeuil(tx);
+  const depenses = await tx.depense.findMany({
+    where: { valideeParId: null, annuleeLe: null },
+    select: { id: true, ...CHAMPS_DROITS_DEPENSE },
+  });
+  return new Map(
+    depenses.map((d) => [d.id, etatApprobation(d, seuil).administrateurRequis]),
+  );
+}
+
 export async function situationParCommission(
   profil: ProfilSponsoring,
   { commission }: z.output<typeof situationSchema>,
 ): Promise<Situation> {
-  return avecDonnees(profil, async (donnees, info) => {
+  return avecDonnees(profil, async (donnees, info, tx) => {
     const etat = etatDepenses(donnees);
+    const attendues = await approbationsAttendues(tx);
     const commissions = etat.commissions
       .filter((c) => !commission || c.commission === commission)
-      .map((c) => ({ ...c, ...tauxDe(c) }));
+      .map((c) => ({
+        ...c,
+        ...tauxDe(c),
+        lignes: c.lignes.map((ligne) => ({
+          ...ligne,
+          depenses: ligne.depenses.map((d) => {
+            const administrateurRequis = attendues.get(d.id);
+            return administrateurRequis === undefined ? d : { ...d, administrateurRequis };
+          }),
+        })),
+      }));
     const total = commission ? commissions[0] : etat.total;
     const {
       prevuFcfa,

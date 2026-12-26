@@ -399,7 +399,7 @@ describe("notifier", () => {
       expect.objectContaining({
         compteId: a.id,
         type: "ACTIVITE_ATTRIBUEE",
-        texte: "L'activité « Navettes » vous est attribuée.",
+        texte: "L’activité «\u00A0Navettes\u00A0» vous est attribuée.",
         activiteId: act.id,
         lueLe: null,
       }),
@@ -488,10 +488,10 @@ describe("notifier", () => {
       "Une dépense de la commission Transport attend votre validation.",
     );
     expect(texte("MENTION")).toBe(
-      "Auteur Fictif vous a mentionné dans un commentaire de l'activité « Navettes ».",
+      "Auteur Fictif vous a mentionné dans un commentaire de l’activité «\u00A0Navettes\u00A0».",
     );
     expect(texte("DECISION_REUNION")).toBe(
-      "Le compte rendu « Réunion fictive » du 10 mars 2027 est validé : consultez les décisions prises.",
+      "Le compte rendu «\u00A0Réunion fictive\u00A0» du 10 mars 2027 est validé\u00A0: consultez les décisions prises.",
     );
     expect(notifications.map((n) => [n.depenseId, n.commentaireId, n.compteRenduId])).toEqual(
       expect.arrayContaining([

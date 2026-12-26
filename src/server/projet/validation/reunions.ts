@@ -22,7 +22,7 @@ export const MAX_PRESENTS = 200;
 export const MAX_DECISIONS = 100;
 export const MAX_ACTIONS = 100;
 
-const LISTE_INVALIDE = "La valeur saisie n'est pas valide.";
+const LISTE_INVALIDE = "La valeur saisie n’est pas valide.";
 const LIEN_INVALIDE = "Saisissez un lien complet, commençant par https:// ou http://.";
 
 /** Seuls http et https : le lien sera cliquable à l'écran. */

@@ -16,8 +16,8 @@ export interface CompteConnecte {
 
 /**
  * Compte de la session en cours, ou `null`. Relu en base à chaque appel : un
- * compte désactivé ou un mot de passe changé coupe l'accès aussitôt, et le rôle
- * est toujours celui du moment.
+ * compte désactivé, un mot de passe changé ou une session fermée coupe l'accès
+ * aussitôt, et le rôle est toujours celui du moment.
  */
 export async function compteConnecte(): Promise<CompteConnecte | null> {
   const porteur = await porteurDeSession();

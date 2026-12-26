@@ -21,11 +21,11 @@ import {
 import type { EtatTransaction } from "./types";
 
 export const PAIEMENT_PLUS_EN_ATTENTE =
-  "Ce paiement n'est plus en attente d'une réponse du prestataire. Actualisez la page pour voir son état.";
+  "Ce paiement n’est plus en attente d’une réponse du prestataire. Actualisez la page pour voir son état.";
 export const CONSULTATION_IMPOSSIBLE =
-  "Ce mode de paiement ne permet pas d'interroger le prestataire. Vérifiez le relevé des encaissements.";
+  "Ce mode de paiement ne permet pas d’interroger le prestataire. Vérifiez le relevé des encaissements.";
 export const PRESTATAIRE_NON_CONFIGURE =
-  "CinetPay n'est pas configuré : son état ne peut pas être consulté.";
+  "CinetPay n’est pas configuré\u00A0: son état ne peut pas être consulté.";
 export const PRESTATAIRE_INJOIGNABLE =
   "Le prestataire de paiement ne répond pas. Réessayez dans quelques minutes.";
 
@@ -93,7 +93,7 @@ async function reverifier(
       acteur,
       action: "PAIEMENT_REVERIFIE",
       cible: reference,
-      details: `paiement ${paiementId} : ${suite}`,
+      details: `paiement ${paiementId}\u00A0: ${suite}`,
     });
 
   let etat: EtatTransaction;

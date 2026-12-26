@@ -36,11 +36,11 @@ import { contrepartiesTypes } from "./types";
 
 export const MESSAGES_CONTREPARTIE = {
   INTROUVABLE: "Contrepartie introuvable.",
-  RESPONSABLE: "Ce compte ne peut pas être responsable d'une contrepartie.",
+  RESPONSABLE: "Ce compte ne peut pas être responsable d’une contrepartie.",
   DOCUMENT_INTROUVABLE: "Document introuvable.",
   AVEC_PREUVE:
-    "Cette contrepartie a eu une preuve, même retirée : elle ne peut pas être supprimée.",
-  TYPE_INCONNU: "Cette contrepartie n'est pas proposée pour le format de l'engagement.",
+    "Cette contrepartie a eu une preuve, même retirée\u00A0: elle ne peut pas être supprimée.",
+  TYPE_INCONNU: "Cette contrepartie n’est pas proposée pour le format de l’engagement.",
 } as const;
 
 export interface ContrepartieLue {

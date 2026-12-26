@@ -5,6 +5,7 @@ import {
   jalon,
   membre,
   pieceJointe,
+  profilDe,
   responsable,
   sansCommission,
   seConnecter,
@@ -24,10 +25,12 @@ import {
   lireMesActivites,
   lireTableauCommission,
   lireTableauDeBord,
+  listerActivitesVisibles,
   listerComptesAffectables,
   rechercherActivites,
 } from "@/server/projet/actions/lectures";
 import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
+import { activitesVisibles } from "@/server/projet/lectures/activites";
 
 vi.mock("next/headers", async () => (await import("./helpers")).enTetesSimules);
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -64,6 +67,7 @@ describe("sans session", () => {
       lireCalendrier({ du: "2027-03-01", au: "2027-03-31" }),
       lireTableauDeBord(),
       rechercherActivites(),
+      listerActivitesVisibles(),
       lireActivite("x"),
       lireJalons(),
       listerComptesAffectables("transport"),
@@ -398,5 +402,59 @@ describe("export CSV", () => {
       "1 ligne(s) ; filtres : statut=EN_COURS, texte",
       "2 ligne(s) ; filtres : aucun",
     ]);
+  });
+});
+
+describe("activités visibles d'un seul tenant", () => {
+  async function scene() {
+    const { chef, equipier, auteurId } = await decor();
+    await activite({ auteurId, titre: "A pilotée", responsableId: equipier.id });
+    await activite({
+      auteurId,
+      titre: "B suivie",
+      participants: [equipier.id],
+    });
+    await activite({ auteurId, titre: "C libre" });
+    await activite({
+      auteurId,
+      titre: "D ailleurs",
+      commission: "protocole",
+      responsableId: equipier.id,
+    });
+    return { chef, equipier };
+  }
+
+  it("rend ce que la recherche paginée rend, commissions invisibles exclues", async () => {
+    const { chef } = await scene();
+    await seConnecter(chef);
+    const paginee = valeur(await rechercherActivites({ parPage: 100 }));
+    const lue = valeur(await listerActivitesVisibles({ page: 3, parPage: 1 }));
+    expect(lue.activites).toEqual(paginee.elements);
+    expect(titres(lue.activites)).toEqual(["A pilotée", "B suivie", "C libre"]);
+    expect(lue).toMatchObject({ total: 3, plafondAtteint: false });
+  });
+
+  it("filtre par participant, responsable compris, dans les seules commissions vues", async () => {
+    const { chef, equipier } = await scene();
+    await seConnecter(chef);
+    const lue = valeur(await listerActivitesVisibles({ participantId: equipier.id }));
+    expect(titres(lue.activites)).toEqual(["A pilotée", "B suivie"]);
+    const combinee = valeur(
+      await listerActivitesVisibles({ participantId: equipier.id, texte: "suivie" }),
+    );
+    expect(titres(combinee.activites)).toEqual(["B suivie"]);
+    await seConnecter(await sansCommission());
+    expect(valeur(await listerActivitesVisibles({ participantId: equipier.id })).total).toBe(0);
+  });
+
+  it("dit que le plafond est atteint", async () => {
+    const { chef } = await scene();
+    const profil = await profilDe(chef);
+    const coupee = await activitesVisibles(profil, { enRetard: false }, 2);
+    expect(coupee).toMatchObject({ total: 3, plafondAtteint: true });
+    expect(coupee.activites).toHaveLength(2);
+    await expect(activitesVisibles(profil, { enRetard: false }, 3)).resolves.toMatchObject({
+      plafondAtteint: false,
+    });
   });
 });

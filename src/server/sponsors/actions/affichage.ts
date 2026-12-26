@@ -14,7 +14,10 @@ import {
 } from "../validation/affichage";
 
 export async function lireAffichagePublic(): Promise<
-  Resultat<{ groupes: GroupeSponsors<affichage.SponsorAffichage>[] }>
+  Resultat<{
+    groupes: GroupeSponsors<affichage.SponsorAffichage>[];
+    droits?: { ordonner: boolean };
+  }>
 > {
   return avecProfilSponsoring(affichage.lireAffichage);
 }
@@ -25,6 +28,7 @@ export async function changerMasquageSponsor(entree: unknown): Promise<Resultat>
   );
 }
 
+/** Réservé aux administrateurs : règle `peutOrdonnerSponsors`. */
 export async function ordonnerSponsors(entree: unknown): Promise<Resultat> {
   return ecritureSponsoring(ordreAffichageSchema, entree, (donnees, profil) =>
     affichage.ordonner(profil, donnees),

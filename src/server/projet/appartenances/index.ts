@@ -25,7 +25,7 @@ export const MESSAGES_APPARTENANCE = {
   COMPTE_INTROUVABLE: "Compte introuvable.",
   COMPTE_DESACTIVE: "Ce compte est désactivé.",
   DEJA_MEMBRE: "Ce compte appartient déjà à cette commission.",
-  NON_MEMBRE: "Ce compte n'appartient pas à cette commission.",
+  NON_MEMBRE: "Ce compte n’appartient pas à cette commission.",
 } as const;
 
 async function compteExistant(tx: Prisma.TransactionClient, id: string) {
@@ -66,7 +66,7 @@ export function ajouterAppartenance(
         acteur: profil.id,
         action: "APPARTENANCE_AJOUTEE",
         cible: compteId,
-        details: `${commission} : ${role}`,
+        details: `${commission}\u00A0: ${role}`,
       },
       tx,
     );
@@ -92,7 +92,7 @@ export function changerRoleCommission(
         acteur: profil.id,
         action: "APPARTENANCE_MODIFIEE",
         cible: compteId,
-        details: `${commission} : ${avant.role} → ${role}`,
+        details: `${commission}\u00A0: ${avant.role} → ${role}`,
       },
       tx,
     );
@@ -117,7 +117,7 @@ export function retirerAppartenance(
         acteur: profil.id,
         action: "APPARTENANCE_RETIREE",
         cible: compteId,
-        details: `${commission} : ${avant.role}`,
+        details: `${commission}\u00A0: ${avant.role}`,
       },
       tx,
     );

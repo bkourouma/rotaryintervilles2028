@@ -20,7 +20,10 @@ import * as routePublique from "@/app/api/sponsors/logo/[id]/route";
 import { db } from "@/server/db";
 import { definirStockage, obtenirStockage } from "@/server/projet/stockage";
 import { changerMasquageSponsor, retirerLogoSponsor } from "@/server/sponsors/actions/affichage";
-import { declinerLogo, MESSAGES_LOGO, PIXELS_MAX } from "@/server/sponsors/image";
+import { lireAffichagePublic } from "@/server/sponsors/actions/affichage";
+import { lireEntreprise } from "@/server/sponsors/actions/entreprises";
+import { MESSAGES_LOGO, PIXELS_MAX, traiterLogo } from "@/server/sponsors/image";
+import { lireSponsorsPublics } from "@/server/sponsors/public";
 import { TAILLE_MAX_LOGO } from "@/server/sponsors/validation/affichage";
 
 vi.mock("next/headers", async () => (await import("./helpers")).enTetesSimules);
@@ -96,7 +99,8 @@ const logoDe = (entrepriseId: string) =>
   db.logoSponsor.findUniqueOrThrow({ where: { entrepriseId }, include: { declinaisons: true } });
 
 describe("traitement de l'image", () => {
-  const decliner = (nom: string, contenu: Uint8Array) => declinerLogo({ nom, contenu });
+  const decliner = async (nom: string, contenu: Uint8Array) =>
+    (await traiterLogo({ nom, contenu })).declinaisons;
 
   it("décline en WebP sans agrandir, transparence conservée", async () => {
     const declinaisons = await decliner("logo.png", await image().png().toBuffer());
@@ -240,6 +244,74 @@ describe("traitement de l'image", () => {
     await expect(decliner("logo.png", bombe)).rejects.toMatchObject({
       message: MESSAGES_LOGO.TROP_DE_PIXELS,
     });
+  });
+});
+
+describe("logo très clair sur fond transparent", () => {
+  /** Carré d'une couleur au centre d'un fond, transparent par défaut. */
+  async function carre(couleur: string, fond: string | { alpha: number } = { alpha: 0 }) {
+    const background = typeof fond === "string" ? fond : { r: 0, g: 0, b: 0, ...fond };
+    const motif = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: couleur },
+    })
+      .png()
+      .toBuffer();
+    return sharp({ create: { width: 200, height: 200, channels: 4, background } })
+      .composite([{ input: motif }])
+      .png()
+      .toBuffer();
+  }
+  const mesurer = async (contenu: Buffer, nom = "logo.png") =>
+    (await traiterLogo({ nom, contenu })).tresClair;
+
+  it.each([
+    ["blanc sur transparent", () => carre("#ffffff"), true],
+    ["gris très pâle sur transparent", () => carre("#ededed"), true],
+    ["fond blanc opaque", () => carre("#ffffff", "#ffffff"), false],
+    ["blanc sur fond sombre opaque", () => carre("#ffffff", "#102040"), false],
+    ["rouge sur transparent", () => carre("#c81e1e"), false],
+    ["jaune vif sur transparent", () => carre("#ffff00"), false],
+    ["noir sur transparent", () => carre("#000000"), false],
+    ["gris et transparence", () => sharp({ create: { width: 90, height: 90, channels: 4, background: "#ffffff80" } }).toColourspace("b-w").png().toBuffer(), true],
+  ])("%s", async (_, produire, attendu) => {
+    expect(await mesurer(await produire())).toBe(attendu);
+  });
+
+  it("un blanc mêlé d'une part de couleur n'est pas signalé", async () => {
+    const trait = await sharp({
+      create: { width: 100, height: 10, channels: 4, background: "#102040" },
+    })
+      .png()
+      .toBuffer();
+    const melange = await sharp(await carre("#ffffff"))
+      .composite([{ input: trait }])
+      .png()
+      .toBuffer();
+    expect(await mesurer(melange)).toBe(false);
+  });
+
+  it("est lu sur la fiche, l'affichage et le site, et suit le remplacement", async () => {
+    const { id } = await semer();
+    const lus = async () => {
+      const fiche = await lireEntreprise(id);
+      const affichage = await lireAffichagePublic();
+      if (!fiche.ok || !affichage.ok) throw new Error("lectures attendues");
+      return [
+        fiche.entreprise.logoTresClair,
+        affichage.groupes[0].sponsors[0].logoTresClair,
+        (await lireSponsorsPublics())[0].sponsors[0].logoTresClair,
+      ];
+    };
+
+    expect((await envoyer(id, await carre("#ffffff"))).statut).toBe(201);
+    expect(await lus()).toEqual([true, true, true]);
+    await envoyer(id, await carre("#c81e1e"));
+    expect(await lus()).toEqual([false, false, false]);
+
+    // Logo ancien, jamais mesuré : le champ est absent.
+    await db.logoSponsor.update({ where: { entrepriseId: id }, data: { tresClair: null } });
+    expect((await lireSponsorsPublics())[0].sponsors[0]).not.toHaveProperty("logoTresClair");
+    expect(await lus()).toEqual([undefined, undefined, undefined]);
   });
 });
 

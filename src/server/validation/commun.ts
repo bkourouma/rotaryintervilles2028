@@ -4,7 +4,7 @@ import { z } from "zod";
 export const CHAMP_OBLIGATOIRE = "Ce champ est obligatoire.";
 
 /** Message pour un champ manquant ou d'un type inattendu. */
-export function erreurDeType(message = "La valeur saisie n'est pas valide.") {
+export function erreurDeType(message = "La valeur saisie n’est pas valide.") {
   return (probleme: { input?: unknown }) =>
     probleme.input === undefined || probleme.input === null ? CHAMP_OBLIGATOIRE : message;
 }
@@ -46,7 +46,7 @@ export const caseACocherSchema = z.preprocess(
 );
 
 const TELEPHONE_INVALIDE =
-  "Saisissez un numéro ivoirien à 10 chiffres (ex. 07 00 00 00 00) ou, pour un autre pays, le numéro précédé de « + » ou « 00 » et de l'indicatif (ex. +33 6 00 00 00 00).";
+  "Saisissez un numéro ivoirien à 10 chiffres (ex. 07 00 00 00 00) ou, pour un autre pays, le numéro précédé de «\u00A0+\u00A0» ou «\u00A000\u00A0» et de l’indicatif (ex. +33 6 00 00 00 00).";
 const MOTIF_IVOIRIEN = /^(?:225)?(\d{10})$/;
 const MOTIF_INTERNATIONAL = /^(?:\+|00)(\d+)$/;
 // E.164 : indicatif ne commençant pas par 0, 8 à 15 chiffres au total.
@@ -92,7 +92,7 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .min(1, { error: CHAMP_OBLIGATOIRE, abort: true })
-  .max(254, { error: "L'adresse e-mail est trop longue.", abort: true })
+  .max(254, { error: "L’adresse e-mail est trop longue.", abort: true })
   .pipe(z.email({ error: EMAIL_INVALIDE }));
 
 /** Référence de dossier ou de club, en majuscules. */
@@ -101,4 +101,4 @@ export const referenceSchema = z
   .trim()
   .toUpperCase()
   .min(1, { error: CHAMP_OBLIGATOIRE, abort: true })
-  .max(20, { error: "Cette référence n'est pas valide." });
+  .max(20, { error: "Cette référence n’est pas valide." });

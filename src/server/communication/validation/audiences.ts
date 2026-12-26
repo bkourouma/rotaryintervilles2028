@@ -30,7 +30,7 @@ export const LIBELLES_DESTINATAIRES_INSCRITS: Record<DestinatairesInscrits, stri
   PAYEURS: "Payeurs seulement",
 };
 
-const VALEUR_INVALIDE = "La valeur saisie n'est pas valide.";
+const VALEUR_INVALIDE = "La valeur saisie n’est pas valide.";
 const CHOIX_INVALIDE = "Choisissez une valeur dans la liste.";
 
 /** Valeurs sans doublon ; accepte une valeur seule. Vide : pas de filtre. */

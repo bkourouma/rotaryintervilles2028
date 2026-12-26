@@ -129,6 +129,7 @@ Règles :
 | `type` | oui | `INDIVIDUELLE` ou `GROUPE` |
 | `payeur` | oui | Objet : `nom` (2 à 80 car.), `prenoms` (2 à 120), `email`, `telephone` (tous oblig.) |
 | `participants` | oui | Tableau de 1 à 50 éléments. `INDIVIDUELLE` : exactement 1. `GROUPE` : au moins 2. |
+| `cleIdempotence` | non | 16 à 64 car. parmi `A-Z a-z 0-9 _ -` (un UUID convient). Vide = absente. |
 
 Chaque élément de `participants` :
 
@@ -157,6 +158,8 @@ Chaque élément de `participants` :
 
 La référence est `DAL-` suivi de 8 caractères sans ambiguïté. Un courriel de confirmation part au payeur ; son échec n'annule pas l'inscription.
 
+**Envoi répété** : un second appel avec la même `cleIdempotence` et le même e-mail de payeur renvoie la même `reference`, sans créer de dossier ni de participants et sans renvoyer de courriel, y compris si les deux appels sont simultanés. Le montant et le statut renvoyés sont les valeurs actuelles. Le reste de la saisie est ignoré, même modifié : le formulaire tire une nouvelle clé quand la saisie change. Sans clé, chaque appel crée un dossier.
+
 **Erreurs** :
 
 | Clé | Cas |
@@ -166,6 +169,8 @@ La référence est `DAL-` suivi de 8 caractères sans ambiguïté. Un courriel d
 | `participants` | Nombre de participants incorrect pour le type ; plus de 50 ; valeur non tableau |
 | `participants.N.<champ>` | Règle du tableau ci-dessus (N = indice) |
 | `participants.N.formule` | `ROTARACT` pour une qualité autre que `ROTARACTIEN` |
+| `cleIdempotence` | Format invalide (`CLE_IDEMPOTENCE_INVALIDE`) |
+| `_global` | Clé déjà utilisée avec une autre adresse e-mail (`CLE_IDEMPOTENCE_REFUSEE`) ; rien n'est révélé du dossier existant |
 | `_global` | Seuil de débit atteint (section 1), ou erreur inattendue |
 
 #### `retrouverInscription(entree)`
@@ -181,6 +186,7 @@ Entrée : `reference` (oblig., 1 à 20 car., mise en majuscules, espaces retiré
 
 - `participants` : `id`, `nom`, `prenoms`, `qualite`, `formule`, `tarifFcfa`, `tailleTshirt`, `jourArrivee`, `modeTransport`, `hebergement`, `besoinNavette`, `sortieAgroforesterie`, `apresMidiBogats`. Ni e-mail ni téléphone.
 - `paiements` : les 5 plus récents, avec `statut`, `moyen`, `referenceDeclaree`, `date`, `motifRefus`.
+- `virementRequis` (dossier et club, facultatif) : présent et `true` quand le paiement en ligne actif refuse le montant. L'écran propose alors `declarerPaiement` avec `moyen: "VIREMENT"`, si le statut est `EN_ATTENTE_PAIEMENT`. Absent sinon.
 
 **Erreurs** :
 
@@ -230,8 +236,11 @@ Règles et effets :
 | `contact.email` | oui | E-mail valide |
 | `contact.telephone` | oui | Téléphone, tous pays (section 1) |
 | `nombreDelegues` | non | Entier de 1 à 500. Chaîne de chiffres acceptée ; vide = absent. |
+| `cleIdempotence` | non | Comme pour `creerDossier`. |
 
 **Succès** : `{ ok: true, reference: "CLB-XXXXXXXX", montantFcfa: COTISATION_CLUB_FCFA, statut: "EN_ATTENTE_PAIEMENT" }`. Courriel de confirmation envoyé au contact.
+
+**Envoi répété** : même règle que `creerDossier`, sur l'e-mail du contact. Ni seconde inscription ni second courriel.
 
 **Erreurs** :
 
@@ -239,6 +248,8 @@ Règles et effets :
 |---|---|
 | `nomClub`, `ville`, `contact`, `contact.*` | Validation |
 | `nombreDelegues` | « Indiquez un nombre entier de délégués entre 1 et 500. » |
+| `cleIdempotence` | Format invalide (`CLE_IDEMPOTENCE_INVALIDE`) |
+| `_global` | Clé déjà utilisée avec une autre adresse de contact (`CLE_IDEMPOTENCE_REFUSEE`) ; rien n'est révélé de l'inscription existante |
 | `_global` | Seuil de débit atteint (section 1), ou erreur inattendue |
 
 ### 2.3 Paiement
@@ -255,11 +266,11 @@ Effets :
 - un paiement en ligne `INITIE` est repris, jamais dupliqué : son état est relu chez le prestataire d'abord ;
 - sinon, un nouveau paiement est ouvert.
 
-**Succès** : `{ ok: true, reference, montantFcfa, etape, url?, prestataire? }`.
+**Succès** : `{ ok: true, reference, montantFcfa, etape, url? }`. Le nom du prestataire n'est pas renvoyé.
 
 | `etape` | Action de l'interface | Champs en plus |
 |---|---|---|
-| `redirection` | Envoyer le navigateur vers `url` | `url`, `prestataire` |
+| `redirection` | Envoyer le navigateur vers `url` | `url` |
 | `declaration` | Pas de paiement en ligne (prestataire `DECLARE`) : afficher le formulaire de `declarerPaiement` | aucun |
 | `confirme` | Le paiement précédent a abouti : l'inscription est payée | aucun |
 | `verification` | Une somme a été encaissée : le comité la vérifie | aucun |
@@ -271,7 +282,7 @@ Effets :
 | `reference`, `email` invalides | Validation |
 | Inscription introuvable | `INSCRIPTION_INTROUVABLE` |
 | Inscription `PAIEMENT_A_VERIFIER`, `PAYE` ou `ANNULE` | `REFUS_PAIEMENT[statut]` |
-| CinetPay, montant hors de 100 à 2 500 000 FCFA | Message donnant les bornes et invitant à payer par virement |
+| Paiement en ligne réel, montant hors de 100 à 2 500 000 FCFA (règle `refuseEnLigne`, `paiement/plafond.ts`) | Message donnant les bornes et invitant à payer par virement. `retrouverInscription` le signale à l'avance par `virementRequis`. |
 | Paiement précédent sans adresse depuis moins de 60 s | `PAIEMENT_EN_PREPARATION` |
 | Prestataire injoignable, ouverture refusée, ou tentatives épuisées | `PAIEMENT_INDISPONIBLE` |
 | Inscription modifiée pendant l'ouverture | `MONTANT_MODIFIE` : relancer le paiement |
@@ -405,7 +416,8 @@ Le premier compte créé dans la base est toujours `ADMINISTRATEUR`, quel que so
 | Action | Sans session | `MEMBRE` | `ADMINISTRATEUR` |
 |---|---|---|---|
 | `connecterComite`, `deconnecterComite` | oui | oui | oui |
-| Actions de `admin.ts` (listes, détails, paiements, `reverifierPaiement`, annulation, statistiques, messages) | refusé | oui | oui |
+| Actions de `admin.ts` (listes, détails, paiements, `reverifierPaiement`, annulation, statistiques, messages), hors demandes de partenariat | refusé | oui | oui |
+| `listerDemandesPartenariat` | refusé | seulement habilité « sponsoring » | oui |
 | `changerMonMotDePasse`, `nomsDuComite` | refusé | oui | oui |
 | `listerComptes`, `creerCompte`, `desactiverCompte`, `reactiverCompte`, `reinitialiserMotDePasse` | refusé | refusé | oui |
 | `GET /api/admin/export` | 401 | oui | oui |
@@ -443,7 +455,9 @@ Journal : `connexion.reussie`, `connexion.echouee` (sans l'adresse saisie), `con
 
 #### `deconnecterComite()`
 
-**Succès** : `{ ok: true }`, toujours. Efface le cookie de session. Le cookie d'appareil reste, sans donner d'accès. Journal `deconnexion` si la session était identifiée.
+**Succès** : `{ ok: true }`, toujours. Efface le cookie de session et révoque son jeton côté serveur (table `SessionRevoquee`) : une copie du cookie est refusée partout, pages, actions, routes d'API et fichiers. Seule la session en cours est fermée ; les autres sessions du même compte restent ouvertes. Une seconde déconnexion est sans effet. Le cookie d'appareil reste, sans donner d'accès. Journal `deconnexion` si la session était identifiée.
+
+Si la base refuse l'enregistrement, le cookie est tout de même effacé et la console signale « Session du comité fermée sans être révoquée » : une copie resterait valable jusqu'à son expiration. Changer ou réinitialiser le mot de passe du compte la coupe.
 
 #### Comptes (`src/server/actions/comptes.ts`)
 
@@ -504,7 +518,7 @@ Voir section 5.
 
 Règles communes :
 
-- chaque action passe par `commeMembre` : tout membre connecté (`MEMBRE` ou `ADMINISTRATEUR`) ; sans session : `{ ok: false, erreurs: { _global: ["Accès refusé."] } }` ;
+- chaque action passe par `commeMembre` : tout membre connecté (`MEMBRE` ou `ADMINISTRATEUR`) ; sans session : `{ ok: false, erreurs: { _global: ["Accès refusé."] } }` ; exception : `listerDemandesPartenariat`, réservée aux administrateurs et aux habilités « sponsoring » ;
 - listes : `page` entier ≥ 1 (défaut 1, erreur `page`), `parPage` de 1 à 100 (défaut 25, erreur `parPage`) ;
 - liste renvoyée : `{ ok: true, elements, total, page, parPage, pages }` ;
 - filtres texte `club` et `recherche` : 1 à 100 car., vide = absent.
@@ -522,7 +536,7 @@ Règles communes :
 | `annulerParReference(reference, motif?)` | `reference` ; `motif` facultatif, 1 à 500 car. | `{ ok: true, reference }` | `reference`, `motif` ; `_global` : aucune inscription ; inscription payée (le remboursement doit être décidé par le comité) ; déjà annulée ; modifiée entre-temps |
 | `statistiques()` | aucune | `participants` (avec `parFormule`), `dossiers`, `clubs`, `totalEncaisseFcfa`, `dontEncaisseSurAnnulesFcfa`. Les `total` excluent les annulés. | Aucune erreur métier |
 | `listerMessagesContact(pagination?)` | `page`, `parPage` | Messages de contact, plus récents d'abord | `page`, `parPage` |
-| `listerDemandesPartenariat(pagination?)` | `page`, `parPage` | Demandes de partenariat, plus récentes d'abord | `page`, `parPage` |
+| `listerDemandesPartenariat(pagination?)` | `page`, `parPage` | Demandes de partenariat, plus récentes d'abord. Réservé aux administrateurs et aux habilités « sponsoring » (`sponsors/droits.ts`) | `page`, `parPage` ; `_global` « Vous n'avez pas les droits nécessaires pour effectuer cette opération. » |
 
 Précisions :
 
@@ -654,7 +668,7 @@ Garde des pages du comité (`src/server/auth/garde.ts`) :
 
 | Fonction | Usage |
 |---|---|
-| `compteConnecte(): Promise<CompteConnecte \| null>` | Compte de la session, `{ acteur, role, nom }`. Relu en base à chaque appel : un compte désactivé ou un mot de passe changé coupe l'accès aussitôt. |
+| `compteConnecte(): Promise<CompteConnecte \| null>` | Compte de la session, `{ acteur, role, nom }`. Relu en base à chaque appel : un compte désactivé, un mot de passe changé ou une session fermée coupe l'accès aussitôt. |
 | `estAdminConnecte(): Promise<boolean>` | Pages et layouts : afficher ou refuser. Vrai pour tout membre connecté. |
 | `requireAdmin(): Promise<CompteConnecte>` | Tout membre connecté, quel que soit son rôle (le nom est historique). Lève `AccesRefuseError` (`src/server/erreurs.ts`) sans session. |
 | `requireAdministrateur(): Promise<CompteConnecte>` | Comme `requireAdmin`, mais lève `AccesRefuseError` avec « Cette opération est réservée aux administrateurs du comité. » pour un `MEMBRE`. |
@@ -679,6 +693,7 @@ Source : `.env.example`, `src/server/auth/configuration.ts`, `src/server/paiemen
 | `CINETPAY_API_PASSWORD` | Mot de passe marchand CinetPay | oui si `cinetpay` | vide |
 | `CINETPAY_ENVIRONNEMENT` | `sandbox` ou `production` | non | `sandbox`. `sandbox` refusé si `NODE_ENV=production` ; clé `sk_test_` refusée en `production`. |
 | `CINETPAY_ACCEPTER_SANS_MONTANT` | `oui` : accepter un succès sans montant communiqué | non | `non` |
+| `CRON_SECRET` | Jeton des routes planifiées (`/api/planificateur`, `/api/communication/file`, `/api/projet/rappels`, `/api/sponsors/rappels`) : 32 caractères au moins, sinon ces routes refusent tout (401). | oui pour les routes planifiées | vide : routes refusées |
 | `NODE_ENV` | Lu par le code : simulation seulement en `development` ou `test` ; en `production`, HTTPS exigé et sandbox interdit | fourni par l'environnement d'exécution, absent de `.env.example` | — |
 
 ---
@@ -696,7 +711,7 @@ Les pages du parcours n'existent pas encore : les appels se font depuis un test 
 Scénario 1, succès :
 
 1. `creerDossier` (un participant, formule `SIMPLE`). Noter `reference` et l'e-mail du payeur.
-2. `demarrerPaiement({ reference, email })` : attendu `etape: "redirection"`, `prestataire: "SIMULATION"`, `url` de la forme `/inscription/paiement/simulation?ref=<32 hex>`. Noter `ref`.
+2. `demarrerPaiement({ reference, email })` : attendu `etape: "redirection"`, `url` de la forme `/inscription/paiement/simulation?ref=<32 hex>`. Noter `ref`.
 3. `obtenirPaiementSimule(ref)` : statut `INITIE`, montant égal au total du dossier.
 4. `confirmerPaiementSimule(ref)` : statut `CONFIRME`.
 5. `retrouverInscription({ reference, email })` : dossier `PAYE`, dernier paiement `CONFIRME`. Le courriel « Paiement confirmé » apparaît dans la console.
@@ -773,11 +788,48 @@ Limites lues dans le code (commentaires) ou constatées à la lecture.
 
 ### Limites des comptes
 
-- Copie de cookie : la session est valable jusqu'à 8 h. Chaque requête relit le compte en base : une copie cesse d'être acceptée dès que le compte est désactivé ou réactivé, ou que son mot de passe change ou est réinitialisé. Changer `SESSION_SECRET` coupe toutes les sessions.
+- Copie de cookie : la session est valable jusqu'à 8 h. Chaque requête relit en base le compte et la liste des sessions fermées : une copie cesse d'être acceptée dès que le membre se déconnecte de cette session, que le compte est désactivé ou réactivé, ou que son mot de passe change ou est réinitialisé. La déconnexion ne ferme que la session en cours : en cas d'appareil perdu, changer le mot de passe, ce qui coupe toutes les autres. Se reconnecter sans s'être déconnecté ne révoque pas la session précédente. Changer `SESSION_SECRET` coupe toutes les sessions.
+- Sessions fermées : `SessionRevoquee` ne garde que l'identifiant aléatoire du jeton et deux dates (enregistrement, et expiration fixée à 8 h après la déconnexion). Les lignes expirées sont supprimées à l'écriture, c'est-à-dire à la déconnexion suivante, sans tâche planifiée. Si cette table est absente ou illisible, aucun accès au comité n'est accordé : appliquer la migration avant de démarrer le site.
 - Cookie d'appareil : valable 180 jours. Il ne donne aucun accès ; il sert seulement à réduire le quota de connexion.
 - Pas de mot de passe oublié : aucune réinitialisation par e-mail. Un administrateur réinitialise le compte d'un autre membre ; un membre change le sien en donnant l'ancien. Un administrateur ne peut pas réinitialiser son propre compte. Si le mot de passe du seul administrateur est perdu, il faut créer un autre compte administrateur avec la commande, sous une adresse neuve : l'ancien compte reste en base.
 - Pas de changement de rôle : aucune action ne modifie le rôle d'un compte existant. Un compte n'est jamais supprimé, et son adresse reste unique.
 - Dernier administrateur : le dernier administrateur actif ne peut pas être désactivé.
+
+---
+
+## Exploitation
+
+Rien ne part seul : un planificateur externe (cron du serveur) appelle ces routes par `POST`,
+avec `Authorization: Bearer <CRON_SECRET>` (32 caractères au moins, sinon 401). Aucun
+`proxy.ts` ni `middleware` ne s'interpose. La réponse ne contient que des nombres et le
+message d'erreur fixe, jamais de cache.
+
+| Route | Contenu | Fréquence |
+|---|---|---|
+| `POST /api/planificateur` | relances sponsors, puis rappels du projet, puis file de la communication | une fois par heure |
+| `POST /api/communication/file` | file de la communication seule | toutes les 1 à 5 minutes, si des campagnes sont utilisées |
+
+```sh
+# CRON_SECRET : variable d'environnement, ici un exemple factice à ne pas réutiliser.
+export CRON_SECRET="exemple-factice-a-remplacer-0000000000"
+curl -sS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<domaine>/api/planificateur
+```
+
+200 : `{ "ok": true, "relances": 0, "rappels": { … }, "file": { … } }`. 401 : secret absent,
+trop court ou faux. 500 : une tâche au moins a échoué ; les autres ont été exécutées, et la
+réponse porte `ok: false`, `erreurs`, `echecs` (nombre) et les bilans des tâches réussies (la
+clé d'une tâche échouée manque). Le type de l'erreur est consigné en console, sans détail.
+Avec `curl -f`, le corps d'un 500 n'est pas affiché ; préférer `--fail-with-body`.
+
+| Tâche | Appels répétés | Limite par appel |
+|---|---|---|
+| Relances sponsors | sans doublon (une notification par porteur, échange et date) | toutes les relances dues |
+| Rappels du projet | sans doublon ; chaque appel retente les courriels en échec (5 tentatives au plus, puis abandon) | 100 courriels tentés, arrêt après 3 échecs d'affilée |
+| File de la communication | au plus un envoi par destinataire, même avec deux appels simultanés ; reprises après 5 puis 30 minutes (3 tentatives) | un lot : `COMMUNICATION_TAILLE_LOT` (20 par défaut, 100 au plus) |
+
+Ne pas appeler `/api/planificateur` toutes les quelques minutes : les 5 tentatives d'un
+rappel seraient épuisées pendant une courte panne SMTP. Les routes `/api/projet/rappels` et
+`/api/sponsors/rappels` restent disponibles ; inutile de les planifier en plus.
 
 ---
 

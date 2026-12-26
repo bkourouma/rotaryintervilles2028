@@ -198,7 +198,7 @@ describe("enveloppe des actions", () => {
   const DROITS = {
     ok: false,
     erreurs: {
-      _global: ["Vous n'avez pas les droits nécessaires pour effectuer cette opération."],
+      _global: ["Vous n’avez pas les droits nécessaires pour effectuer cette opération."],
     },
   };
 

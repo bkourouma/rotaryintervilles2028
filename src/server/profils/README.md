@@ -57,7 +57,8 @@ et un lien `wa.me`. Une suite de chiffres passe si elle se lit entièrement comm
 années et des nombres d'une phrase : « 2010-2024 », « 2012, 2015, 2019 », « En 2024, 150 000
 enfants » ; un montant de 10 chiffres ou plus doit être suivi de sa monnaie. Une adresse reste
 refusée avec des espaces autour de `@` et du point, ou écrite « (at) ». Les coordonnées ont
-leurs propres champs.
+leurs propres champs. Un matricule « AAAA 0000 0000 » annoncé par le mot « matricule »
+(éventuellement « consulaire ») passe.
 
 Les lectures renvoient des `FicheProfil` (`lectures.ts`) : champs saisis, coordonnées,
 `photoId`, commissions et rôles, `complet`, `manques` (libellés dans
@@ -88,3 +89,13 @@ l'optimiseur de Next ne garde pas la photo d'un profil retiré.
 `PROFIL_MODIFIE` (noms des champs seulement), `PROFIL_PHOTO_CHANGEE`,
 `PROFIL_PHOTO_RETIREE`, `PROFIL_MASQUE`, `PROFIL_REAFFICHE`, `PROFIL_ORDRE_MODIFIE` ;
 cible : identifiant du compte.
+
+## Limites connues
+
+- Le filtre des coordonnées n'est qu'un garde-fou. Il laisse passer une adresse déguisée
+  autrement que par « (at) » (« arobase », « point » en toutes lettres, « [.] »), un numéro de
+  moins de 10 chiffres, des chiffres écrits en mots, coupés par des lettres ou remplacés par la
+  lettre « O », un domaine ou un identifiant de messagerie seul.
+- Matricule : refusé pour les années 2000 à 2009 et pour toute autre présentation que
+  « AAAA 0000 0000 ». Un numéro volontairement maquillé sous cette forme après le mot
+  « matricule » passerait.

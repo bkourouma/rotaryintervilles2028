@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { caseACocherSchema, emailSchema, erreurDeType, telephoneSchema, texte } from "./commun";
+import { cleIdempotenceSchema } from "./inscription";
 
 const NOMBRE_INVALIDE = "Indiquez un nombre entier de délégués entre 1 et 500.";
 
@@ -41,6 +42,7 @@ export const inscriptionClubSchema = z.object(
       { error: erreurDeType() },
     ),
     nombreDelegues: nombreDeleguesSchema,
+    cleIdempotence: cleIdempotenceSchema,
   },
   { error: erreurDeType() },
 );

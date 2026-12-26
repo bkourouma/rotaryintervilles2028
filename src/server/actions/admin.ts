@@ -18,6 +18,9 @@ import {
 import { calculerStatistiques, type Statistiques } from "@/server/admin/statistiques";
 import { commeMembre, lire, rafraichir } from "@/server/auth/action";
 import * as comite from "@/server/paiement/comite";
+import { exiger } from "@/server/projet/droits";
+import { chargerProfil } from "@/server/projet/profil";
+import { peutVoirSponsors, versProfilSponsoring } from "@/server/sponsors/droits";
 import { echec, type Resultat } from "@/server/types";
 import type { StatutPaiement } from "@/server/validation/constantes";
 
@@ -135,10 +138,13 @@ export async function listerMessagesContact(
   });
 }
 
+/** Réservé aux comptes qui voient les sponsors : règle de `@/server/sponsors/droits`. */
 export async function listerDemandesPartenariat(
   pagination?: unknown,
 ): Promise<Resultat<Page<messages.DemandePartenariat>>> {
-  return commeMembre(async () => {
+  return commeMembre(async ({ acteur }) => {
+    const profil = await chargerProfil(acteur);
+    exiger(profil !== null && peutVoirSponsors(versProfilSponsoring(profil)));
     const lu = lire(paginationSchema, pagination ?? {});
     if (!lu.ok) return lu;
     return { ok: true, ...(await messages.listerDemandesPartenariat(lu.valeur)) };

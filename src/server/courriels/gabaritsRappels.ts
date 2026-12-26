@@ -34,23 +34,23 @@ function composer(
       ...corps,
       "",
       adresseSite
-        ? `Espace du comité : ${adresseSite}/admin`
-        : "Retrouvez le détail dans l'espace du comité.",
+        ? `Espace du comité\u00A0: ${adresseSite}/admin`
+        : "Retrouvez le détail dans l’espace du comité.",
       "Vous pouvez désactiver ces rappels dans vos préférences de notification.",
       "",
-      "Le comité d'organisation",
+      "Le comité d’organisation",
     ].join("\n"),
   };
 }
 
 const fiche = ({ titre, commission, echeance }: ActiviteRappelee) => [
-  `Activité : ${ligne(titre)}`,
-  `Commission : ${commission}`,
-  `Échéance : ${echeance ?? "non fixée"}`,
+  `Activité\u00A0: ${ligne(titre)}`,
+  `Commission\u00A0: ${commission}`,
+  `Échéance\u00A0: ${echeance ?? "non fixée"}`,
 ];
 
 export function gabaritActiviteAttribuee(d: Destinataire, a: ActiviteRappelee): Courriel {
-  return composer(d, "rappel-activite-attribuee", `Activité attribuée : ${a.titre}`, [
+  return composer(d, "rappel-activite-attribuee", `Activité attribuée\u00A0: ${a.titre}`, [
     "Une activité vous a été attribuée.",
     "",
     ...fiche(a),
@@ -65,8 +65,8 @@ export function gabaritEcheanceSeptJours(
   return composer(
     d,
     "rappel-echeance-sept-jours",
-    `Échéance dans ${joursRestants} jours : ${a.titre}`,
-    [`L'échéance d'une activité arrive dans ${joursRestants} jours.`, "", ...fiche(a)],
+    `Échéance dans ${joursRestants} jours\u00A0: ${a.titre}`,
+    [`L’échéance d’une activité arrive dans ${joursRestants} jours.`, "", ...fiche(a)],
   );
 }
 
@@ -76,9 +76,9 @@ export function gabaritEcheanceDemain(
   a: ActiviteRappelee,
   joursRestants: number,
 ): Courriel {
-  const quand = joursRestants === 0 ? "aujourd'hui" : "demain";
-  return composer(d, "rappel-echeance-demain", `Échéance ${quand} : ${a.titre}`, [
-    `L'échéance d'une activité arrive ${quand}.`,
+  const quand = joursRestants === 0 ? "aujourd’hui" : "demain";
+  return composer(d, "rappel-echeance-demain", `Échéance ${quand}\u00A0: ${a.titre}`, [
+    `L’échéance d’une activité arrive ${quand}.`,
     "",
     ...fiche(a),
   ]);
@@ -95,13 +95,13 @@ export function gabaritRecapitulatifRetards(
   return composer(
     d,
     "rappel-recapitulatif-retards",
-    `Récapitulatif hebdomadaire : ${total} activité(s) en retard`,
+    `Récapitulatif hebdomadaire\u00A0: ${total} activité(s) en retard`,
     [
-      `Activités en retard qui vous concernent : ${total}.`,
+      `Activités en retard qui vous concernent\u00A0: ${total}.`,
       "",
       ...activites
         .slice(0, RETARDS_DETAILLES)
-        .map((a) => `- ${ligne(a.titre)} (${a.commission}), échéance : ${a.echeance}`),
+        .map((a) => `- ${ligne(a.titre)} (${a.commission}), échéance\u00A0: ${a.echeance}`),
       ...(reste > 0 ? [`- et ${reste} autre(s).`] : []),
     ],
   );

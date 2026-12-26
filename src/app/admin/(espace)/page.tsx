@@ -28,6 +28,7 @@ import {
   listerPaiementsAVerifier,
   statistiques,
 } from "@/server/actions/admin";
+import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
 
 import styles from "./page.module.css";
 
@@ -45,6 +46,13 @@ async function lirePaiementsAVerifier() {
   return elements;
 }
 
+/** `null` : ce compte ne voit pas les demandes de partenariat. Tout autre échec lève. */
+async function lireDemandes() {
+  const reponse = await listerDemandesPartenariat({ parPage: 3 });
+  if (!reponse.ok && reponse.erreurs._global?.includes(DROITS_INSUFFISANTS)) return null;
+  return exigerResultat(reponse);
+}
+
 export default async function PageTableauDeBord() {
   await exigerCompte();
   const [paiements, chiffres, dossiers, clubs, messages, demandes] = await Promise.all([
@@ -53,14 +61,14 @@ export default async function PageTableauDeBord() {
     listerDossiers({ parPage: 3 }).then(exigerResultat),
     listerInscriptionsClub({ parPage: 3 }).then(exigerResultat),
     listerMessagesContact({ parPage: 3 }).then(exigerResultat),
-    listerDemandesPartenariat({ parPage: 3 }).then(exigerResultat),
+    lireDemandes(),
   ]);
   const maintenant = new Date();
   const aucuneInscription = dossiers.total === 0 && clubs.total === 0;
   const releves = (
     <>
       <DerniersMessages messages={messages.elements} total={messages.total} />
-      <DernieresDemandes demandes={demandes.elements} total={demandes.total} />
+      {demandes && <DernieresDemandes demandes={demandes.elements} total={demandes.total} />}
     </>
   );
 

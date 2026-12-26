@@ -19,6 +19,7 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { formatsPartenariat } from "@/content/partenariat";
 import { db } from "@/server/db";
+import { DROITS_INSUFFISANTS } from "@/server/projet/droits";
 import {
   changerMasquageSponsor,
   lireAffichagePublic,
@@ -70,6 +71,7 @@ describe("lecture publique", () => {
     expectTypeOf<SponsorPublic>().toEqualTypeOf<{
       nom: string;
       logo: ImageLogo;
+      logoTresClair?: boolean;
       siteWeb: string | null;
       format: FormatSponsor | null;
     }>();
@@ -265,7 +267,7 @@ describe("réglage de l'affichage par un habilité", () => {
 
   it("refuse une saisie incomplète ou une entreprise absente", async () => {
     const { id } = await sponsor({ masqueeDuSite: true });
-    await connecter();
+    await seConnecter(await administrateur());
     // Une valeur absente ne doit pas remettre le sponsor en ligne.
     await expect(changerMasquageSponsor({ entrepriseId: id })).resolves.toMatchObject({
       ok: false,
@@ -293,7 +295,7 @@ describe("réglage de l'affichage par un habilité", () => {
       await sponsor({ nomPublic: "Gamma fictive" }),
     ];
     expect(await noms()).toEqual(["Alpha fictive", "Bêta fictive", "Gamma fictive"]);
-    await connecter();
+    await seConnecter(await administrateur());
     await expect(ordonnerSponsors({ entrepriseIds: [c.id, a.id, b.id] })).resolves.toEqual({
       ok: true,
     });
@@ -306,6 +308,21 @@ describe("réglage de l'affichage par un habilité", () => {
       "Delta fictive",
       "Écho fictive",
     ]);
+  });
+
+  it("réserve l'ordre aux administrateurs, et le dit à l'écran", async () => {
+    const { id } = await sponsor();
+    await connecter();
+    expect(await lireAffichagePublic()).toMatchObject({ droits: { ordonner: false } });
+    await expect(ordonnerSponsors({ entrepriseIds: [id] })).resolves.toEqual({
+      ok: false,
+      erreurs: { _global: [DROITS_INSUFFISANTS] },
+    });
+    expect(await db.entreprise.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      ordreAffichage: 0,
+    });
+    await seConnecter(await administrateur());
+    expect(await lireAffichagePublic()).toMatchObject({ droits: { ordonner: true } });
   });
 
   it("montre tous les sponsors confirmés, en ligne ou non, dans le même ordre", async () => {

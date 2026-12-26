@@ -17,7 +17,7 @@ import {
   versProfilSponsoring,
   type ProfilSponsoring,
 } from "../droits";
-import { declinerLogo } from "../image";
+import { traiterLogo } from "../image";
 import {
   CHAMPS_IMAGE_LOGO,
   choisirDeclinaison,
@@ -28,7 +28,7 @@ import {
 type Tx = Prisma.TransactionClient;
 
 export const ENTREPRISE_INTROUVABLE = "Entreprise introuvable.";
-export const LOGO_ABSENT = "Cette entreprise n'a pas de logo.";
+export const LOGO_ABSENT = "Cette entreprise n’a pas de logo.";
 
 /** Compte relu dans la transaction : il a pu perdre son habilitation entre-temps. */
 export async function exigerGestion(tx: Tx, compteId: string): Promise<void> {
@@ -73,7 +73,7 @@ export async function enregistrerLogo(
   recu: { nom: string; contenu: Uint8Array },
 ): Promise<{ logo: ImageLogo | null }> {
   await verifierEnvoi(profil, entrepriseId);
-  const images = await declinerLogo(recu);
+  const { declinaisons: images, tresClair } = await traiterLogo(recu);
 
   const ecrits: string[] = [];
   let resultat: { logo: ImageLogo | null; anciens: string[] };
@@ -93,6 +93,7 @@ export async function enregistrerLogo(
         data: {
           id: randomBytes(16).toString("hex"),
           entrepriseId,
+          tresClair,
           declinaisons: { create: declinaisons },
         },
         select: CHAMPS_IMAGE_LOGO,

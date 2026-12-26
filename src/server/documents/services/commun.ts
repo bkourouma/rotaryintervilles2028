@@ -17,13 +17,13 @@ export const MESSAGES_DOCUMENT = {
   CIBLE_INTROUVABLE: "Élément à lier introuvable.",
   VERSION_INTROUVABLE: "Cette version est introuvable.",
   VERSION_COURANTE: "Cette version est déjà la version courante.",
-  COMPTE_INVALIDE: "Un des comptes choisis n'existe pas ou n'est plus actif.",
+  COMPTE_INVALIDE: "Un des comptes choisis n’existe pas ou n’est plus actif.",
   ACCES_HORS_RESTREINT:
-    "Les personnes désignées ne concernent que la visibilité « Personnes désignées ».",
-  VISIBILITE_IMPOSSIBLE: "Cette visibilité n'est pas possible dans cet espace.",
+    "Les personnes désignées ne concernent que la visibilité «\u00A0Personnes désignées\u00A0».",
+  VISIBILITE_IMPOSSIBLE: "Cette visibilité n’est pas possible dans cet espace.",
   VISIBILITE_A_CHOISIR: "Choisissez la visibilité du document dans son nouvel espace.",
   VISIBILITE_SANS_DEPLACEMENT:
-    "La visibilité ne se change ici qu'avec un changement d'espace.",
+    "La visibilité ne se change ici qu’avec un changement d’espace.",
 } as const;
 
 export const CHAMPS_DOCUMENT = {

@@ -451,3 +451,73 @@ describe("versements", () => {
     expect(totaliser(10, [])).toMatchObject({ encaisseFcfa: 0, resteFcfa: 10 });
   });
 });
+
+describe("état lu à l'écran (empreinte)", () => {
+  const REFUS = { ok: false, erreurs: { _global: [MESSAGES_VERSEMENT.MODIFIE] } };
+
+  async function recu() {
+    const jeu = await preparer();
+    await seConnecter(jeu.saisisseur);
+    const { id } = await versement({ entrepriseId: jeu.societe.id });
+    await actions.saisirReceptionVersement(reception(id));
+    await pieceSponsor({ versementId: id, auteurId: jeu.saisisseur.id });
+    await seConnecter(jeu.valideur);
+    const lire = async () => (await suivi(jeu.societe.id)).versements[0].empreinte;
+    return { ...jeu, id, lire };
+  }
+
+  it.each([
+    [
+      "la réception a changé",
+      async (id: string) => {
+        await db.versementSponsor.update({ where: { id }, data: { montantRecuFcfa: 401 } });
+      },
+    ],
+    [
+      "un justificatif a été ajouté",
+      async (id: string, auteurId: string) => {
+        await pieceSponsor({ versementId: id, auteurId });
+      },
+    ],
+  ])("refuse la validation et l'annulation si %s", async (_, changer) => {
+    const { id, lire, saisisseur, admin } = await recu();
+    const empreinte = await lire();
+    await changer(id, saisisseur.id);
+    expect(await lire()).not.toBe(empreinte);
+    await expect(actions.validerVersement(id, empreinte)).resolves.toEqual(REFUS);
+    await seConnecter(admin);
+    await expect(
+      actions.annulerVersement({ id, motif: "Motif fictif", empreinte }),
+    ).resolves.toEqual(REFUS);
+    expect(await db.versementSponsor.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      valideParId: null,
+      annuleLe: null,
+    });
+  });
+
+  it("accepte l'empreinte à jour, et ne contrôle rien sans empreinte", async () => {
+    const { id, lire, admin } = await recu();
+    await expect(actions.validerVersement(id, await lire())).resolves.toEqual({ ok: true, id });
+    await seConnecter(admin);
+    await expect(
+      actions.annulerVersement({ id, motif: "Motif fictif", empreinte: await lire() }),
+    ).resolves.toEqual({ ok: true, id });
+  });
+
+  it("de deux validations simultanées avec la même empreinte, une seule réussit", async () => {
+    const { id, lire } = await recu();
+    const empreinte = await lire();
+    const issues = await Promise.all([
+      actions.validerVersement(id, empreinte),
+      actions.validerVersement(id, empreinte),
+    ]);
+    expect(issues.filter((issue) => issue.ok)).toEqual([{ ok: true, id }]);
+    expect(issues.filter((issue) => !issue.ok)).toEqual([REFUS]);
+  });
+
+  it("sans empreinte, valide comme avant, même après un changement", async () => {
+    const { id } = await recu();
+    await db.versementSponsor.update({ where: { id }, data: { montantRecuFcfa: 401 } });
+    await expect(actions.validerVersement(id)).resolves.toEqual({ ok: true, id });
+  });
+});

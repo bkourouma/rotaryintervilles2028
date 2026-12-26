@@ -46,6 +46,13 @@ export async function listerDepenses(
   );
 }
 
+/** Dépenses que le compte connecté peut approuver (`droits.valider` de `listerDepenses`). */
+export async function compterDepensesAApprouver(): Promise<Resultat<{ nombre: number }>> {
+  return avecProfil(async (profil) => ({
+    nombre: await lectures.compterDepensesAApprouver(profil),
+  }));
+}
+
 export async function detailDepense(
   depenseId: unknown,
 ): Promise<Resultat<lectures.VueDepense>> {

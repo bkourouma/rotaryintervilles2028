@@ -90,6 +90,7 @@ export const TYPES_NOTIFICATION = [
   "MENTION",
   "DECISION_REUNION",
   "DEPENSE_A_VALIDER",
+  "RELANCE_SPONSOR",
 ] as const;
 export type TypeNotification = (typeof TYPES_NOTIFICATION)[number];
 export const LIBELLES_TYPE_NOTIFICATION: Record<TypeNotification, string> = {
@@ -99,6 +100,7 @@ export const LIBELLES_TYPE_NOTIFICATION: Record<TypeNotification, string> = {
   MENTION: "Mention",
   DECISION_REUNION: "Décision de réunion",
   DEPENSE_A_VALIDER: "Dépense à valider",
+  RELANCE_SPONSOR: "Relance de sponsor",
 };
 
 export const TYPES_RAPPEL = [
@@ -118,7 +120,7 @@ export const LIBELLES_TYPE_RAPPEL: Record<TypeRappel, string> = {
 export const STATUTS_ENVOI = ["RESERVE", "ENVOYE", "ECHEC"] as const;
 export type StatutEnvoi = (typeof STATUTS_ENVOI)[number];
 export const LIBELLES_STATUT_ENVOI: Record<StatutEnvoi, string> = {
-  RESERVE: "En cours d'envoi",
+  RESERVE: "En cours d’envoi",
   ENVOYE: "Envoyé",
   ECHEC: "Échec",
 };
