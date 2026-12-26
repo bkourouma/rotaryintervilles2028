@@ -36,6 +36,8 @@ model PartnerRequest {
   formatInteret FormatInteret
   message       String
   createdAt     DateTime      @default(now())
+
+  conversion ConversionDemande?
 }
 
 // --- Inscriptions et paiements ---
@@ -262,6 +264,8 @@ model CompteComite {
   updatedAt           DateTime   @updatedAt
   // Habilitation budgétaire, distincte du rôle et des commissions.
   tresorerie          Boolean    @default(false)
+  // Habilitation « sponsoring » : tout le module des sponsors, montants compris.
+  sponsoring          Boolean    @default(false)
   // Préférence du compte : `false` coupe tous les rappels par e-mail.
   rappelsCourriel     Boolean    @default(true)
 
@@ -300,6 +304,26 @@ model CompteComite {
   versionsDocuments  VersionDocument[]
   liensDocuments     LienDocument[]
   journalDocuments   JournalDocument[]
+
+  entreprisesPortees      Entreprise[]          @relation("EntreprisePorteur")
+  entreprisesCreees       Entreprise[]          @relation("EntrepriseCreateur")
+  changementsEtape        ChangementEtape[]
+  conversionsDemandes     ConversionDemande[]
+  versementsSaisis        VersementSponsor[]    @relation("VersementSaisiPar")
+  versementsModifies      VersementSponsor[]    @relation("VersementModifiePar")
+  versementsValides       VersementSponsor[]    @relation("VersementValidePar")
+  versementsAnnules       VersementSponsor[]    @relation("VersementAnnulePar")
+  echangesSponsors        EchangeSponsor[]
+  contrepartiesSponsors   ContrepartieSponsor[]
+  piecesSponsors          PieceSponsor[]        @relation("PieceSponsorAuteur")
+  piecesSponsorsRetirees  PieceSponsor[]        @relation("PieceSponsorRetireePar")
+  reglagesSponsoring      ReglageSponsoring[]
+  recettesSaisies         RecetteManuelle[]     @relation("RecetteSaisiePar")
+  recettesModifiees       RecetteManuelle[]     @relation("RecetteModifieePar")
+  recettesValidees        RecetteManuelle[]     @relation("RecetteValideePar")
+  recettesAnnulees        RecetteManuelle[]     @relation("RecetteAnnuleePar")
+  exercicesBudgetModifies ExerciceBudget[]
+  arretesComptes          ArreteComptes[]
 }
 
 // --- Gestion de projet du comité ---
@@ -426,6 +450,8 @@ model Activite {
   // Action de réunion dont l'activité est issue ; elle donne le compte rendu lié.
   actionDecidee ActionDecidee?
   documentsLies LienDocument[]
+
+  echangesSponsors EchangeSponsor[]
 
   @@index([commission, statut])
   @@index([responsableId])
@@ -701,6 +727,8 @@ model Depense {
   documentsLies LienDocument[]
   approbations  ApprobationDepense[]
 
+  remboursements RecetteManuelle[]
+
   @@index([ligneId])
   @@index([statut])
 }
@@ -862,6 +890,10 @@ model Document {
   versions   VersionDocument[]
   liens      LienDocument[]
 
+  versementsSponsors    VersementSponsor[]
+  contrepartiesSponsors ContrepartieSponsor[]
+  recettesManuelles     RecetteManuelle[]
+
   @@index([commission, dossierId])
   @@index([dossierId])
   @@index([auteurId])
@@ -969,4 +1001,419 @@ model JournalDocument {
 
   @@index([documentId, createdAt])
   @@index([createdAt])
+}
+
+// ─── Sponsors et budget ───
+// Les valeurs des enums sont reprises dans `src/server/sponsors/constantes.ts` et
+// `src/server/budget/constantes.ts` ; les droits, dans le `droits.ts` de chaque module.
+//
+// Données confidentielles : aucune entreprise ni aucun montant n'est fourni par le code.
+// Jours en texte « AAAA-MM-JJ », montants entiers en FCFA, comme pour la gestion de projet.
+// Une entreprise ne se supprime pas (Restrict) : un démarchage abandonné passe à SANS_SUITE.
+
+enum EtapeSponsor {
+  IDENTIFIE
+  CONTACTE
+  PROPOSITION_ENVOYEE
+  EN_NEGOCIATION
+  CONFIRME
+  REFUSE
+  SANS_SUITE
+}
+
+enum OrigineEntreprise {
+  DEMARCHAGE
+  DEMANDE_RECUE
+  RECOMMANDATION
+}
+
+enum NatureEngagement {
+  NUMERAIRE
+  EN_NATURE
+}
+
+enum MoyenVersement {
+  VIREMENT
+  CHEQUE
+  ESPECES
+  MOBILE_MONEY
+  AUTRE
+}
+
+enum TypeEchange {
+  APPEL
+  E_MAIL
+  REUNION
+  COURRIER
+  AUTRE
+}
+
+enum StatutContrepartie {
+  A_FAIRE
+  EN_COURS
+  FAITE
+}
+
+enum TypeRecettePrevue {
+  INSCRIPTION
+  COTISATION_CLUB
+  SPONSORING
+  AUTRE
+}
+
+model Entreprise {
+  id             String            @id @default(cuid())
+  raisonSociale  String
+  // `cleEntreprise(raisonSociale)` : empêche les doublons.
+  cle            String            @unique
+  // Absent : la raison sociale est affichée.
+  nomPublic      String?
+  secteur        String?
+  siteWeb        String?
+  adresse        String?
+  // Internes : jamais publiques.
+  notes          String?
+  origine        OrigineEntreprise
+  porteurId      String?
+  porteur        CompteComite?     @relation("EntreprisePorteur", fields: [porteurId], references: [id], onDelete: Restrict)
+  etape          EtapeSponsor      @default(IDENTIFIE)
+  // Dernier changement d'étape.
+  etapeLe        DateTime          @default(now())
+  // Retire un sponsor confirmé du site public sans changer son étape.
+  masqueeDuSite  Boolean           @default(false)
+  ordreAffichage Int               @default(0)
+  creeParId      String
+  creePar        CompteComite      @relation("EntrepriseCreateur", fields: [creeParId], references: [id], onDelete: Restrict)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  logo          LogoSponsor?
+  contacts      ContactSponsor[]
+  changements   ChangementEtape[]
+  conversions   ConversionDemande[]
+  engagement    EngagementSponsor?
+  versements    VersementSponsor[]
+  echanges      EchangeSponsor[]
+  contreparties ContrepartieSponsor[]
+
+  @@index([etape])
+  @@index([porteurId])
+}
+
+// `id` est l'identifiant PUBLIC du logo : 32 caractères hexadécimaux tirés au hasard par
+// le code. Remplacer un logo crée une nouvelle ligne, donc une nouvelle adresse.
+model LogoSponsor {
+  id           String            @id
+  entrepriseId String            @unique
+  entreprise   Entreprise        @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  createdAt    DateTime          @default(now())
+  declinaisons DeclinaisonLogo[]
+}
+
+// Image WebP d'un logo, à une taille donnée.
+model DeclinaisonLogo {
+  logoId       String
+  logo         LogoSponsor @relation(fields: [logoId], references: [id], onDelete: Cascade)
+  // Nom de la taille, défini par `src/server/sponsors/image.ts`.
+  taille       String
+  // Nom aléatoire dans STORAGE_DIR : ne jamais le renvoyer au navigateur.
+  nomStockage  String      @unique
+  largeur      Int
+  hauteur      Int
+  tailleOctets Int
+
+  @@id([logoId, taille])
+}
+
+model ContactSponsor {
+  id           String     @id @default(cuid())
+  entrepriseId String
+  entreprise   Entreprise @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  nom          String
+  prenoms      String?
+  fonction     String?
+  email        String?
+  telephone    String?
+  // Un seul par entreprise (garanti par le code).
+  principal    Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  conversions ConversionDemande[]
+
+  @@index([entrepriseId])
+}
+
+// Historique des étapes : une ligne ne se modifie ni ne se supprime.
+model ChangementEtape {
+  id           String        @id @default(cuid())
+  entrepriseId String
+  entreprise   Entreprise    @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  auteurId     String
+  auteur       CompteComite  @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  // Absente : création de l'entreprise.
+  avant        EtapeSponsor?
+  apres        EtapeSponsor
+  // Obligatoire pour REFUSE et SANS_SUITE (garanti par le code).
+  motif        String?
+  createdAt    DateTime      @default(now())
+
+  @@index([entrepriseId, createdAt])
+}
+
+// Demande du formulaire public reprise dans le démarchage. L'identifiant est celui de la
+// demande : elle ne se convertit qu'une fois.
+model ConversionDemande {
+  demandeId    String          @id
+  demande      PartnerRequest  @relation(fields: [demandeId], references: [id], onDelete: Restrict)
+  entrepriseId String
+  entreprise   Entreprise      @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  // Contact créé ou retrouvé ; absent s'il a été supprimé depuis.
+  contactId    String?
+  contact      ContactSponsor? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  auteurId     String
+  auteur       CompteComite    @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt    DateTime        @default(now())
+
+  @@index([entrepriseId])
+  @@index([contactId])
+}
+
+model EngagementSponsor {
+  id                String           @id @default(cuid())
+  // Un seul engagement par entreprise.
+  entrepriseId      String           @unique
+  entreprise        Entreprise       @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  format            FormatInteret
+  // Format AUTRE seulement. Interne : jamais public.
+  libelleAutre      String?
+  nature            NatureEngagement
+  // NUMERAIRE seulement.
+  montantPromisFcfa Int?
+  // EN_NATURE seulement. La valeur estimée n'entre jamais dans la trésorerie.
+  description       String?
+  valeurEstimeeFcfa Int?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([format])
+}
+
+// Versement attendu ; la réception (montant reçu, date, moyen, justificatif) se saisit
+// ensuite. Validé (`valideParId`), il ne se modifie plus : il ne reste que l'annulation.
+model VersementSponsor {
+  id                 String          @id @default(cuid())
+  entrepriseId       String
+  entreprise         Entreprise      @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  montantAttenduFcfa Int
+  datePrevue         String
+  montantRecuFcfa    Int?
+  dateReception      String?
+  moyen              MoyenVersement?
+  // Simple référence à la bibliothèque : ne vaut pas justificatif (voir `PieceSponsor`).
+  documentId         String?
+  document           Document?       @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  recuSaisiParId     String?
+  recuSaisiPar       CompteComite?   @relation("VersementSaisiPar", fields: [recuSaisiParId], references: [id], onDelete: Restrict)
+  // Dernier compte à avoir modifié la réception, justificatif compris : il ne peut pas la
+  // valider, pas plus que celui qui l'a saisie.
+  recuModifieParId   String?
+  recuModifiePar     CompteComite?   @relation("VersementModifiePar", fields: [recuModifieParId], references: [id], onDelete: Restrict)
+  valideLe           DateTime?
+  valideParId        String?
+  validePar          CompteComite?   @relation("VersementValidePar", fields: [valideParId], references: [id], onDelete: Restrict)
+  // Annulation par un administrateur, définitive. Les trois champs vont ensemble.
+  annuleLe           DateTime?
+  annuleParId        String?
+  annulePar          CompteComite?   @relation("VersementAnnulePar", fields: [annuleParId], references: [id], onDelete: Restrict)
+  motifAnnulation    String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  justificatifs PieceSponsor[]
+
+  @@index([entrepriseId, datePrevue])
+  @@index([dateReception])
+  @@index([documentId])
+}
+
+model EchangeSponsor {
+  id              String       @id @default(cuid())
+  entrepriseId    String
+  entreprise      Entreprise   @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  date            String
+  type            TypeEchange
+  resume          String
+  auteurId        String
+  auteur          CompteComite @relation(fields: [auteurId], references: [id], onDelete: Restrict)
+  prochaineAction String?
+  // Jour de la relance ; `relanceFaiteLe` la clôt.
+  relanceLe       String?
+  relanceFaiteLe  DateTime?
+  // Le lien n'ouvre aucun droit, ni sur l'activité ni sur l'échange.
+  activiteId      String?
+  activite        Activite?    @relation(fields: [activiteId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([entrepriseId, date])
+  @@index([relanceLe])
+  @@index([activiteId])
+}
+
+model ContrepartieSponsor {
+  id            String             @id @default(cuid())
+  entrepriseId  String
+  entreprise    Entreprise         @relation(fields: [entrepriseId], references: [id], onDelete: Restrict)
+  libelle       String
+  echeance      String?
+  responsableId String?
+  responsable   CompteComite?      @relation(fields: [responsableId], references: [id], onDelete: Restrict)
+  statut        StatutContrepartie @default(A_FAIRE)
+  // Simple référence à la bibliothèque : ne vaut pas preuve (voir `PieceSponsor`).
+  documentId    String?
+  document      Document?          @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  preuves PieceSponsor[]
+
+  @@index([entrepriseId])
+  @@index([responsableId])
+  @@index([statut, echeance])
+  @@index([documentId])
+}
+
+// Justificatif d'un versement ou preuve d'une contrepartie : exactement un des deux liens
+// (garanti par le code). Réservé aux habilités, jamais dans la bibliothèque. Une pièce ne
+// s'efface pas : retirée, elle garde sa ligne et son fichier, et son parent ne se supprime
+// plus (Restrict).
+model PieceSponsor {
+  id             String               @id @default(cuid())
+  versementId    String?
+  versement      VersementSponsor?    @relation(fields: [versementId], references: [id], onDelete: Restrict)
+  contrepartieId String?
+  contrepartie   ContrepartieSponsor? @relation(fields: [contrepartieId], references: [id], onDelete: Restrict)
+  // Nom aléatoire dans STORAGE_DIR : ne jamais le renvoyer au navigateur.
+  nomStockage    String               @unique
+  // Nom donné par l'utilisateur : pour l'affichage, jamais pour un chemin.
+  nomOrigine     String
+  typeMime       String
+  tailleOctets   Int
+  auteurId       String
+  auteur         CompteComite         @relation("PieceSponsorAuteur", fields: [auteurId], references: [id], onDelete: Restrict)
+  createdAt      DateTime             @default(now())
+  retireeLe      DateTime?
+  retireeParId   String?
+  retireePar     CompteComite?        @relation("PieceSponsorRetireePar", fields: [retireeParId], references: [id], onDelete: Restrict)
+
+  @@index([versementId])
+  @@index([contrepartieId])
+}
+
+// Une seule ligne, d'identifiant « sponsoring ».
+model ReglageSponsoring {
+  id           String       @id @default("sponsoring")
+  objectifFcfa Int?
+  modifieParId String
+  modifiePar   CompteComite @relation(fields: [modifieParId], references: [id], onDelete: Restrict)
+  updatedAt    DateTime     @updatedAt
+}
+
+// Catégories des recettes saisies à la main. La migration crée les quatre premières
+// (`CATEGORIES_RECETTE_INITIALES`).
+model CategorieRecette {
+  id      String  @id @default(cuid())
+  libelle String
+  // `cleCategorieRecette(libelle)` : empêche les doublons.
+  cle     String  @unique
+  // `false` : plus proposée à la saisie, conservée pour les recettes déjà classées.
+  active  Boolean @default(true)
+
+  recettes   RecetteManuelle[]
+  previsions PrevisionRecette[]
+}
+
+// Verrouillée dès sa validation (`valideeParId`) : il ne reste que l'annulation.
+model RecetteManuelle {
+  id                  String           @id @default(cuid())
+  categorieId         String
+  categorie           CategorieRecette @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  libelle             String
+  montantFcfa         Int
+  // Jour de l'encaissement.
+  date                String
+  documentId          String?
+  document            Document?        @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  // Remboursement d'une dépense payée puis annulée (garanti par le code).
+  depenseRembourseeId String?
+  depenseRemboursee   Depense?         @relation(fields: [depenseRembourseeId], references: [id], onDelete: Restrict)
+  saisieParId         String
+  saisiePar           CompteComite     @relation("RecetteSaisiePar", fields: [saisieParId], references: [id], onDelete: Restrict)
+  // Dernier compte à l'avoir modifiée, justificatif compris : il ne peut pas la valider.
+  modifieeParId       String?
+  modifieePar         CompteComite?    @relation("RecetteModifieePar", fields: [modifieeParId], references: [id], onDelete: Restrict)
+  valideeLe           DateTime?
+  valideeParId        String?
+  valideePar          CompteComite?    @relation("RecetteValideePar", fields: [valideeParId], references: [id], onDelete: Restrict)
+  // Annulation par un administrateur, définitive. Les trois champs vont ensemble.
+  annuleeLe           DateTime?
+  annuleeParId        String?
+  annuleePar          CompteComite?    @relation("RecetteAnnuleePar", fields: [annuleeParId], references: [id], onDelete: Restrict)
+  motifAnnulation     String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([categorieId])
+  @@index([date])
+  @@index([documentId])
+  @@index([depenseRembourseeId])
+}
+
+model PrevisionRecette {
+  id               String            @id @default(cuid())
+  type             TypeRecettePrevue
+  // INSCRIPTION seulement.
+  formule          CodeFormule?
+  // AUTRE seulement.
+  categorieId      String?
+  categorie        CategorieRecette? @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  libelle          String
+  // Un second import du même fichier ne double pas les prévisions.
+  cle              String            @unique
+  montantPrevuFcfa Int
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([type])
+  @@index([categorieId])
+}
+
+// Une seule ligne, d'identifiant « exercice ».
+model ExerciceBudget {
+  id           String       @id @default("exercice")
+  dateDebut    String?
+  dateFin      String?
+  modifieParId String
+  modifiePar   CompteComite @relation(fields: [modifieParId], references: [id], onDelete: Restrict)
+  updatedAt    DateTime     @updatedAt
+}
+
+// Instantané immuable : trois déclencheurs SQL, créés par la migration, refusent toute
+// modification, suppression ou remplacement (INSERT OR REPLACE sur un `id` existant).
+// Prisma ne les connaît pas : une migration qui recopierait cette table devra les recréer.
+model ArreteComptes {
+  id        String       @id @default(cuid())
+  // Dernier jour pris en compte.
+  date      String
+  note      String?
+  // Compte rendu en JSON, détail du sponsoring COMPRIS : à filtrer à chaque lecture.
+  contenu   String
+  // SHA-256 de `contenu`, en hexadécimal.
+  empreinte String
+  creeParId String
+  creePar   CompteComite @relation(fields: [creeParId], references: [id], onDelete: Restrict)
+  createdAt DateTime     @default(now())
+
+  @@index([date, createdAt])
 }

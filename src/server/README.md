@@ -788,3 +788,5 @@ Limites lues dans le code (commentaires) ou constatées à la lecture.
 - La valeur par défaut de `DATABASE_URL` côté code : `src/server/db.ts` n'a pas été relu.
 - Gestion de projet du comité (actions, lectures, routes, rappels) : `projet/README.md`.
 - Bibliothèque de documents du comité : `documents/README.md`.
+- Sponsors (actions, lectures, logos, routes, relances) : `sponsors/README.md`.
+- Budget (recettes, prévisions, rapports, arrêtés) : `budget/README.md`.
