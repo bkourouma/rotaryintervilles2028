@@ -16,6 +16,7 @@ const CHAMPS_PROFIL = {
   role: true,
   actif: true,
   tresorerie: true,
+  sponsoring: true,
   appartenances: { select: { commission: true, role: true }, orderBy: { commission: "asc" } },
 } satisfies Prisma.CompteComiteSelect;
 
