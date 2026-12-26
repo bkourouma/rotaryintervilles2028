@@ -3,13 +3,14 @@
 // Soumissions du parcours « Nouveau message ». Chaque fonction exportée est un point d’entrée
 // PUBLIC : session et droits sont contrôlés par les actions du moteur qu’elle appelle.
 import { envoyerEssaiCampagne, lancerCampagne } from "@/server/communication/actions/envois";
+import { MESSAGES_CAMPAGNE } from "@/server/communication/campagnes/messages";
 
 import { annoncer, conclure } from "../../conclure";
 import { neutraliser } from "../../format";
 import { sessionRefusee } from "../../garde";
 import type { EtatFormulaire } from "../../etatFormulaire";
 import { CHEMINS } from "../commun/chemins";
-import { lireMoment, parLien, phraseChangement } from "./affichage";
+import { lireMoment, parLien } from "./affichage";
 import { ANCRE_ANNONCE, type EtatEssai, type EtatParcours } from "./etat";
 import { plusUnBrouillon, texteDe, traiterEtape, versLaFiche } from "./etapes";
 import { FAITS_NOUVEAU } from "./faits";
@@ -31,8 +32,8 @@ export async function soumettreEssai(_: EtatEssai, formulaire: FormData): Promis
 }
 
 /**
- * Second temps de la confirmation. Le lancement n’a lieu que si ce qui partirait maintenant est
- * exactement ce qui a été affiché : même texte, même cible, mêmes destinataires.
+ * Second temps de la confirmation. Le moteur ne lance que si l’empreinte de l’aperçu affiché est
+ * encore la sienne : même canal, même catégorie, même texte, mêmes destinataires.
  *
  * Un refus dû à des données changées ne revient pas au formulaire, qui serait périmé : la page
  * est relue (nombre, aperçu, empreinte, confirmation refermée) et annonce le refus, même quand
@@ -65,14 +66,9 @@ export async function soumettreLancement(
   if (bloquants.length > 0) return relire(bloquants);
   if (!controle) return relire(["Votre compte ne permet pas d’envoyer ce message."]);
 
-  if (controle.empreinte !== texteDe(formulaire, "empreinte")) {
-    const affiche = texteDe(formulaire, "nombre");
-    return relire([
-      phraseChangement(
-        /^\d{1,7}$/.test(affiche) ? Number(affiche) : null,
-        controle.audience.nombreDestinataires,
-      ),
-    ]);
+  // Hors empreinte du moteur : mode WhatsApp, modèle Meta et envoi identique signalé.
+  if (controle.contexte !== texteDe(formulaire, "contexte")) {
+    return relire([MESSAGES_CAMPAGNE.APERCU_PERIME]);
   }
 
   const quand = planifie ? lireMoment(jour, heure) : undefined;
@@ -81,7 +77,12 @@ export async function soumettreLancement(
     return refuser({ jour: ["Ce moment est déjà passé. Choisissez une date future."] });
   }
 
-  const resultat = await lancerCampagne({ campagneId, planifieeLe: quand });
+  const resultat = await lancerCampagne({
+    campagneId,
+    planifieeLe: quand,
+    // Vide, le moteur ne contrôlerait rien : un formulaire sans empreinte est refusé.
+    empreinte: texteDe(formulaire, "empreinte") || "absente",
+  });
   if (!resultat.ok) {
     // Double envoi du formulaire : le premier a déjà lancé la campagne.
     if (await plusUnBrouillon(campagneId)) return versLaFiche(campagneId);

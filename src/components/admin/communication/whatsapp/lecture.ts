@@ -7,6 +7,8 @@ import {
 import { produireLienWhatsApp } from "@/server/communication/actions/envois";
 import type { DetailCampagne, LigneDestinataire } from "@/server/communication/campagnes/lectures";
 import type { StatutDestinataire } from "@/server/communication/constantes";
+import type { Profil } from "@/server/communication/droits";
+import { profilConnecte } from "@/server/projet/profil";
 import type { Resultat } from "@/server/types";
 
 import { exigerResultat, sessionRefusee } from "../../garde";
@@ -64,6 +66,8 @@ export type Ecran =
       file: LigneDestinataire[];
       courante: Courante;
       suivante: string | null;
+      /** Peut signaler un numéro injoignable : la règle du moteur, qui la revérifie. */
+      signalable?: boolean;
     };
 
 async function lireDetail(campagneId: string): Promise<DetailCampagne> {
@@ -109,6 +113,7 @@ export async function lireEcran(campagneId: string, personne?: string): Promise<
       file,
       courante: { etat: "prete", ligne, lien: produit.lien, preparation: Date.now() },
       suivante: suivanteDans(file, ligne.id),
+      signalable: await peutSignaler(campagne),
     };
   }
   if (sessionRefusee(produit)) return exigerResultat(produit);
@@ -130,6 +135,15 @@ export async function lireEcran(campagneId: string, personne?: string): Promise<
     courante: { etat: "bloquee", ligne: apres, message },
     suivante: suivanteDans(file, ligne.id),
   };
+}
+
+/** Administrateur, habilité ou auteur ; le droit de gérer l’envoi est déjà vérifié. */
+async function peutSignaler({ auteur }: DetailCampagne): Promise<boolean> {
+  const profil: Profil | null = await profilConnecte();
+  return (
+    profil !== null &&
+    (profil.role === "ADMINISTRATEUR" || profil.communication === true || profil.id === auteur.id)
+  );
 }
 
 const RIEN_A_ENVOYER: EtatFerme = {

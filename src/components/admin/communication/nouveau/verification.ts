@@ -1,8 +1,6 @@
-// Vérification d’un brouillon : ce qui partirait MAINTENANT, et l’empreinte de ce qui est
-// affiché. La page l’affiche ; le lancement la recalcule et refuse au moindre écart. Côté
-// serveur seulement ; session et droits sont contrôlés par les lectures du moteur.
-import { createHash } from "node:crypto";
-
+// Vérification d’un brouillon : ce qui partirait MAINTENANT, avec l’empreinte du moteur, à lui
+// rendre au lancement. Côté serveur seulement ; session et droits sont contrôlés par les
+// lectures du moteur.
 import { apercuAudience, apercuMessage } from "@/server/communication/actions/audiences";
 import { lireCampagne, listerCampagnes } from "@/server/communication/actions/campagnes";
 import type { ApercuAudience, ApercuMessage } from "@/server/communication/audiences/apercus";
@@ -85,7 +83,10 @@ export interface Controle {
   /** `null` : personne à qui montrer le message. */
   apercu: ApercuMessage | null;
   jumeau: Jumeau | null;
+  /** Rendue par le moteur ; il refuse de lancer si elle n’est plus la sienne. */
   empreinte: string;
+  /** Ce que l’empreinte du moteur ne couvre pas, contrôlé au lancement. */
+  contexte: string;
 }
 
 export interface Verification {
@@ -102,28 +103,9 @@ const contenu = ({ categorie, cible, objet, corps }: DetailCampagne) => [
   corps,
 ];
 
-/**
- * Tout ce que l’auteur a sous les yeux en confirmant : cible, texte, nombres, premiers
- * destinataires et envoi identique signalé.
- */
-function empreinteDe(
-  campagne: DetailCampagne,
-  audience: ApercuAudience,
-  jumeau: Jumeau | null,
-): string {
-  const { id, canal, modeWhatsApp, modeleMetaNom, modeleMetaLangue } = campagne;
-  return createHash("sha256")
-    .update(
-      JSON.stringify([
-        id,
-        [canal, modeWhatsApp, modeleMetaNom, modeleMetaLangue],
-        contenu(campagne),
-        [audience.nombreDestinataires, audience.nombreEcartes, audience.ecartesParMotif],
-        audience.echantillon.map(({ cle }) => cle),
-        jumeau?.id ?? null,
-      ]),
-    )
-    .digest("base64url");
+function contexteDe(campagne: DetailCampagne, jumeau: Jumeau | null): string {
+  const { modeWhatsApp, modeleMetaNom, modeleMetaLangue } = campagne;
+  return JSON.stringify([modeWhatsApp, modeleMetaNom, modeleMetaLangue, jumeau?.id ?? null]);
 }
 
 const JOUR_MS = 24 * 3_600_000;
@@ -182,7 +164,8 @@ export async function verifier(campagneId: string): Promise<Resultat<Verificatio
       audience,
       apercu: apercu?.ok ? apercu : null,
       jumeau,
-      empreinte: empreinteDe(campagne, audience, jumeau),
+      empreinte: audience.empreinte ?? "",
+      contexte: contexteDe(campagne, jumeau),
     },
   };
 }

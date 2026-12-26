@@ -70,7 +70,7 @@ export function VerificationMessage({ campagne, bloquants, controle }: Verificat
   const champs = {
     campagneId: id,
     empreinte: controle?.empreinte ?? "",
-    nombre: String(nombre),
+    contexte: controle?.contexte ?? "",
   };
   const destinataires = accorder(nombre, "destinataire");
 
@@ -166,7 +166,7 @@ export function VerificationMessage({ campagne, bloquants, controle }: Verificat
             <div className={styles.commandes}>
               <ConfirmationAction
                 // Un brouillon modifié repart d’une confirmation fermée et sans erreur.
-                key={`maintenant-${controle.empreinte}`}
+                key={`maintenant-${controle.empreinte}-${controle.contexte}`}
                 ancre="envoyer"
                 groupe="envoi"
                 libelle={lien ? "Préparer les liens" : "Envoyer maintenant"}
@@ -186,7 +186,7 @@ export function VerificationMessage({ campagne, bloquants, controle }: Verificat
                 </Phrases>
               </ConfirmationAction>
               <ConfirmationAction
-                key={`planifie-${controle.empreinte}`}
+                key={`planifie-${controle.empreinte}-${controle.contexte}`}
                 ancre="planifier"
                 groupe="envoi"
                 libelle="Planifier"

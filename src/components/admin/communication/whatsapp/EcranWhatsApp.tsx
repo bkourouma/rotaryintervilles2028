@@ -4,6 +4,10 @@ import { Bandeau } from "@/components/ui/Bandeau";
 import { Capsule } from "@/components/ui/Capsule";
 import { espacer } from "@/components/ui/Texte.typo";
 import { Titre } from "@/components/ui/Titre";
+import {
+  LIBELLE_NUMERO_INJOIGNABLE,
+  NUMERO_INJOIGNABLE,
+} from "@/server/communication/constantes";
 
 import { BandeauResultat } from "../../BandeauResultat";
 import { EnTetePage } from "../../EnTetePage";
@@ -18,7 +22,7 @@ import { DejaOuvert } from "./DejaOuvert";
 import { EnvoiPersonne } from "./EnvoiPersonne";
 import { adresseEcran, ANCRE_FILE, decouperFile, progressionDe } from "./file";
 import { type Ecran, lireNomMarque } from "./lecture";
-import { soumettreEnvoye } from "./soumissions";
+import { soumettreEnvoye, soumettreInjoignable } from "./soumissions";
 import styles from "./Whatsapp.module.css";
 
 const TITRE = "Envoyer par WhatsApp";
@@ -77,6 +81,7 @@ export function EnvoiEnCours({
   file,
   courante,
   suivante,
+  signalable,
   page,
   marque,
 }: Extract<Ecran, { vue: "file" }> & { page?: number; marque?: string }) {
@@ -115,6 +120,7 @@ export function EnvoiEnCours({
               suivante={suivante}
               retour={adresseEcran(campagne.id, { personne: ligne.id })}
               marquer={soumettreEnvoye}
+              signaler={signalable ? soumettreInjoignable : undefined}
             />
           ) : (
             <Bandeau
@@ -124,7 +130,9 @@ export function EnvoiEnCours({
                   ? "Lien non préparé"
                   : ligne.statut === "MARQUE_ENVOYE"
                     ? "Déjà marqué comme envoyé"
-                    : "Message à ne pas envoyer"
+                    : ligne.statut === "ECHEC" && ligne.erreur === NUMERO_INJOIGNABLE
+                      ? LIBELLE_NUMERO_INJOIGNABLE
+                      : "Message à ne pas envoyer"
               }
             >
               {apostrophes(courante.message)}
@@ -144,8 +152,8 @@ export function EnvoiEnCours({
           {lienSuivante && courante.etat === "prete" ? (
             <div className={styles.suite}>
               <p>
-                Numéro absent de WhatsApp, ou pas maintenant&nbsp;? Cette personne restera dans la
-                liste.
+                {signalable ? "Pas maintenant" : "Numéro absent de WhatsApp, ou pas maintenant"}
+                &nbsp;? Cette personne restera dans la liste.
               </p>
               <Link href={lienSuivante} prefetch={false} className={styles.lien}>
                 Passer à la personne suivante

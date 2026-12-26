@@ -31,6 +31,8 @@ interface PropsEnvoiPersonne {
   /** Cette page, sur cette personne. */
   retour: string;
   marquer: ActionFormulaire;
+  /** Absente pour un compte que le moteur refuserait. */
+  signaler?: ActionFormulaire;
 }
 
 /**
@@ -50,6 +52,7 @@ export function EnvoiPersonne({
   suivante,
   retour,
   marquer,
+  signaler,
 }: PropsEnvoiPersonne) {
   const router = useRouter();
   const ouvert =
@@ -118,6 +121,7 @@ export function EnvoiPersonne({
           <ConfirmationAction
             {...formulaire}
             ancre="marquer"
+            groupe="suite-personne"
             libelle="Marquer comme envoyé"
             precision={`le message pour ${nom}`}
             couleurLibelle="lilas"
@@ -130,6 +134,23 @@ export function EnvoiPersonne({
           </ConfirmationAction>
         )}
       </div>
+      {signaler ? (
+        <ConfirmationAction
+          {...formulaire}
+          action={signaler}
+          ancre="injoignable"
+          groupe="suite-personne"
+          libelle="Numéro injoignable sur WhatsApp"
+          precision={`pour ${nom}`}
+          couleurLibelle="lilas"
+          envoyer="Oui, il est injoignable"
+        >
+          <p>
+            Confirmez seulement si WhatsApp ne trouve pas le numéro de <b>{nom}</b>. Cette personne
+            sortira de la file, sans message. Ce signalement ne s’annule pas.
+          </p>
+        </ConfirmationAction>
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { apostrophes } from "@/components/admin/format";
 import { Marque, type SigneMarque, type TonMarque } from "@/components/admin/Statut";
 import {
   LIBELLES_STATUT_CAMPAGNE,
+  LIBELLE_NUMERO_INJOIGNABLE,
   LIBELLES_STATUT_DESTINATAIRE,
+  NUMERO_INJOIGNABLE,
   type StatutCampagne,
   type StatutDestinataire,
 } from "@/server/communication/constantes";
@@ -33,6 +35,17 @@ export function StatutDeCampagne({ statut }: { statut: StatutCampagne }) {
 }
 
 /** Statut d’une ligne d’envoi. */
-export function StatutDeLigne({ statut }: { statut: StatutDestinataire }) {
-  return <Marque {...DESTINATAIRE[statut]}>{LIBELLES_STATUT_DESTINATAIRE[statut]}</Marque>;
+export function StatutDeLigne({
+  statut,
+  erreur,
+}: {
+  statut: StatutDestinataire;
+  erreur?: string | null;
+}) {
+  const injoignable = statut === "ECHEC" && erreur === NUMERO_INJOIGNABLE;
+  return (
+    <Marque {...DESTINATAIRE[statut]}>
+      {injoignable ? LIBELLE_NUMERO_INJOIGNABLE : LIBELLES_STATUT_DESTINATAIRE[statut]}
+    </Marque>
+  );
 }
