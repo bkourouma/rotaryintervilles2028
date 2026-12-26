@@ -66,6 +66,10 @@ export const ENTREES: readonly EntreeMenu[] = [
     groupe: "finances",
     compteur: "aApprouver",
   },
+  { href: "/admin/finances/recettes", libelle: "Recettes", groupe: "finances" },
+  { href: "/admin/finances/tresorerie", libelle: "Trésorerie", groupe: "finances" },
+  { href: "/admin/finances/rapports", libelle: "Rapports", groupe: "finances" },
+  { href: "/admin/sponsors", libelle: "Sponsors", groupe: "finances" },
   { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
   { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
 ];
