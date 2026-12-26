@@ -80,7 +80,7 @@ export const collectes: Collecte[] = [
       "Jour d’arrivée et mode de transport",
       "Hébergement prévu, navette et sorties",
     ],
-    facultatif: ["Fonction au club", "Restrictions alimentaires"],
+    facultatif: ["Fonction au club", "Restrictions alimentaires", "Accord pour les messages d’information"],
   },
   {
     id: "club",
@@ -91,7 +91,7 @@ export const collectes: Collecte[] = [
       "Nom, prénoms et fonction du contact",
       "E-mail et téléphone du contact",
     ],
-    facultatif: ["Nombre de délégués"],
+    facultatif: ["Nombre de délégués", "Accord pour les messages d’information"],
   },
 ];
 
@@ -101,6 +101,29 @@ export const rubriquesConfidentialite: Rubrique[] = [
     titre: "Qui les reçoit",
     paragraphes: [
       "Le destinataire est le comité d’organisation. Ses membres y accèdent avec un compte personnel.",
+    ],
+  },
+  {
+    id: "messages",
+    titre: "Messages et désabonnement",
+    paragraphes: [
+      "Les informations pratiques liées à votre inscription vous sont envoyées dans tous les cas, par e-mail ou par WhatsApp.",
+      "Les actualités de l’événement ne sont envoyées qu’avec votre accord, facultatif, donné à l’inscription.",
+      "Vous pouvez vous désabonner à tout moment par le lien joint à ces messages. Le site enregistre alors ce qu’il ne doit plus utiliser pour les actualités : votre adresse e-mail si le lien vous est arrivé par e-mail ; votre numéro et, si vous en avez donné une, votre adresse e-mail s’il vous est arrivé par WhatsApp.",
+    ],
+  },
+  {
+    id: "brouillon",
+    titre: "Brouillon d’inscription",
+    paragraphes: [
+      "Pendant la saisie, votre brouillon d’inscription est gardé dans la session de votre navigateur, sur votre appareil.",
+    ],
+  },
+  {
+    id: "comite",
+    titre: "Profils du comité",
+    paragraphes: [
+      "Les membres du comité publient eux-mêmes leur photo et leur biographie, avec leur nom, leur fonction et leur club. Leur téléphone et leur e-mail ne sont jamais publiés.",
     ],
   },
   {

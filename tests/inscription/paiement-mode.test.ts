@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BlocPaiement } from "@/components/inscription/paiement/BlocPaiement";
+import { BlocPaiement, OPTIONS_MOYEN } from "@/components/inscription/paiement/BlocPaiement";
 import {
   affichagePaiement,
   annonceEnregistrement,
@@ -20,7 +20,7 @@ import { texteSituation, type Situation } from "@/components/inscription/suivi/l
 import { MOYENS_PAIEMENT } from "@/content/formules";
 import type { CoordonneeReglement } from "@/content/reglement";
 import { choisirPrestataire } from "@/server/paiement/configuration";
-import { PRESTATAIRES } from "@/server/validation/constantes";
+import { MOYENS_PAIEMENT as MOYENS, PRESTATAIRES } from "@/server/validation/constantes";
 
 // Liste injectée : les valeurs fictives n’entrent jamais dans src/content/reglement.ts.
 const injectees = vi.hoisted(() => [] as CoordonneeReglement[]);
@@ -209,5 +209,13 @@ describe("textes cohérents d’un écran à l’autre", () => {
         expect(suite).not.toMatch(/par le suivi|e-mail|courriel/i);
       }
     }
+  });
+});
+
+describe("déclaration d’un paiement", () => {
+  it("ne propose pas la carte bancaire parmi les moyens", () => {
+    const valeurs = OPTIONS_MOYEN.map((option) => option.valeur);
+    expect(valeurs).not.toContain("CARTE");
+    expect(valeurs).toEqual(MOYENS.filter((moyen) => moyen !== "CARTE"));
   });
 });

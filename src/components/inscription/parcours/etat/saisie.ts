@@ -19,7 +19,10 @@ export type Etape = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const CHAMPS_IDENTITE = ["nom", "prenoms", "email", "telephone"] as const;
 export type ChampIdentite = (typeof CHAMPS_IDENTITE)[number];
-export type Identite = Record<ChampIdentite, string>;
+export type Identite = Record<ChampIdentite, string> & {
+  /** Accord facultatif aux messages d’information : propre à la personne, « non » par défaut. */
+  accordInformation: boolean;
+};
 
 /** Champs du séjour recopiés à tout le groupe (ni taille, ni restrictions). */
 export const CHAMPS_SEJOUR_PARTAGES = [
@@ -60,7 +63,7 @@ export interface Saisie {
 }
 
 export function identiteVide(): Identite {
-  return { nom: "", prenoms: "", email: "", telephone: "" };
+  return { nom: "", prenoms: "", email: "", telephone: "", accordInformation: false };
 }
 
 export function participantVierge(numero: number, club = ""): ParticipantSaisie {

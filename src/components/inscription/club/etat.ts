@@ -27,7 +27,11 @@ const TEXTES = [
 ] as const;
 
 export type ChampTexte = (typeof TEXTES)[number];
-export type SaisieClub = Record<ChampTexte, string> & { consentement: boolean };
+export type SaisieClub = Record<ChampTexte, string> & {
+  consentement: boolean;
+  /** Accord facultatif du contact aux messages d’information. */
+  accordInformation: boolean;
+};
 
 /** Clés d’erreur qui ont un champ à l’écran ; les autres vont dans `_global`. */
 export const CHAMPS_CLUB = [
@@ -46,6 +50,7 @@ export function saisieVierge(): SaisieClub {
   return {
     ...(Object.fromEntries(TEXTES.map((champ) => [champ, ""])) as Record<ChampTexte, string>),
     consentement: false,
+    accordInformation: false,
   };
 }
 
@@ -71,6 +76,7 @@ export function restaurerSaisie(stockage: Stockage | null = stockageSession()): 
       if (typeof valeur === "string") saisie[champ] = valeur;
     }
     saisie.consentement = valeurs.consentement === true;
+    saisie.accordInformation = valeurs.accordInformation === true;
   } catch {
     // Contenu illisible : on repart d’un formulaire vide.
   }
@@ -99,10 +105,11 @@ export function effacerSaisie(stockage: Stockage | null = stockageSession()): vo
 /** L’objet attendu par `creerInscriptionClub`. Aucun montant. */
 export function versEntree(saisie: SaisieClub) {
   const { nomClub, ville, nom, prenoms, fonction, email, telephone, nombreDelegues } = saisie;
+  const { accordInformation } = saisie;
   return {
     nomClub,
     ville,
-    contact: { nom, prenoms, fonction, email, telephone },
+    contact: { nom, prenoms, fonction, email, telephone, accordInformation },
     nombreDelegues,
   };
 }

@@ -4,7 +4,12 @@
   padding: var(--espace-4) var(--marge) calc(var(--rive) + var(--espace-4));
 }
 
-.bureau {
+.sansRive {
+  padding-bottom: var(--espace-6);
+}
+
+.bureau,
+.sansCommission {
   display: grid;
   gap: var(--espace-6);
 }
@@ -43,6 +48,9 @@
   display: grid;
   gap: var(--espace-4);
   padding-inline: 0;
+}
+.suite {
+  padding-bottom: calc(var(--rive) + var(--espace-6));
 }
 .titrePoles {
   padding-inline: var(--marge);
@@ -116,6 +124,9 @@
 @media (min-width: 48rem) {
   .bureau {
     grid-template-columns: 4fr 7fr;
+  }
+  .sansCommission {
+    row-gap: var(--espace-7);
   }
   .pole {
     grid-template-columns: 1fr 1fr;

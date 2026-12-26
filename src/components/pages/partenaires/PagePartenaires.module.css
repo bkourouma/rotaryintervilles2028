@@ -4,6 +4,10 @@
   gap: var(--espace-5);
   padding: var(--espace-5) var(--marge) calc(var(--rive) + var(--espace-4));
 }
+/* Suivie des partenaires, qui réservent alors la rive à sa place. */
+.ouverture.suivie {
+  padding-bottom: var(--espace-7);
+}
 .commandes {
   display: flex;
   flex-wrap: wrap;

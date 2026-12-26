@@ -1,0 +1,122 @@
+.logos {
+  --colonnes: var(--telephone);
+  --ecart: var(--espace-4);
+  --forme: 1.3333;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-5) var(--ecart);
+}
+.aDroite {
+  justify-content: flex-end;
+}
+.logos li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  flex: 0 0 calc((100% - (var(--colonnes) - 1) * var(--ecart)) / var(--colonnes));
+  gap: var(--espace-2);
+  min-width: 0;
+  text-align: center;
+  /* La coupure avec trait d’union d’abord ; n’importe où seulement si rien d’autre ne tient. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* La plaque : blanche comme le fond de la plupart des logos, sans cadre ni ombre. */
+.plaque {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--forme);
+  background: var(--blanc);
+}
+.galet0 .plaque {
+  border-radius: 2rem 2.25rem 1.75rem 2.25rem / 2.25rem 1.75rem 2.25rem 1.75rem;
+}
+.galet1 .plaque {
+  border-radius: 2.25rem 1.75rem 2.25rem 2rem / 1.75rem 2.25rem 1.75rem 2.25rem;
+}
+.galet2 .plaque {
+  border-radius: 1.75rem 2rem 2.25rem 1.75rem / 2rem 2.25rem 1.75rem 2.25rem;
+}
+/* La marge tient l’image à l’écart des arrondis : rien n’en est coupé. */
+.logo {
+  position: absolute;
+  top: 11%;
+  left: 6%;
+  width: 88%;
+  height: 78%;
+  object-fit: contain;
+}
+.rare {
+  --forme: 1.5;
+}
+
+.nom,
+.lien {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cible);
+  line-height: var(--interligne-serre);
+}
+.lien {
+  text-decoration: underline;
+  text-decoration-thickness: var(--trait);
+  text-underline-offset: 0.18em;
+}
+/* Le lien s’étend à la vignette : le logo se touche aussi. */
+.lien::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.logos li:has(a:focus-visible) {
+  outline: var(--trait) solid var(--encre);
+  outline-offset: var(--espace-1);
+  border-radius: 2rem;
+}
+/* Un seul contour : celui de la vignette. Sans `:has`, le lien garde le sien. */
+@supports selector(:has(*)) {
+  .logos .lien:focus-visible {
+    outline: none;
+  }
+}
+
+/*
+ * L’accueil : les vignettes de tous les formats se suivent dans la grille du parent. Les listes
+ * s’effacent de la mise en page (pas de la structure), et chaque vignette tient sur trois rangs
+ * alignés entre voisines : intitulé du format, plaque, nom.
+ */
+.logos.compacte {
+  display: contents;
+}
+.compacte li {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: var(--espace-2);
+  margin-bottom: var(--espace-4);
+  font-size: 1rem;
+}
+.compacte .plaque {
+  grid-row: 2;
+}
+.compacte .nom,
+.compacte .lien {
+  grid-row: 3;
+  align-self: start;
+}
+
+@media (min-width: 48rem) {
+  .logos {
+    --colonnes: var(--tablette);
+    --ecart: var(--espace-5);
+  }
+}
+
+@media (min-width: 64rem) {
+  .logos {
+    --colonnes: var(--ordinateur);
+  }
+}

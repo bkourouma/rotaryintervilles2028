@@ -1,3 +1,4 @@
+import { AccordInformation } from "@/components/inscription/commun/AccordInformation";
 import { messageChoix, messageErreur } from "@/components/inscription/commun/champs";
 import { Champ } from "@/components/ui/Champ";
 import { ChoixCapsules } from "@/components/ui/ChoixCapsules";
@@ -20,9 +21,17 @@ interface PropsIdentite {
   /** La personne qui tient le téléphone : ses propres coordonnées sont proposées. */
   soi: boolean;
   surChange: (champ: ChampIdentite, valeur: string) => void;
+  surAccord: (valeur: boolean) => void;
 }
 
-export function ChampsIdentite({ prefixe, identite, erreurs, soi, surChange }: PropsIdentite) {
+export function ChampsIdentite({
+  prefixe,
+  identite,
+  erreurs,
+  soi,
+  surChange,
+  surAccord,
+}: PropsIdentite) {
   const relier = (champ: ChampIdentite, remplissage: string) => ({
     name: `${prefixe}.${champ}`,
     value: identite[champ],
@@ -68,6 +77,12 @@ export function ChampsIdentite({ prefixe, identite, erreurs, soi, surChange }: P
         inputMode="tel"
         aide="Côte d’Ivoire (+225) : les 10 chiffres suffisent. Autre pays : commencez par + et l’indicatif."
         maxLength={30}
+      />
+      <AccordInformation
+        name={`${prefixe}.accordInformation`}
+        pour={soi ? "soi" : "tiers"}
+        coche={identite.accordInformation}
+        surChange={surAccord}
       />
     </>
   );

@@ -1,3 +1,8 @@
+import {
+  reglementPossible,
+  type ModePaiement,
+  type Reglement,
+} from "@/components/inscription/paiement/mode";
 import { Capsule, type CouleurCapsule } from "@/components/ui/Capsule";
 import { Lobe } from "@/components/ui/Lobe";
 import { Texte } from "@/components/ui/Texte";
@@ -10,6 +15,7 @@ import {
   inclusionsCommunes,
   type CodeFormule,
 } from "@/content/formules";
+import { coordonneesReglement, type CoordonneeReglement } from "@/content/reglement";
 import { formatFCFA } from "@/lib/format";
 
 import styles from "./Formules.module.css";
@@ -21,7 +27,22 @@ const COULEURS: Record<CodeFormule, CouleurCapsule> = {
   ROTARACT: "jaune",
 };
 
-export function Formules() {
+/** Le paiement en ligne n’est annoncé que s’il est ouvert. */
+const PAIEMENT: Record<Reglement, string> = {
+  "en-ligne": `${MOYENS_PAIEMENT}.`,
+  coordonnees:
+    "Après l’inscription, vous réglez aux coordonnées indiquées, puis vous déclarez votre versement. Le comité le vérifie.",
+  "a-venir":
+    "Le comité vous communiquera les coordonnées de règlement. Après votre versement, vous pourrez le déclarer.",
+};
+
+export function Formules({
+  mode,
+  coordonnees = coordonneesReglement,
+}: {
+  mode: ModePaiement;
+  coordonnees?: readonly CoordonneeReglement[];
+}) {
   return (
     <Lobe
       couleur="eau"
@@ -61,7 +82,7 @@ export function Formules() {
           </div>
           <div className={styles.bloc}>
             <Titre niveau={3}>Paiement</Titre>
-            <Texte>{`${MOYENS_PAIEMENT}.`}</Texte>
+            <Texte>{PAIEMENT[reglementPossible(mode, coordonnees)]}</Texte>
           </div>
         </div>
       </div>

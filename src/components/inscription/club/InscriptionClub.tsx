@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 
+import { AccordInformation } from "@/components/inscription/commun/AccordInformation";
 import { BarreActions } from "@/components/inscription/commun/BarreActions";
 import { focaliserPremiereErreur, messageErreur } from "@/components/inscription/commun/champs";
 import { ErreurGenerale } from "@/components/inscription/commun/ErreurGenerale";
@@ -291,6 +292,12 @@ function Formulaire({ onCree }: { onCree: (dossier: DossierMemorise) => void }) 
               enterKeyHint="done"
             />
           </div>
+          <AccordInformation
+            name="accordInformation"
+            pour="club"
+            coche={saisie.accordInformation}
+            surChange={(accordInformation) => modifier({ accordInformation })}
+          />
         </section>
 
         <ChoixCapsules

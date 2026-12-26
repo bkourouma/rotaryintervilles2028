@@ -60,7 +60,8 @@ type Vue =
   | { nom: "declaration" }
   | { nom: "fini"; statut: "PAYE" | "PAIEMENT_A_VERIFIER" };
 
-const OPTIONS_MOYEN = MOYENS_PAIEMENT.map((valeur) => ({
+/** La carte se paie en ligne : on ne la propose pas pour un versement à déclarer. */
+export const OPTIONS_MOYEN = MOYENS_PAIEMENT.filter((valeur) => valeur !== "CARTE").map((valeur) => ({
   valeur,
   libelle: LIBELLES_MOYEN_PAIEMENT[valeur],
 }));

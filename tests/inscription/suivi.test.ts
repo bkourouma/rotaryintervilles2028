@@ -90,8 +90,26 @@ describe("situation", () => {
   });
 
   it("donne le motif du dernier échec seulement", () => {
-    expect(motifEchec([paiement("ECHOUE", "Motif d’exemple.")])).toBe("Motif d’exemple.");
-    expect(motifEchec([paiement("INITIE"), paiement("ECHOUE", "Ancien.")])).toBeNull();
+    expect(motifEchec("echec", [paiement("ECHOUE", "Motif d’exemple.")])).toBe("Motif d’exemple.");
+    expect(motifEchec("echec", [paiement("INITIE"), paiement("ECHOUE", "Ancien.")])).toBeNull();
+  });
+
+  it("ne montre le motif que pour un échec ou un refus", () => {
+    const echoue = [paiement("ECHOUE", "Motif d’exemple.")];
+    for (const etat of ["echec", "refuse"] as const) {
+      expect(motifEchec(etat, echoue)).toBe("Motif d’exemple.");
+    }
+    for (const etat of ["paye", "verification", "annule", "attente", "ouvert"] as const) {
+      expect(motifEchec(etat, echoue)).toBeNull();
+    }
+  });
+
+  it("titre « Inscription enregistrée » seulement sans rien à régler ni paiement ouvert", () => {
+    expect(texteSituation("attente", "a-venir").titre).toBe("Inscription enregistrée");
+    for (const reglement of ["en-ligne", "coordonnees"] as const) {
+      expect(texteSituation("attente", reglement).titre).toBe("Paiement en attente");
+    }
+    expect(texteSituation("ouvert", "a-venir").titre).toBe("Paiement en attente");
   });
 
   it("distingue un versement déclaré que le comité n’a pas validé", () => {

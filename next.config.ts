@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: import.meta.dirname,
   },
+  // Le jeton de désabonnement est dans l'adresse. La balise <meta> de la page arrive après les
+  // premières ressources demandées : cet en-tête les couvre. Pas « no-referrer », qui enverrait
+  // `Origin: null` avec le formulaire sans JavaScript.
+  headers: async () => [
+    {
+      source: "/desabonnement",
+      headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
+    },
+  ],
 };
 
 export default nextConfig;

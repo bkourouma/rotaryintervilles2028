@@ -22,6 +22,7 @@ import {
 export type Action =
   | { type: "choisirType"; valeur: TypeDossier }
   | { type: "modifierPayeur"; champ: ChampIdentite; valeur: string }
+  | { type: "definirAccordPayeur"; valeur: boolean }
   | { type: "modifierParticipant"; cle: string; champs: Partial<Omit<ParticipantSaisie, "cle">> }
   | { type: "ajouterParticipant" }
   | { type: "retirerParticipant"; cle: string }
@@ -32,11 +33,12 @@ export type Action =
   | { type: "reinitialiser" };
 
 function aUneIdentite(identite: Identite): boolean {
-  return CHAMPS_IDENTITE.some((champ) => identite[champ].trim() !== "");
+  // Un accord coché compte : il suit sa personne au lieu de passer à une autre.
+  return identite.accordInformation || CHAMPS_IDENTITE.some((champ) => identite[champ].trim() !== "");
 }
 
-function identiteDe({ nom, prenoms, email, telephone }: Identite): Identite {
-  return { nom, prenoms, email, telephone };
+function identiteDe({ nom, prenoms, email, telephone, accordInformation }: Identite): Identite {
+  return { nom, prenoms, email, telephone, accordInformation };
 }
 
 // La personne seule et le payeur participant sont la même : l'identité suit.
@@ -81,6 +83,7 @@ function modifierParticipant(
   const retenus = { ...champs };
   if (participantEstPayeur(saisie, cle)) {
     for (const champ of CHAMPS_IDENTITE) delete retenus[champ];
+    delete retenus.accordInformation;
   }
   return {
     ...saisie,
@@ -123,6 +126,8 @@ export function reducteur(saisie: Saisie, action: Action): Saisie {
       return choisirType(saisie, action.valeur);
     case "modifierPayeur":
       return { ...saisie, payeur: { ...saisie.payeur, [action.champ]: action.valeur } };
+    case "definirAccordPayeur":
+      return { ...saisie, payeur: { ...saisie.payeur, accordInformation: action.valeur } };
     case "modifierParticipant":
       return modifierParticipant(saisie, action.cle, action.champs);
     case "ajouterParticipant":
