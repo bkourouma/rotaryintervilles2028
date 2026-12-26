@@ -10,6 +10,7 @@ import {
   effacerRechercheBibliotheque,
   rechercherBibliotheque,
 } from "@/components/admin/documents/bibliotheque/actions";
+import { rechercherAnnuaire } from "@/components/admin/profils/annuaire/actions";
 import { memoriserFiltres } from "@/components/admin/projet/activites/memoriser";
 import {
   rechercherClubs,
@@ -95,6 +96,9 @@ describe("déconnexion", () => {
     await chercher(rechercherBibliotheque);
     await chercher(rechercherEntreprises);
     await memoriserFiltres("compte-a", { statut: "EN_COURS" });
+    const annuaire = new FormData();
+    annuaire.set("nom", "Nom Fictif");
+    await expect(rechercherAnnuaire(annuaire)).rejects.toThrow(/^REDIRECTION /);
     expect(bocal.size).toBe(COOKIES_A_OUBLIER.length);
 
     await expect(seDeconnecter()).rejects.toThrow(/^REDIRECTION /);

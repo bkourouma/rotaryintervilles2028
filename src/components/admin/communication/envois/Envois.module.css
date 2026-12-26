@@ -1,0 +1,223 @@
+/* Accueil des envois et fiche d’un envoi. Mobile d’abord, version « outil ». */
+
+/* --- Accueil --- */
+
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--espace-3);
+}
+.accueil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  max-width: 56rem;
+}
+.canaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--espace-3);
+  margin: 0;
+}
+.canaux > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.canaux dd {
+  margin: 0;
+  line-height: 1.25;
+}
+.filtres > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  font-size: var(--texte-l);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.filtres form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: var(--espace-4);
+  padding-top: var(--espace-3);
+}
+.filtres form > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+.liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Toute la carte mène à la fiche : le lien du titre s’étend sur elle. */
+.carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  overflow-wrap: anywhere;
+}
+.carte h2 {
+  min-width: 0;
+  font-size: var(--texte-l);
+  line-height: 1.15;
+}
+.carte h2 a {
+  color: inherit;
+}
+.carte h2 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-ligne);
+  content: "";
+}
+.carte h2 a:focus-visible {
+  outline: none;
+}
+.carte:has(a:focus-visible) {
+  outline: var(--trait) solid var(--encre);
+  outline-offset: 0.125rem;
+}
+.mentions {
+  line-height: 1.25;
+}
+.compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compteurs strong {
+  font-size: var(--texte-l);
+}
+
+/* --- Fiche --- */
+
+.fiche {
+  max-width: 56rem;
+  overflow-wrap: anywhere;
+}
+/* Seul aplat fort de la fiche : où en est l’envoi. */
+.etat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  border-radius: var(--rayon-ligne);
+  background: var(--lilas);
+  line-height: 1.25;
+}
+.etat > * {
+  max-width: 100%;
+}
+.etat > .jauge {
+  justify-self: stretch;
+}
+.jauge span[aria-hidden] {
+  background: var(--eau);
+}
+.message {
+  padding: var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  white-space: pre-wrap;
+  max-width: 70ch;
+  line-height: 1.3;
+}
+.filtresLignes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filtresLignes a,
+.motifs a,
+.export {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  color: inherit;
+}
+.filtresLignes a {
+  padding: 0 var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-capsule);
+  text-decoration: none;
+}
+.filtresLignes a[aria-current] {
+  background: var(--jaune);
+}
+.motifs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.motifs li {
+  min-height: var(--cible);
+  display: flex;
+  align-items: center;
+}
+.lignes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-1);
+  padding: var(--espace-3) var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  line-height: 1.25;
+}
+.ligne h3 {
+  font-size: var(--texte-l);
+  line-height: 1.15;
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+}
+.case input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--encre);
+}
+.confirmation {
+  display: grid;
+  gap: var(--espace-3);
+}
+.export {
+  text-decoration: underline;
+}

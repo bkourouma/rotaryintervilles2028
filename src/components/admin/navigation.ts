@@ -70,7 +70,11 @@ export const ENTREES: readonly EntreeMenu[] = [
   { href: "/admin/finances/tresorerie", libelle: "Trésorerie", groupe: "finances" },
   { href: "/admin/finances/rapports", libelle: "Rapports", groupe: "finances" },
   { href: "/admin/sponsors", libelle: "Sponsors", groupe: "finances" },
-  { href: "/admin/messages", libelle: "Messages", groupe: "communication" },
+  { href: "/admin/messages", libelle: "Messages reçus", groupe: "communication" },
+  { href: "/admin/communication", libelle: "Envois", groupe: "communication" },
+  { href: "/admin/communication/modeles", libelle: "Modèles", groupe: "communication" },
+  { href: "/admin/mon-profil", libelle: "Mon profil", groupe: "comite" },
+  { href: "/admin/annuaire", libelle: "Annuaire", groupe: "comite" },
   { href: "/admin/comptes", libelle: "Comptes", groupe: "comite", role: "ADMINISTRATEUR" },
 ];
 

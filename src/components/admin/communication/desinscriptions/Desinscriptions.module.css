@@ -1,0 +1,41 @@
+/* Désinscriptions. Mobile d’abord, version « outil ». */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  max-width: 44rem;
+  overflow-wrap: anywhere;
+}
+.page p {
+  max-width: 65ch;
+  line-height: 1.35;
+}
+.liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  border: 0.125rem solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  line-height: 1.25;
+}
+.ligne h3 {
+  font-size: var(--texte-l);
+  line-height: 1.15;
+}
+/* Rangée propre à une confirmation : son panneau reste sous sa commande. */
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}

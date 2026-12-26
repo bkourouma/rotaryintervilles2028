@@ -1,0 +1,195 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  max-width: 64rem;
+}
+.reperes,
+.saisies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  align-content: start;
+}
+@media (min-width: 64rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: start;
+  }
+  .reperes {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mention,
+.completude {
+  display: grid;
+  gap: var(--espace-2);
+  justify-items: start;
+  align-content: start;
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+}
+.completude progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--encre);
+}
+.completude ul {
+  padding-left: 1.25rem;
+}
+
+.formulaire,
+.envoi,
+.photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espace-4);
+  margin-top: var(--espace-3);
+}
+.formulaire > *,
+.envoi > *,
+.photo > * {
+  width: 100%;
+}
+.formulaire .envoyer,
+.envoi .envoyer {
+  width: auto;
+  white-space: normal;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.section legend {
+  margin-bottom: var(--espace-3);
+  padding: 0;
+  font-size: var(--texte-l);
+}
+/* Un peu d’air autour du champ atteint au clavier. */
+.formulaire :is(input, select, textarea, button) {
+  scroll-margin-block: var(--espace-2);
+}
+/* Sans JavaScript, le navigateur ne défile pas pour une zone déjà visible en partie : sous la
+   barre basse, « Biographie » (avec son libellé) se colle au-dessus d’elle tant qu’on y écrit. */
+.section > div:has(textarea[name="biographie"]:focus-visible) {
+  position: sticky;
+  bottom: calc(var(--barre, 4.5rem) + var(--espace-4));
+  background: var(--eau);
+}
+@media (min-width: 64rem) {
+  .section > div:has(textarea[name="biographie"]:focus-visible) {
+    position: static;
+  }
+}
+.note,
+.compteur {
+  font-size: var(--texte-s);
+}
+.compteur {
+  margin-top: var(--espace-1);
+}
+.avertissement {
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  background: var(--jaune);
+}
+.titreAvertissement {
+  font-size: var(--texte-l);
+}
+
+.portraits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-4);
+}
+.portraits figure {
+  display: grid;
+  gap: var(--espace-1);
+  justify-items: center;
+  margin: 0;
+}
+.choisie {
+  border: 0.125rem solid var(--encre);
+  border-radius: 1.25rem;
+  object-fit: cover;
+}
+.fichier {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-2);
+  min-width: 0;
+}
+.fichier > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--espace-2);
+  border: var(--trait) dashed var(--encre);
+  border-radius: var(--rayon-ligne);
+  font: inherit;
+}
+.fichier > input::file-selector-button {
+  min-height: var(--cible);
+  margin-right: var(--espace-3);
+  padding: 0 var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: 999px;
+  background: var(--eau);
+  color: var(--encre);
+  font: inherit;
+}
+/* La prise de vue directe n’a de sens qu’au doigt : ailleurs, le champ suffit. */
+.camera {
+  display: none;
+}
+@media (pointer: coarse) {
+  .camera {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible);
+    padding: 0 var(--espace-4);
+    border: var(--trait) solid var(--encre);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .camera:focus-within {
+    outline: var(--trait) solid var(--encre);
+    outline-offset: 0.1875rem;
+  }
+}
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.apercu {
+  display: grid;
+  gap: var(--espace-2);
+  align-content: start;
+}
+.carte {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  border: var(--trait) solid var(--encre);
+  border-radius: var(--rayon-ligne);
+  overflow-wrap: anywhere;
+}
+.nom {
+  font-size: var(--texte-l);
+}
+.biographie {
+  white-space: pre-line;
+}
