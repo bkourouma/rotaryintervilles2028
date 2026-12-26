@@ -121,6 +121,7 @@ enum Prestataire {
   SIMULATION
   DECLARE
   CINETPAY
+  PAYSECUREHUB
 }
 
 model DossierInscription {

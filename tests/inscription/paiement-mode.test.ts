@@ -76,6 +76,7 @@ describe("mode transmis au navigateur", () => {
       ["SIMULATION", "en-ligne"],
       ["DECLARE", "declare"],
       ["CINETPAY", "en-ligne"],
+      ["PAYSECUREHUB", "en-ligne"],
     ]);
   });
 
@@ -85,12 +86,14 @@ describe("mode transmis au navigateur", () => {
     ["production", "", "declare"],
     // Clés marchandes absentes : le serveur retombe sur la déclaration.
     ["production", "cinetpay", "declare"],
+    ["production", "paysecurehub", "declare"],
     ["production", "simulation", "declare"],
   ])("%s, PAYMENT_PROVIDER=%s : %s", async (environnement, valeur, attendu) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("NODE_ENV", environnement);
     vi.stubEnv("PAYMENT_PROVIDER", valeur);
     vi.stubEnv("CINETPAY_API_KEY", "");
+    vi.stubEnv("PAYSECUREHUB_API_KEY", "");
     expect(modePaiement(choisirPrestataire())).toBe(attendu);
     expect(await lireModePaiement()).toBe(attendu);
   });

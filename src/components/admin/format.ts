@@ -85,7 +85,7 @@ export function apostrophes(texte: string): string {
  */
 export function neutraliser(texte: string): string {
   const neutre = texte
-    .replace(/\b(?:le )?cinet ?pay\b/gi, "le prestataire")
+    .replace(/\b(?:le )?(?:cinet ?pay|pay ?secure ?hub)\b/gi, "le prestataire")
     .replace(/(^|[.!?]\s+)le prestataire/g, "$1Le prestataire");
   return apostrophes(neutre);
 }

@@ -81,6 +81,7 @@ describe("trouverCible", () => {
       email: "payeur@example.test",
       nom: "Essai",
       prenoms: "Payeur",
+      telephone: "+2250700000002",
       montantFcfa: 70_000,
       statut: "EN_ATTENTE_PAIEMENT",
     });

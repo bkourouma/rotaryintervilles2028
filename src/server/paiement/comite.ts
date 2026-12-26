@@ -8,7 +8,7 @@ import { journaliser } from "@/server/journal";
 import type { Resultat } from "@/server/types";
 import type { StatutPaiement } from "@/server/validation/constantes";
 
-import { obtenirCinetPay } from ".";
+import { encaisseEnLigne, obtenirEnLigne } from ".";
 import { appliquerEtat, consignerIndisponibilite, MOTIF_ECHEC } from "./rapprochement";
 import {
   annuler,
@@ -25,7 +25,7 @@ export const PAIEMENT_PLUS_EN_ATTENTE =
 export const CONSULTATION_IMPOSSIBLE =
   "Ce mode de paiement ne permet pas d’interroger le prestataire. Vérifiez le relevé des encaissements.";
 export const PRESTATAIRE_NON_CONFIGURE =
-  "CinetPay n’est pas configuré\u00A0: son état ne peut pas être consulté.";
+  "Le prestataire de paiement n’est pas configuré\u00A0: son état ne peut pas être consulté.";
 export const PRESTATAIRE_INJOIGNABLE =
   "Le prestataire de paiement ne répond pas. Réessayez dans quelques minutes.";
 
@@ -84,9 +84,9 @@ async function reverifier(
   const reference = paiement?.dossier?.reference ?? paiement?.inscriptionClub?.reference;
   if (!paiement || !reference) throw new ErreurMetier(PAIEMENT_INTROUVABLE);
   if (paiement.statut !== "INITIE") throw new ErreurMetier(PAIEMENT_PLUS_EN_ATTENTE);
-  if (paiement.prestataire !== "CINETPAY") throw new ErreurMetier(CONSULTATION_IMPOSSIBLE);
-  const cinetpay = obtenirCinetPay();
-  if (!cinetpay) throw new ErreurMetier(PRESTATAIRE_NON_CONFIGURE);
+  if (!encaisseEnLigne(paiement.prestataire)) throw new ErreurMetier(CONSULTATION_IMPOSSIBLE);
+  const prestataire = obtenirEnLigne(paiement.prestataire);
+  if (!prestataire) throw new ErreurMetier(PRESTATAIRE_NON_CONFIGURE);
 
   const consigner = (suite: string) =>
     journaliser({
@@ -98,7 +98,7 @@ async function reverifier(
 
   let etat: EtatTransaction;
   try {
-    etat = await cinetpay.consulter(paiement.transactionId);
+    etat = await prestataire.consulter(paiement.transactionId);
   } catch (erreur) {
     consignerIndisponibilite(reference, erreur);
     await consigner("prestataire injoignable");
