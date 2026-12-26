@@ -159,7 +159,11 @@
 @media (min-width: 37.5rem) {
   .scene {
     --u: calc(100vw / 768);
-    --v: clamp(0.5px, (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 916, var(--u));
+    --v: clamp(
+      0.5px,
+      (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 916,
+      var(--u)
+    );
     --manque: 0px;
 
     height: calc(940 * var(--v));
@@ -220,7 +224,11 @@
 @media (min-width: 64rem) {
   .scene {
     --u: calc(100vw / 1440);
-    --v: clamp(0.5px, (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 750, var(--u));
+    --v: clamp(
+      0.5px,
+      (var(--ecran) - var(--hauteur-entete) - 0.75rem) / 750,
+      var(--u)
+    );
 
     height: calc(780 * var(--v));
   }
