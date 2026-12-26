@@ -2,6 +2,28 @@ import type { Metadata } from "next";
 
 import { evenement } from "@/content/evenement";
 
+/** Titre et description du site, repris par la racine et par l’accueil. */
+export const titreSite = "45e Intervilles Rotary · Daloa 2028";
+export const descriptionSite = `${evenement.nom}, à Daloa, en février 2028. ${evenement.signature}.`;
+
+/**
+ * Métadonnées de l’accueil : celles de la racine, plus l’adresse de la page. Sans `og:url`,
+ * WhatsApp n’affiche ni le titre ni l’image de l’aperçu de partage.
+ */
+export const metadonneesAccueil: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fr_CI",
+    siteName: evenement.nomCourt,
+    title: titreSite,
+    description: descriptionSite,
+    url: "/",
+    // Un `openGraph` de page remplace celui de la racine : l’image est redonnée ici.
+    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }],
+  },
+};
+
 /** Métadonnées d’une page vitrine : titre, description, adresse canonique et aperçu de partage. */
 export function metadonneesPage({
   titre,

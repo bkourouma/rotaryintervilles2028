@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
 
+import { descriptionSite as description, titreSite as titre } from "@/components/pages/metadonnees";
 import { evenement } from "@/content/evenement";
 
 import "@/styles/tokens.css";
@@ -48,9 +49,6 @@ const stylePolice = {
 
 // Adresse publique du site, à fournir au déploiement (voir SITE_URL).
 const adresse = process.env.SITE_URL;
-
-const titre = "45e Intervilles Rotary · Daloa 2028";
-const description = `${evenement.nom}, à Daloa, en février 2028. ${evenement.signature}.`;
 
 export const metadata: Metadata = {
   metadataBase: adresse ? new URL(adresse) : undefined,

@@ -7,8 +7,11 @@ import { Formules } from "@/components/site/accueil/Formules";
 import { Ouverture } from "@/components/site/accueil/Ouverture";
 import { Partenaires } from "@/components/site/accueil/Partenaires";
 import { Theme } from "@/components/site/accueil/Theme";
+import { metadonneesAccueil } from "@/components/pages/metadonnees";
 import { lireModePaiement } from "@/components/inscription/paiement/modeServeur";
 import { lireSponsorsPublics } from "@/server/sponsors/public";
+
+export const metadata = metadonneesAccueil;
 
 // Rendue à chaque requête : un sponsor retiré disparaît aussitôt.
 export const dynamic = "force-dynamic";
