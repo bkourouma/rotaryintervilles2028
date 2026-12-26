@@ -214,7 +214,9 @@ describe("double regard", () => {
 
 describe("logo très clair", () => {
   it("suit la mesure du serveur, et invite à vérifier quand elle manque", () => {
-    expect(avertissementLogo({ logoTresClair: true })).toContain("il sera invisible");
+    expect(avertissementLogo({ logoTresClair: true })).toBe(
+      "Ce logo est très clair\u00A0: sur le site, il sera posé sur une plaque sombre. Si vous avez une version foncée, envoyez-la de préférence.",
+    );
     expect(avertissementLogo({ logoTresClair: false })).toBeNull();
     expect(avertissementLogo({})).toContain("S’il est invisible");
   });

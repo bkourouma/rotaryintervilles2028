@@ -3,18 +3,32 @@ import { club, dossier, viderBase } from "../server/helpers/base";
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { envoyerClub, type SaisieClub } from "@/components/inscription/club/etat";
 import { cleDEnvoi, oublierCle } from "@/components/inscription/commun/cle";
-import { BlocPaiement } from "@/components/inscription/paiement/BlocPaiement";
+import {
+  lireDossierCree,
+  memoriserCreation,
+  memoriserDossier,
+} from "@/components/inscription/commun/memoire";
+import {
+  BlocPaiement,
+  ChoixMoyen,
+  OPTIONS_MOYEN,
+} from "@/components/inscription/paiement/BlocPaiement";
 import { modeSelonMontant, MOTIF_VIREMENT } from "@/components/inscription/paiement/mode";
 import { creerInscriptionClub } from "@/server/actions/club";
 import { creerDossier } from "@/server/actions/inscription";
 import { definirMailer, mailerConsole } from "@/server/courriels";
 import { db } from "@/server/db";
+import { refuseEnLigne } from "@/server/paiement/plafond";
 import { cleIdempotenceSchema } from "@/server/validation/inscription";
 
+vi.mock("@/server/paiement/plafond", async (importer) => {
+  const reel = await importer<typeof import("@/server/paiement/plafond")>();
+  return { ...reel, refuseEnLigne: vi.fn(reel.refuseEnLigne) };
+});
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const saisieClub: SaisieClub = {
@@ -103,9 +117,72 @@ describe("montant au-delà du plafond", () => {
     expect(html).not.toMatch(/plateforme|cinetpay|carte bancaire/i);
   });
 
+  const choix = (virementRequis: boolean) =>
+    renderToStaticMarkup(createElement(ChoixMoyen, { virementRequis })).replace(/\u00A0/g, " ");
+
+  it("n’offre que le virement, sans liste, et le transmet", () => {
+    const html = choix(true);
+    expect(html).toContain('<input type="hidden" name="moyen" value="VIREMENT"/>');
+    expect(html).toContain("virement bancaire");
+    expect(html.match(/<input/g)).toHaveLength(1);
+    expect(html).not.toMatch(/Orange|MTN|Moov|Wave|type="radio"|plateforme|cinetpay/i);
+  });
+
+  it("offre tous les moyens déclarables quand le virement n’est pas imposé", () => {
+    const html = choix(false);
+    for (const { valeur } of OPTIONS_MOYEN) expect(html).toContain(`value="${valeur}"`);
+    expect(html.match(/type="radio"/g)).toHaveLength(OPTIONS_MOYEN.length);
+  });
+
   it("garde le paiement en ligne sinon", () => {
     expect(rendre(false)).toContain("Continuer vers le paiement");
     expect(rendre(false)).not.toContain("J’ai déjà payé");
     expect(modeSelonMontant("en-ligne", undefined)).toBe("en-ligne");
+  });
+});
+
+describe("virement signalé dès la création", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  // Le refus du paiement en ligne est simulé ; `mockReset` rend ensuite la règle réelle.
+  const refuser = () => vi.mocked(refuseEnLigne).mockReturnValue(true);
+  afterEach(() => vi.mocked(refuseEnLigne).mockReset());
+
+  it("dossier et club : drapeau présent, y compris quand la clé retrouve le dossier", async () => {
+    refuser();
+    const entree = { ...dossier(), cleIdempotence: cleDEnvoi("dossier", dossier()) };
+    const premier = await creerDossier(entree);
+    expect(premier).toMatchObject({ ok: true, virementRequis: true });
+    await expect(creerDossier(entree)).resolves.toEqual(premier);
+    const entreeClub = club({ cleIdempotence: cleDEnvoi("club", club()) });
+    await expect(creerInscriptionClub(entreeClub)).resolves.toMatchObject({ virementRequis: true });
+    await expect(creerInscriptionClub(entreeClub)).resolves.toMatchObject({ virementRequis: true });
+  });
+
+  it("absent quand le paiement en ligne accepte le montant", async () => {
+    expect(await creerDossier(dossier())).not.toHaveProperty("virementRequis");
+    expect(await creerInscriptionClub(club())).not.toHaveProperty("virementRequis");
+  });
+
+  it("survit au rechargement et aux écritures sans indication", () => {
+    const valeurs = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (cle: string) => valeurs.get(cle) ?? null,
+      setItem: (cle: string, valeur: string) => valeurs.set(cle, valeur),
+      removeItem: (cle: string) => valeurs.delete(cle),
+    });
+    const cree = {
+      genre: "dossier" as const,
+      reference: "DAL-TEST2345",
+      email: "testeur@example.test",
+      montantFcfa: 9_999_999,
+      statut: "EN_ATTENTE_PAIEMENT" as const,
+    };
+    memoriserCreation({ ...cree, virementRequis: true });
+    memoriserDossier(cree);
+    expect(lireDossierCree("dossier")?.virementRequis).toBe(true);
+    memoriserDossier({ ...cree, virementRequis: false });
+    expect(lireDossierCree("dossier")).not.toHaveProperty("virementRequis");
+    vi.unstubAllGlobals();
   });
 });

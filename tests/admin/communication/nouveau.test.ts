@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   lireMoment,
-  phraseChangement,
   phraseCible,
   phrasesConfirmation,
   phrasesEcarts,
@@ -383,12 +382,6 @@ describe("phrases", () => {
 
   it("dit qu’un envoi planifié dépend du planificateur", () => {
     expect(confirmer({}, "planifie")).toContain("planificateur du site");
-  });
-
-  it("redit l’ancien et le nouveau nombre après un changement", () => {
-    expect(phraseChangement(12, 13)).toMatch(/12 .*13 maintenant.*Rien n’est parti/);
-    expect(phraseChangement(12, 12)).toContain("ont changé");
-    expect(phraseChangement(null, 5)).toContain("ont changé");
   });
 
   it("lit le jour et l’heure de Daloa, et refuse une date qui n’existe pas", () => {

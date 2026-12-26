@@ -49,6 +49,10 @@ vi.mock(
   async () => (await import("../../server/communication/helpers")).enTetesSimules,
 );
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/server/communication/actions/campagnes", async (original) => {
+  const reel = await original<typeof import("@/server/communication/actions/campagnes")>();
+  return { ...reel, modifierCampagne: vi.fn(reel.modifierCampagne) };
+});
 vi.mock("next/navigation", () => ({
   RedirectType: { replace: "replace" },
   redirect: (adresse: string) => {
@@ -131,7 +135,7 @@ async function confirmation(id: string, champs: Champs = {}) {
   return formulaire({
     campagneId: id,
     empreinte: controle!.empreinte,
-    nombre: String(controle!.audience.nombreDestinataires),
+    contexte: controle!.contexte,
     moment: "maintenant",
     ...champs,
   });
@@ -428,6 +432,33 @@ describe("un envoi d’information ne s’élargit jamais", () => {
     expect(await destinataires(id)).toBe(1);
   });
 
+  it("montre le refus du moteur porté par la catégorie, comme la règle de l’écran", async () => {
+    await deuxPersonnes();
+    const id = await enregistrer();
+    // Passé en information entre la lecture de l’écran et l’enregistrement.
+    const refus = "Un message d’information ne devient pas un message pratique.";
+    vi.mocked(modifierCampagne).mockResolvedValueOnce({
+      ok: false,
+      erreurs: { categorie: [refus] },
+    });
+    const etat = await soumettre({ ...MESSAGE, campagneId: id, intention: "continuer" });
+    expect(etat).toMatchObject({
+      etape: 1,
+      informationSeule: true,
+      saisie: { categorie: ["INFORMATION"] },
+      erreurs: { categorie: [refus] },
+    });
+  });
+
+  it("avertit d’un message pratique, choisi pour une nouvelle campagne", async () => {
+    await deuxPersonnes();
+    const id = await enregistrer();
+    const html = renderToStaticMarkup(
+      await PageNouveauMessage({ searchParams: Promise.resolve({ brouillon: id }) }),
+    );
+    expect(html).toContain("part sans accord et malgré un désabonnement");
+  });
+
   it("laisse passer de pratique à information", async () => {
     await deuxPersonnes();
     const id = await enregistrer();
@@ -602,13 +633,13 @@ describe("lancement", () => {
     ]);
   });
 
-  it("refuse si le nombre a changé, dit les deux nombres et n’envoie rien", async () => {
+  it("refuse si les destinataires ont changé, avec le message du moteur, et n’envoie rien", async () => {
     await inscrire(1);
     await connecterAdmin();
     const id = await enregistrer();
     const donnees = await confirmation(id);
     await inscrire(2);
-    expect(await raisonDuRefus(id, donnees)).toMatch(/1 à l’affichage, 2 maintenant/);
+    expect(await raisonDuRefus(id, donnees)).toContain("ont changé depuis l’aperçu");
     // Confirmer de nouveau sans relire est encore refusé.
     await raisonDuRefus(id, donnees);
     expect(await statutDe(id)).toBe("BROUILLON");
@@ -624,6 +655,24 @@ describe("lancement", () => {
     const donnees = await confirmation(id);
     await db.dossierInscription.updateMany({ data: { statut: "ANNULE" } });
     expect(await raisonDuRefus(id, donnees)).toContain("destinataire");
+  });
+
+  it("refuse de même un envoi planifié, et un formulaire sans empreinte", async () => {
+    await inscrire(1);
+    await connecterAdmin();
+    const id = await enregistrer();
+    const planifie = await confirmation(id, {
+      moment: "planifie",
+      jour: "2099-03-03",
+      heure: "14:05",
+    });
+    await inscrire(2);
+    expect(await raisonDuRefus(id, planifie)).toContain("ont changé depuis l’aperçu");
+    for (const empreinte of ["", "autre"]) {
+      await raisonDuRefus(id, await confirmation(id, { empreinte }));
+    }
+    expect(await statutDe(id)).toBe("BROUILLON");
+    expect(envoyes).toEqual([]);
   });
 
   it("mène à la fiche si le brouillon a été annulé entre-temps", async () => {
@@ -647,8 +696,8 @@ describe("lancement", () => {
     expect(envoyes).toEqual([]);
   });
 
-  it("refuse si le texte ou la cible a été modifié ailleurs", async () => {
-    await inscrire(1);
+  it("refuse si le texte, l’objet ou la catégorie a été modifié ailleurs", async () => {
+    await inscrire(1, true);
     await connecterAdmin();
     const id = await enregistrer();
     const donnees = await confirmation(id);
@@ -663,15 +712,18 @@ describe("lancement", () => {
     };
     for (const change of [
       { corps: "Autre texte" },
-      { cible: { type: "INSCRITS", destinataires: "PAYEURS" } },
+      // Une cible qui retient les mêmes personnes ne change pas l’envoi : le moteur l’accepte.
+      { objet: "Autre objet" },
       { categorie: "INFORMATION" },
     ]) {
       expect(await modifierCampagne({ ...brouillon, ...change })).toMatchObject({ ok: true });
       await raisonDuRefus(id, donnees);
     }
     expect(envoyes).toEqual([]);
-    expect(await modifierCampagne(brouillon)).toMatchObject({ ok: true });
-    await expect(lancer(donnees)).rejects.toThrow("redirection");
+    // Un envoi passé en information le reste : seule une vérification relue permet de lancer.
+    await expect(lancer(await confirmation(id))).rejects.toThrow(
+      `redirection /admin/communication/${id}`,
+    );
   });
 
   it("n’envoie qu’une fois sur un double clic ou un formulaire renvoyé", async () => {
